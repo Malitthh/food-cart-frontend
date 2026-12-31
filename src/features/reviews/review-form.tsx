@@ -4,10 +4,10 @@ import { useRouter } from 'next/navigation';
 import { api } from '@/api/browser';
 import type { Review } from '@/api/schemas';
 import { REVIEW_LENGTH, reviewForm } from '@/lib/forms';
-import { Button } from '@/ui/button';
 import { TextArea } from '@/ui/field';
 import { Icon } from '@/ui/icon';
 import { Notice } from '@/ui/notice';
+import { SubmitButton } from '@/ui/submit-button';
 import { useToast } from '@/ui/toast';
 import { useSubmit } from '@/ui/use-submit';
 
@@ -57,9 +57,9 @@ export function ReviewForm({ productId, review }: Props) {
         defaultValue={review?.text}
         error={errors.text}
       />
-      <Button type="submit" busy={isBusy} className="w-fit">
+      <SubmitButton busy={isBusy} className="w-fit">
         {review ? 'Save the change' : 'Send review'}
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

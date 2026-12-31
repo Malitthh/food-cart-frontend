@@ -15,10 +15,11 @@ import { Ways } from '@/features/delivery/ways';
 import { checkoutForm, REFERENCE_LENGTH } from '@/lib/forms';
 import { formatMoney } from '@/lib/money';
 import { wayId } from '@/lib/ways';
-import { Button, ButtonLink } from '@/ui/button';
+import { ButtonLink } from '@/ui/button';
 import { Empty } from '@/ui/empty';
 import { Field } from '@/ui/field';
 import { Notice } from '@/ui/notice';
+import { SubmitButton } from '@/ui/submit-button';
 import { useSubmit } from '@/ui/use-submit';
 import { AddressFields } from './address-fields';
 
@@ -154,14 +155,9 @@ export function Checkout({ customer, now }: Props) {
             </Link>
           </Notice>
         )}
-        <Button
-          type="submit"
-          busy={isSending}
-          busyText="Placing your order…"
-          disabled={isStopped || isChecking}
-        >
+        <SubmitButton busy={isSending} busyText="Placing your order…" disabled={isStopped || isChecking}>
           {way ? `Order for ${formatMoney(way.totalCents)}` : 'Order'}
-        </Button>
+        </SubmitButton>
         <p role="status" className="sr-only">
           {isSending && 'Placing your order…'}
         </p>

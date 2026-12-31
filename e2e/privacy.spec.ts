@@ -58,7 +58,7 @@ test.describe('R3 nothing private stays behind or leaks', () => {
     expect(ran).toBe(false);
   });
 
-  test('a form that is sent before the scripts are there does not write the password into the address', async ({
+  test('a form waits for the scripts, so nothing typed is lost or written into the address', async ({
     browser,
     baseURL,
   }) => {
@@ -67,9 +67,11 @@ test.describe('R3 nothing private stays behind or leaks', () => {
     await page.goto('/sign-in');
     await page.getByLabel('Email').fill(emailOf('customer'));
     await page.getByRole('textbox', { name: 'Password' }).fill(PASSWORD);
-    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeDisabled();
+    await page.getByRole('textbox', { name: 'Password' }).press('Enter');
     await page.waitForLoadState();
     expect(page.url()).toBe(`${baseURL}/sign-in`);
+    await expect(page.getByLabel('Email')).toHaveValue(emailOf('customer'));
     await context.close();
   });
 

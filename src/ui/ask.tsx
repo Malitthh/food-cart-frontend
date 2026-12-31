@@ -6,6 +6,7 @@ import type { FieldErrors } from '@/lib/forms';
 import { Button } from './button';
 import { Dialog } from './dialog';
 import { Notice } from './notice';
+import { SubmitButton } from './submit-button';
 import { useSubmit } from './use-submit';
 
 type Props<T extends z.ZodType> = {
@@ -43,9 +44,9 @@ function AskForm<T extends z.ZodType>({ onClose, schema, send, submit, isDanger,
         <Button look="text" onClick={onClose}>
           {isDanger ? 'No, go back' : 'Go back'}
         </Button>
-        <Button type="submit" look={isDanger ? 'danger' : 'filled'} busy={isBusy}>
+        <SubmitButton look={isDanger ? 'danger' : 'filled'} busy={isBusy}>
           {submit}
-        </Button>
+        </SubmitButton>
       </div>
     </form>
   );

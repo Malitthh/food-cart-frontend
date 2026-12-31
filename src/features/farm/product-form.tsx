@@ -8,10 +8,10 @@ import { productForm } from '@/lib/forms';
 import { CATEGORY_NAMES } from '@/lib/labels';
 import { formatMoney, moneyForInput, parseMoney, withShare } from '@/lib/money';
 import { NO_PICTURE, PICTURES, pictureName } from '@/lib/pictures';
-import { Button } from '@/ui/button';
 import { Field, Select, TextArea } from '@/ui/field';
 import { Notice } from '@/ui/notice';
 import { Photo } from '@/ui/photo';
+import { SubmitButton } from '@/ui/submit-button';
 import { useToast } from '@/ui/toast';
 import { useSubmit } from '@/ui/use-submit';
 
@@ -167,9 +167,7 @@ export function ProductForm({ product, terms, foods }: Props) {
         </Select>
       </div>
       <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" busy={isBusy}>
-          {product ? 'Save changes' : 'Add product'}
-        </Button>
+        <SubmitButton busy={isBusy}>{product ? 'Save changes' : 'Add product'}</SubmitButton>
         {product?.status === 'approved' && (
           <p className="max-w-md text-[0.9375rem] text-ink-soft">
             A new name, unit or price takes it out of the shop until our staff have checked it again.

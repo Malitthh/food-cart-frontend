@@ -6,9 +6,9 @@ import { api } from '@/api/browser';
 import type { User } from '@/api/schemas';
 import { AddressFields } from '@/features/checkout/address-fields';
 import { addressForm, PASSWORD_HINT, passwordForm, profileForm } from '@/lib/forms';
-import { Button } from '@/ui/button';
 import { Field, PasswordField } from '@/ui/field';
 import { Notice } from '@/ui/notice';
+import { SubmitButton } from '@/ui/submit-button';
 import { useToast } from '@/ui/toast';
 import { useSubmit } from '@/ui/use-submit';
 
@@ -34,9 +34,9 @@ export function ProfileForm({ user }: { user: Pick<User, 'name' | 'phone' | 'ema
         error={errors.phone}
       />
       <p className="text-ink-soft">You sign in with {user.email}. Only an admin can change that.</p>
-      <Button type="submit" busy={isBusy} className="w-fit">
+      <SubmitButton busy={isBusy} className="w-fit">
         Save profile
-      </Button>
+      </SubmitButton>
     </form>
   );
 }
@@ -53,9 +53,9 @@ export function AddressForm({ user }: { user: Pick<User, 'name' | 'phone' | 'add
     <form {...form} id="address" className="grid content-start gap-5 scroll-mt-40">
       {problem && <Notice>{problem}</Notice>}
       <AddressFields customer={user} errors={errors} />
-      <Button type="submit" busy={isBusy} className="w-fit">
+      <SubmitButton busy={isBusy} className="w-fit">
         Save address
-      </Button>
+      </SubmitButton>
     </form>
   );
 }
@@ -85,9 +85,9 @@ export function PasswordForm() {
           hint={PASSWORD_HINT}
           error={errors.next}
         />
-        <Button type="submit" busy={isBusy} className="w-fit">
+        <SubmitButton busy={isBusy} className="w-fit">
           Change password
-        </Button>
+        </SubmitButton>
       </form>
     </div>
   );

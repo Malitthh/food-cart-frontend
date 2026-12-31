@@ -8,9 +8,9 @@ import type { Order, Vehicle } from '@/api/schemas';
 import { cx } from '@/lib/cx';
 import { timeName } from '@/lib/delivery';
 import { placesOf } from '@/lib/runs';
-import { Button } from '@/ui/button';
 import { Select } from '@/ui/field';
 import { Notice } from '@/ui/notice';
+import { SubmitButton } from '@/ui/submit-button';
 import { useToast } from '@/ui/toast';
 import { useSubmit } from '@/ui/use-submit';
 
@@ -104,9 +104,9 @@ export function PlanRun({ orders, drivers, vehicles, now }: Props) {
             {room === undefined ? ' places.' : ` of ${room} places.`}
             {isTooFull && ' Take a larger vehicle, or leave an order out.'}
           </p>
-          <Button type="submit" busy={isBusy} disabled={isTooFull || chosen.length === 0} className="w-fit">
+          <SubmitButton busy={isBusy} disabled={isTooFull || chosen.length === 0} className="w-fit">
             Plan this run
-          </Button>
+          </SubmitButton>
         </div>
       </form>
     </section>

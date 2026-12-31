@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { api } from '@/api/browser';
 import { homeOf } from '@/features/layout/menu';
 import { PASSWORD_HINT, SIGN_UP_AS, signInForm, signUpForm } from '@/lib/forms';
-import { Button } from '@/ui/button';
 import { Field, PasswordField } from '@/ui/field';
 import { Notice } from '@/ui/notice';
+import { SubmitButton } from '@/ui/submit-button';
 import { useSubmit } from '@/ui/use-submit';
 
 type Props = { next: string | undefined };
@@ -38,9 +38,7 @@ export function SignInForm({ next }: Props) {
         autoComplete="current-password"
         error={errors.password}
       />
-      <Button type="submit" busy={isBusy}>
-        Sign in
-      </Button>
+      <SubmitButton busy={isBusy}>Sign in</SubmitButton>
       <p className="text-ink-soft">
         New here?{' '}
         <Link href={withNext('/sign-up', next)} className="font-semibold text-primary underline">
@@ -87,9 +85,7 @@ export function SignUpForm({ next, as }: Props & { as: As }) {
         hint={PASSWORD_HINT}
         error={errors.password}
       />
-      <Button type="submit" busy={isBusy}>
-        Create account
-      </Button>
+      <SubmitButton busy={isBusy}>Create account</SubmitButton>
       <p className="text-ink-soft">
         Been here before?{' '}
         <Link href={withNext('/sign-in', next)} className="font-semibold text-primary underline">

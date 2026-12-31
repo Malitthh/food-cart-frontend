@@ -12,6 +12,8 @@ const classes = (look: Look, small?: boolean, extra?: string) =>
 type ButtonProps = ComponentProps<'button'> &
   Shared & {
     busy?: boolean;
+    /** The page cannot answer a click yet. The button looks as always, and waits. */
+    early?: boolean;
     /** Shown while busy, for an answer that may take a moment. The button is wide enough for it from the start. */
     busyText?: string;
   };
@@ -23,6 +25,7 @@ export function Button({
   icon,
   busy,
   busyText,
+  early,
   disabled,
   className,
   children,
@@ -32,8 +35,8 @@ export function Button({
     <button
       type="button"
       {...rest}
-      disabled={disabled || busy}
-      aria-busy={busy || undefined}
+      disabled={disabled || busy || early}
+      aria-busy={busy || early || undefined}
       className={classes(look, small, className)}
     >
       <span className={cx('btn-face', busy && 'invisible')}>

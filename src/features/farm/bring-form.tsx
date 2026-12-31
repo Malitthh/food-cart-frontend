@@ -4,9 +4,9 @@ import { useRouter } from 'next/navigation';
 import { api } from '@/api/browser';
 import type { OwnProduct, Warehouse } from '@/api/schemas';
 import { bringForm } from '@/lib/forms';
-import { Button } from '@/ui/button';
 import { Field, Select } from '@/ui/field';
 import { Notice } from '@/ui/notice';
+import { SubmitButton } from '@/ui/submit-button';
 import { useToast } from '@/ui/toast';
 import { useSubmit } from '@/ui/use-submit';
 
@@ -62,9 +62,9 @@ export function BringForm({ products, warehouses, today }: Props) {
           ))}
         </ul>
       </fieldset>
-      <Button type="submit" busy={isBusy} className="w-fit">
+      <SubmitButton busy={isBusy} className="w-fit">
         Tell the warehouse
-      </Button>
+      </SubmitButton>
     </form>
   );
 }
