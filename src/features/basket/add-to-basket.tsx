@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import type { Product } from '@/api/schemas';
 import { cx } from '@/lib/cx';
+import { mostOf } from '@/lib/stock';
 import { Button, ButtonLink } from '@/ui/button';
 import { Icon } from '@/ui/icon';
 import { useBasketState } from './provider';
@@ -36,7 +37,10 @@ export function AddToBasket({ product, large, className }: Props) {
     say(next === 0 ? `${product.name} is out of the basket` : `${next} × ${product.name} in the basket`);
   };
 
-  if (product.stock === 0) return null;
+  if (product.stock === 0) {
+    // On a card this keeps the place of the button, so the price stays in line with the other cards.
+    return large ? null : <p className={cx('sold-out', className)}>Sold out</p>;
+  }
   if (product.here === 0 && !isIn && !large) {
     return (
       <ButtonLink href={`/products/${product.id}`} look="soft" small className={className}>
@@ -50,7 +54,7 @@ export function AddToBasket({ product, large, className }: Props) {
         <Stepper
           name={product.name}
           quantity={quantity}
-          max={Math.min(product.stock, limit)}
+          max={mostOf(product.stock, limit)}
           onChange={setQuantity}
         />
       ) : large ? (

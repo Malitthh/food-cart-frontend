@@ -1,16 +1,16 @@
 import { z } from 'zod';
-import { type Meal, meal, type Role } from '@/api/schemas';
+import { type Meal, meal } from '@/api/schemas';
 import { createLocalStore } from '@/lib/local-store';
 
-/** The most of one product that the back end takes from a restaurant. */
+/** The most of one product that the back end takes from a restaurant with saved business details. */
 const MAX_QUANTITY = 500;
 const MAX_FOR_HOMES = 50;
-export const maxPerLine = (role: Role | undefined) => (role === 'restaurant' ? MAX_QUANTITY : MAX_FOR_HOMES);
+export const maxPerLine = (isBusiness: boolean) => (isBusiness ? MAX_QUANTITY : MAX_FOR_HOMES);
 
 const line = z.object({
   productId: z.string(),
   quantity: z.int().positive(),
-  /** The price the customer saw. Comparing it with today's price lets us say that it changed. */
+  /** The price the customer saw on the product, never a bulk price. When today's is another, we say so. */
   seenCents: z.int(),
 });
 /** A dish that some of the food is for. Its name is here, so the basket can show it without a question. */
@@ -19,14 +19,16 @@ const stored = z.object({
   lines: z.array(z.unknown()),
   /** Names one try to buy exactly these lines, so a double click or a lost answer never buys twice. */
   orderKey: z.string(),
+  /** An order with this key is on its way, or got lost. Until we know, a change must not make a new key. */
+  isSent: z.boolean().catch(false),
   meals: z.array(plannedMeal).catch([]),
 });
 
 export type BasketLine = z.infer<typeof line>;
 export type PlannedMeal = z.infer<typeof plannedMeal>;
-export type Basket = { lines: BasketLine[]; orderKey: string; meals: PlannedMeal[] };
+export type Basket = { lines: BasketLine[]; orderKey: string; isSent: boolean; meals: PlannedMeal[] };
 
-const EMPTY: Basket = { lines: [], orderKey: '', meals: [] };
+const EMPTY: Basket = { lines: [], orderKey: '', isSent: false, meals: [] };
 
 export function readBasket(text: string | null): Basket {
   try {
@@ -59,8 +61,11 @@ const newKey = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16)).join('');
 
 const store = createLocalStore('shop.basket', readBasket);
-const save = (lines: BasketLine[], meals = store.get().meals) =>
-  store.set({ lines, orderKey: newKey(), meals: lines.length === 0 ? [] : meals });
+const save = (lines: BasketLine[], meals = store.get().meals) => {
+  const { orderKey, isSent } = store.get();
+  const key = isSent ? orderKey : newKey();
+  store.set({ lines, orderKey: key, isSent, meals: lines.length === 0 ? [] : meals });
+};
 const setAll = (more: BasketLine[]) =>
   more.reduce(
     (lines, { productId, quantity, seenCents }) => withQuantity(lines, productId, quantity, seenCents),
@@ -74,7 +79,13 @@ export const basket = {
     save(withQuantity(store.get().lines, productId, quantity, seenCents)),
   add: (more: BasketLine[]) => save(setAll(more)),
   addMenu: (more: BasketLine[], meals: PlannedMeal[]) => save(setAll(more), meals),
-  empty: () => save([]),
+  /** Before an order goes out, so even a closed tab does not forget it. */
+  sending: () => store.set({ ...store.get(), isSent: true }),
+  /** The back end answered: nothing was ordered. */
+  refused: () => store.set({ ...store.get(), isSent: false }),
+  /** The customer has seen that the order exists. Whatever comes next is another one. */
+  settled: () => store.set({ ...store.get(), orderKey: newKey(), isSent: false }),
+  empty: () => store.set({ ...EMPTY, orderKey: newKey() }),
   forget: store.clear,
 };
 

@@ -90,6 +90,8 @@
     flex-direction: column;
     min-height: 100dvh;
     line-height: 1.5;
+    /* A name can be one very long word. */
+    overflow-wrap: break-word;
   }
 
   h1,
@@ -98,6 +100,7 @@
     font-family: var(--font-yaldevi), "Trebuchet MS", sans-serif;
     font-weight: 700;
     text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   p {

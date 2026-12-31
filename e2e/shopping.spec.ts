@@ -102,6 +102,55 @@ test.describe('R1, R2 buying food', () => {
     expect((await api.orders({})).total).toBe(1);
   });
 
+  test('when the answer gets lost, a changed basket does not buy the same food again', async ({
+    open,
+    join,
+  }) => {
+    const staff = { farmer: await open('farmer'), employee: await open('employee') };
+    const apple = await sell(staff, { stock: { Brisbane: 9 } });
+    const { page, api } = await join('customer', NEW_FARM);
+    await addTo(page, apple);
+    await page.goto('/checkout');
+    await chooseTime(page);
+    // The order arrives, and the way back breaks.
+    await page.route(
+      '**/api/v1/orders',
+      async (route) => {
+        await route.fetch();
+        await route.abort();
+      },
+      { times: 1 },
+    );
+    await page.getByRole('button', { name: /^Order for/ }).click();
+    await expect(page.getByText('we do not know if your order arrived')).toBeVisible();
+
+    await page.goto('/basket');
+    await page.getByRole('main').getByRole('button', { name: 'One more' }).click();
+    await page.goto('/checkout');
+    await chooseTime(page);
+    await page.getByRole('button', { name: /^Order for/ }).click();
+    await expect(page.getByText('Nothing new was ordered')).toBeVisible();
+    const { data, total } = await api.orders({});
+    expect(total).toBe(1);
+    await page.getByRole('link', { name: `Look at order ${data[0]?.number}` }).click();
+    await expect(page).toHaveURL(new RegExp(`/orders/${data[0]?.id}$`));
+  });
+
+  test('when the price does not come, the checkout can ask again', async ({ open, join }) => {
+    const apple = await anyProduct((await open('guest')).api);
+    const { page } = await join('customer', NEW_FARM);
+    await addTo(page, apple);
+    await page.route('**/api/v1/orders/quote', (route) => route.abort());
+    await page.goto('/checkout');
+    const again = page.getByRole('button', { name: 'Try again' });
+    await expect(again).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Order', exact: true })).toBeDisabled();
+    await page.unroute('**/api/v1/orders/quote');
+    await again.click();
+    await expect(page.getByRole('button', { name: /^Order for/ })).toBeEnabled();
+    await expect(again).toBeHidden();
+  });
+
   test('an order that pays for Pipcart Plus stays while another one uses it', async ({ open, join }) => {
     const staff = { farmer: await open('farmer'), employee: await open('employee') };
     const apple = await sell(staff, { stock: { Brisbane: 30 } });

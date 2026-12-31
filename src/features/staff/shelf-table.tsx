@@ -48,7 +48,7 @@ export function ShelfTable({ shelves, caption, withWarehouse, actions }: Props) 
                     sizes="44px"
                     className="size-11 rounded-sm"
                   />
-                  <span>
+                  <span className="wrap-anywhere">
                     {product.name}
                     <span className="block text-[0.875rem] font-normal text-ink-soft">{product.unit}</span>
                   </span>

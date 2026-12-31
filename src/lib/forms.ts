@@ -17,6 +17,8 @@ const phoneOrEmpty = z.union([z.literal(''), phone], 'Enter a phone number with 
 
 const PASSWORD_LENGTH = { min: 12, max: 128 };
 const FEWEST_DIFFERENT_SIGNS = 6;
+/** For a password that somebody else will use. */
+export const FIRST_PASSWORD_HINT = `${PASSWORD_LENGTH.min} characters or more. They can change it.`;
 export const PASSWORD_HINT = `${PASSWORD_LENGTH.min} characters or more. Three or four words are easy to remember.`;
 /** The back end also refuses names and common guesses, and says so at the same field. */
 const newPassword = z

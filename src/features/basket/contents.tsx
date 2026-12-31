@@ -19,7 +19,7 @@ import { Stepper } from './stepper';
 import { basket, maxPerLine } from './store';
 import { FreeDelivery, Totals } from './totals';
 
-const HOME_LIMIT = maxPerLine('customer');
+const HOME_LIMIT = maxPerLine(false);
 
 function explain(trouble: Trouble): string {
   switch (trouble.kind) {
@@ -48,7 +48,7 @@ function Line({ line, withOffers, limit }: { line: CheckedLine; withOffers: bool
   const { productId, product, quantity, trouble } = line;
   const name = product?.name ?? 'This product';
   const setQuantity = (next: number) => {
-    const change = () => basket.set(productId, next, product?.priceCents ?? 0);
+    const change = () => basket.set(productId, next, product?.normalCents ?? 0);
     // A row that leaves makes the others move up, so the eye can follow them.
     if (next === 0) changeSmoothly(change);
     else change();
@@ -58,13 +58,13 @@ function Line({ line, withOffers, limit }: { line: CheckedLine; withOffers: bool
 
   return (
     <li
-      className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-x-4 gap-y-2 py-4"
+      className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-4"
       style={{ viewTransitionName: `line-${productId}` }}
     >
       <Photo
         image={product?.image ?? NO_PICTURE}
         sizes="72px"
-        className={cx('row-span-2 w-full self-start rounded-md', isGone && 'opacity-50 grayscale')}
+        className={cx('row-span-2 w-full self-start rounded-md', isGone && 'opacity-75')}
       />
       <div>
         <p className="font-semibold">

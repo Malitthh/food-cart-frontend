@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { api } from '@/api/browser';
 import { ROLES, type User } from '@/api/schemas';
-import { userForm } from '@/lib/forms';
+import { FIRST_PASSWORD_HINT, userForm } from '@/lib/forms';
 import { ROLE_NAMES } from '@/lib/labels';
 import { AskButton } from '@/ui/ask-button';
 import { Button } from '@/ui/button';
@@ -47,7 +47,7 @@ export function AddUser() {
             label="First password"
             type="password"
             autoComplete="new-password"
-            hint="At least 8 characters. They can change it."
+            hint={FIRST_PASSWORD_HINT}
             error={errors.password}
           />
         </>

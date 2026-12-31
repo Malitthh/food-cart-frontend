@@ -4,4 +4,11 @@ import { afterEach, beforeEach, vi } from 'vitest';
 
 // The styles are not loaded here, so nothing could move anyway. Real movement is checked in the browser.
 beforeEach(() => vi.stubGlobal('matchMedia', () => ({ matches: true })));
+// jsdom has no dialogs that cover the page yet.
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function () {
+  this.open = false;
+};
 afterEach(cleanup);

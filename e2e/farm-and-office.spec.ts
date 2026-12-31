@@ -54,7 +54,8 @@ test.describe('R5, R4 from the farm to the shelf', () => {
     await expect(tile).toContainText(shown);
     await expect(tile).toContainText('Creek Bend Farm');
     await expect(tile).toContainText('In stock');
-    expect((await customer.api.products({ q: name })).data[0]?.stock).toBe(28);
+    // 28 are there. The shop learns only that there are 10 or more.
+    expect((await customer.api.products({ q: name })).data[0]?.stock).toBe(10);
   });
 
   test('a rejected product comes back with the reason', async ({ open }) => {
@@ -84,15 +85,18 @@ test.describe('R5, R4 from the farm to the shelf', () => {
     const farmer = await open('farmer');
     const admin = await open('admin');
     const { unpaidCents, paidCents } = await farmer.api.earnings();
-    expect(unpaidCents).toBeGreaterThan(0);
+    const due = (await admin.api.openPayouts()).find(({ farm }) => farm.name === 'Hillside Farm');
+    expect(due?.unpaidCents).toBe(unpaidCents);
+    const payCents = due?.payCents ?? 0;
+    expect(payCents).toBe(unpaidCents + (due?.bonusCents ?? 0));
     await admin.page.goto('/admin/payouts');
     await admin.page.getByRole('button', { name: 'Record payout, Hillside Farm' }).click();
-    await expect(admin.page.getByRole('dialog')).toContainText(formatMoney(unpaidCents));
+    await expect(admin.page.getByRole('dialog')).toContainText(formatMoney(payCents));
     await admin.page.getByRole('button', { name: 'Yes, it is paid' }).click();
     await expect(admin.page.getByRole('button', { name: 'Record payout, Hillside Farm' })).toBeHidden();
     const after = await farmer.api.earnings();
     expect(after.unpaidCents).toBe(0);
-    expect(after.paidCents).toBeGreaterThanOrEqual(paidCents + unpaidCents);
+    expect(after.paidCents).toBe(paidCents + payCents);
     await farmer.page.goto('/farm/earnings');
     await expect(farmer.page.getByText(formatMoney(after.paidCents)).first()).toBeVisible();
   });

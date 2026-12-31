@@ -9,7 +9,7 @@ export function StopList({ stops }: Pick<Run, 'stops'>) {
   return (
     <ol className="divide-y divide-line border-y border-line">
       {stops.map((stop, index) => (
-        <li key={stopKey(stop)} className="grid grid-cols-[2rem_1fr_auto] gap-x-3 py-3.5">
+        <li key={stopKey(stop)} className="grid grid-cols-[2rem_minmax(0,1fr)_auto] gap-x-3 py-3.5">
           <span
             className={cx(
               'grid size-7 place-items-center rounded-full text-[0.875rem] font-bold tabular-nums',

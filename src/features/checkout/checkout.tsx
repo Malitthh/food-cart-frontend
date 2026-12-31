@@ -15,7 +15,7 @@ import { Ways } from '@/features/delivery/ways';
 import { checkoutForm, REFERENCE_LENGTH } from '@/lib/forms';
 import { formatMoney } from '@/lib/money';
 import { wayId } from '@/lib/ways';
-import { ButtonLink } from '@/ui/button';
+import { Button, ButtonLink } from '@/ui/button';
 import { Empty } from '@/ui/empty';
 import { Field } from '@/ui/field';
 import { Notice } from '@/ui/notice';
@@ -25,6 +25,11 @@ import { AddressFields } from './address-fields';
 
 /** The stock, the price, the ways or the free times are not what this page still shows. */
 const OUT_OF_DATE = ['OUT_OF_STOCK', 'NOT_FOR_SALE', 'WAY_CHANGED', 'SLOT_FULL', 'PRICE_CHANGED'];
+/** No answer, or one that nobody can read: the order may be there, and may not. */
+const isUnclear = (error: unknown) =>
+  !(error instanceof ApiError) || error.status >= 500 || error.details.code === 'UNREACHABLE';
+const NO_ANSWER =
+  'We got no answer, so we do not know if your order arrived. Please order again. We never count it twice.';
 /** The account was closed, or its password changed, while this page was open. The basket stays. */
 const SIGN_IN_AGAIN = '/sign-in?next=%2Fcheckout&why=again';
 
@@ -36,6 +41,7 @@ export function Checkout({ customer, now }: Props) {
     state;
   const [isSending, setSending] = useState(false);
   const [oldCents, setOldCents] = useState<number | null>(null);
+  const [existing, setExisting] = useState<ApiError['details']['order']>();
   const isBought = useRef(false);
   useEffect(
     () => () => {
@@ -51,6 +57,8 @@ export function Checkout({ customer, now }: Props) {
     const expectedCents = checked.way.totalCents;
     const items = lines.map(({ productId, quantity }) => ({ productId, quantity }));
     setSending(true);
+    setExisting(undefined);
+    basket.sending();
     try {
       const dishes = meals.map(({ recipeId, people, portion }) => ({ recipeId, people, portion }));
       const order = await api.placeOrder({ items, meals: dishes, expectedCents, ...choice }, orderKey);
@@ -58,8 +66,13 @@ export function Checkout({ customer, now }: Props) {
       router.replace(`/orders/${order.id}?placed=yes`);
     } catch (error) {
       setSending(false);
+      if (isUnclear(error)) throw new ApiError(NO_ANSWER, 0, { code: 'UNREACHABLE' });
       if (!(error instanceof ApiError)) throw error;
-      const { code } = error.details;
+      const { code, order } = error.details;
+      setExisting(order);
+      if (order) basket.settled();
+      // The back end looks for the key first, so this answer also says that there is no such order.
+      else if (error.status === 409) basket.refused();
       if (error.status === 401) return window.location.replace(SIGN_IN_AGAIN);
       setOldCents(code === 'PRICE_CHANGED' ? expectedCents : null);
       if (OUT_OF_DATE.includes(code)) checkAgain();
@@ -96,6 +109,20 @@ export function Checkout({ customer, now }: Props) {
             {problem &&
               isNewPrice &&
               ` It was ${formatMoney(oldCents)}, and now it is ${formatMoney(newCents)}.`}
+            {existing && (
+              <>
+                {' Nothing new was ordered. '}
+                <Link href={`/orders/${existing.id}`} className="underline">
+                  Look at order {existing.number}
+                </Link>
+                {' before you order this basket too.'}
+              </>
+            )}
+            {!problem && (
+              <Button look="line" small busy={isChecking} onClick={checkAgain} className="mt-3 flex">
+                Try again
+              </Button>
+            )}
           </Notice>
         )}
         <AddressFields customer={customer} area={area} errors={errors} onPlace={setDestination} />
@@ -133,7 +160,7 @@ export function Checkout({ customer, now }: Props) {
             <ul className="grid gap-2">
               {checked.lines.map(({ productId, product, quantity }) => (
                 <li key={productId} className="flex justify-between gap-4 tabular-nums">
-                  <span>
+                  <span className="wrap-anywhere">
                     {quantity} × {product?.name ?? 'No longer sold'}
                   </span>
                   {product && <span>{formatMoney(product.lineCents)}</span>}

@@ -705,6 +705,22 @@
       min-height: 3.25rem;
     }
   }
+  /* As high as the add button beside it, or the prices of a row would not be in line. */
+  .tile-price .btn-small,
+  .sold-out {
+    min-height: 2.75rem;
+  }
+  .sold-out {
+    display: grid;
+    place-items: center;
+    padding-inline: 0.7rem;
+    border-radius: var(--radius-md);
+    background: var(--surface-high);
+    color: var(--on-surface-soft);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
 
   .work-side {
     position: sticky;
@@ -734,8 +750,10 @@
     white-space: nowrap;
   }
   .stack-table tbody th {
+    min-width: 9rem;
     font-weight: 650;
     text-align: left;
+    overflow-wrap: anywhere;
   }
   .stack-table :is(tbody th, td) {
     padding: 0.7rem 0.9rem 0.7rem 0;

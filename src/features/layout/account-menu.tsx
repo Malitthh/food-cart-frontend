@@ -54,7 +54,7 @@ export function AccountMenu({ user }: { user: Pick<User, 'name' | 'role'> }) {
         className="head-link state"
       >
         <Icon name="person" size={24} />
-        {user.name.split(' ')[0]}
+        <span className="max-w-22 truncate sm:max-w-32">{user.name.split(' ')[0]}</span>
       </button>
       <div
         id="account-menu"

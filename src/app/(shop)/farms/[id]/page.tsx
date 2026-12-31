@@ -32,7 +32,7 @@ export default async function FarmPage({ params, searchParams }: Props) {
         </Link>
       </p>
       <div className="mt-3 grid gap-x-14 gap-y-6 lg:grid-cols-[1.4fr_1fr]">
-        <div>
+        <div className="min-w-0">
           <h1 className="text-title sm:text-[3rem] sm:leading-tight">{farm.name}</h1>
           <p className="mt-1 text-lg text-ink-soft">
             {farm.town} {farm.postalCode}

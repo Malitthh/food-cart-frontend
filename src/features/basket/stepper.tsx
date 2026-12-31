@@ -4,7 +4,7 @@ import { Icon } from '@/ui/icon';
 import { RollingNumber } from '@/ui/rolling-number';
 import { maxPerLine } from './store';
 
-const HOME_LIMIT = maxPerLine('customer');
+const HOME_LIMIT = maxPerLine(false);
 
 type Props = { name: string; quantity: number; max: number; onChange: (quantity: number) => void };
 

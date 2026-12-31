@@ -6,6 +6,8 @@ const errorBody = z.object({
     message: z.string(),
     fields: z.record(z.string(), z.string()).optional(),
     items: z.array(z.object({ productId: z.string(), name: z.string(), available: z.number() })).optional(),
+    /** The order that this key bought before. */
+    order: z.object({ id: z.string(), number: z.string() }).optional(),
   }),
 });
 

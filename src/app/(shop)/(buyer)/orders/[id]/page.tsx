@@ -36,7 +36,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
         {order.status === 'pending' && <CancelOrder id={order.id} number={order.number} />}
       </div>
       {isNew && <OrderArrival order={order} name={visitor.name} />}
-      <LiveOrder id={order.id} status={order.status} />
+      <LiveOrder id={order.id} status={order.status} trip={order.trip} />
       <OrderProgress order={order} now={now} />
       <div className="mt-10 grid gap-10">
         <Bill order={order} now={now} />

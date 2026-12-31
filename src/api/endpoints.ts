@@ -135,7 +135,8 @@ export function createApi(send: Send) {
     addWarehouse: (body: Fields) => send('POST', '/admin/warehouses', { body }),
     changeWarehouse: (id: string, body: Fields) => send('PATCH', `/admin/warehouses/${id}`, { body }),
     openPayouts: () => read(one(z.array(shape.openPayout)), '/admin/payouts'),
-    recordPayout: (farmId: string) => send('POST', `/admin/payouts/${farmId}`),
+    recordPayout: (farmId: string, expectedCents: number) =>
+      send('POST', `/admin/payouts/${farmId}`, { body: { expectedCents } }),
     salesReport: (query: Query) => read(one(shape.salesReport), '/admin/reports/sales', query),
   };
 }

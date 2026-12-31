@@ -19,7 +19,7 @@ export function planAgain(items: Order['items'], quote: Quote, inBasket: BasketL
       if (problem) plan.missing.push(`You can have ${available} of ${quantity} ${name} today.`);
       const already = inBasket.find((line) => line.productId === productId)?.quantity ?? 0;
       const wanted = Math.max(already, Math.min(quantity, available));
-      plan.lines.push({ productId, quantity: wanted, seenCents: today.priceCents });
+      plan.lines.push({ productId, quantity: wanted, seenCents: today.normalCents });
     }
   }
   return plan;

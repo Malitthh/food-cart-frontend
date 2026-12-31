@@ -62,7 +62,8 @@ export function PlacesMap({ places, label, isRoute, className }: Props) {
       </div>
       {isRoute && (
         <figcaption className="mt-2 text-[0.9375rem] text-ink-soft">
-          The dashed line shows the order of the stops. It is not the road.
+          The dashed line shows the order of the stops, not the road. A home stands in the middle of its
+          suburb.
         </figcaption>
       )}
     </figure>

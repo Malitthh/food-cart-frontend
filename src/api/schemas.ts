@@ -83,7 +83,7 @@ const labelled = {
 
 const offer = z.object({ from: count, priceCents: cents });
 
-/** `stock` is what all warehouses have, `here` what the one asked for has. */
+/** `stock` is what all warehouses have, `here` what the one asked for has. For buyers both stop at 10. */
 export const product = z.object({
   id: z.string(),
   name: z.string(),
@@ -301,7 +301,14 @@ export const earnings = z.object({
   sales: z.array(z.object({ orderNumber: z.string(), at: z.iso.datetime(), cents, paid: z.boolean() })),
   payouts: z.array(payout),
 });
-export const openPayout = z.object({ farm: named, unpaidCents: cents, orders: count });
+/** `payCents` is what the admin sends to the bank: what the farm earned, and its bonus. */
+export const openPayout = z.object({
+  farm: named,
+  unpaidCents: cents,
+  bonusCents: cents,
+  payCents: cents,
+  orders: count,
+});
 
 const stop = z.object({
   kind: z.enum(['warehouse', 'home']),
@@ -465,6 +472,7 @@ export type DeliveryTime = z.infer<typeof deliveryTime>;
 export type DeliveryDay = z.infer<typeof deliveryDay>;
 export type OrderLine = z.infer<typeof orderLine>;
 export type Order = z.infer<typeof order>;
+export type OpenPayout = z.infer<typeof openPayout>;
 export type Vehicle = z.infer<typeof vehicle>;
 export type Summary = z.infer<typeof summary>;
 export type SalesReport = z.infer<typeof salesReport>;

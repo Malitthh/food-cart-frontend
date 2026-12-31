@@ -25,7 +25,7 @@ export function ProductTile({ product, buyer, place, eager }: Props) {
           category={category}
           eager={eager}
           sizes="(min-width: 1280px) 16vw, (min-width: 768px) 23vw, (min-width: 640px) 31vw, 46vw"
-          className={cx('w-full', stock === 0 && 'opacity-45 grayscale')}
+          className={cx('w-full', stock === 0 && 'opacity-75')}
         />
       </div>
       <h3 className="mt-3 font-text text-base leading-snug font-semibold">
@@ -44,7 +44,8 @@ export function ProductTile({ product, buyer, place, eager }: Props) {
       )}
       <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[0.875rem]">
         <Rating rating={rating} />
-        <StockNote product={product} place={place} />
+        {/* The place of the button says it already. */}
+        {!(buyer && stock === 0) && <StockNote product={product} place={place} />}
       </div>
       <div className="tile-price">
         <p className="leading-tight tabular-nums">

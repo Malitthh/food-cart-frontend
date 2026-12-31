@@ -2,11 +2,11 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/api/browser';
-import type { Role } from '@/api/schemas';
 import { AddToBasket } from '@/features/basket/add-to-basket';
 import { BasketCount, spokenCount } from '@/features/basket/basket-count';
 import { BasketProvider, useBasketState } from '@/features/basket/provider';
 import { basket } from '@/features/basket/store';
+import { StockNote } from '@/features/shop/stock-note';
 import { makeProduct, makeQuote } from '../support/make';
 
 function Header() {
@@ -19,9 +19,9 @@ function Header() {
   );
 }
 
-function open(product = makeProduct(), role: Role = 'customer') {
+function open(product = makeProduct(), isBusiness = false) {
   render(
-    <BasketProvider area={null} role={role}>
+    <BasketProvider area={null} isBusiness={isBusiness}>
       <Header />
       <AddToBasket product={product} />
     </BasketProvider>,
@@ -66,13 +66,13 @@ describe('R1 adding food to the basket', () => {
     expect(basket.read().lines[0]?.quantity).toBe(2);
   });
 
-  it('lets a restaurant type a large number, up to the stock', async () => {
-    const user = open(makeProduct({ stock: 300 }), 'restaurant');
+  it('lets a restaurant type a large number, up to the limit', async () => {
+    const user = open(makeProduct({ stock: 10 }), true);
     await user.click(add());
     const field = screen.getByRole('textbox', { name: 'Quantity of Navel Orange' });
     await user.clear(field);
     await user.type(field, '999{Enter}');
-    expect(basket.read().lines[0]?.quantity).toBe(300);
+    expect(basket.read().lines[0]?.quantity).toBe(500);
   });
 
   it('asks the back end once for the price after three quick clicks', async () => {
@@ -83,6 +83,36 @@ describe('R1 adding food to the basket', () => {
     expect(await screen.findByText('900')).toBeInTheDocument();
     expect(api.quote).toHaveBeenCalledTimes(1);
     expect(api.quote).toHaveBeenCalledWith([{ productId: 'p1', quantity: 3 }], undefined);
+  });
+});
+
+describe('R1 one key for one order', () => {
+  const more = () => basket.set('p1', basket.read().lines.length + 1, 450);
+
+  it('makes a new key when the basket changes', () => {
+    more();
+    const before = basket.read().orderKey;
+    more();
+    expect(basket.read().orderKey).not.toBe(before);
+  });
+
+  it('keeps the key while nobody knows if the order arrived, also when the basket changes', () => {
+    more();
+    const { orderKey } = basket.read();
+    basket.sending();
+    more();
+    expect(basket.read().orderKey).toBe(orderKey);
+    basket.settled();
+    expect(basket.read().orderKey).not.toBe(orderKey);
+  });
+});
+
+describe('R3 the shelf', () => {
+  it('says how many are left only when there are few', () => {
+    const { rerender } = render(<StockNote product={{ stock: 9, here: 9 }} place="Brisbane" />);
+    expect(screen.getByText('Only 9 left')).toBeInTheDocument();
+    rerender(<StockNote product={{ stock: 10, here: 10 }} place="Brisbane" />);
+    expect(screen.getByText('In stock')).toBeInTheDocument();
   });
 });
 

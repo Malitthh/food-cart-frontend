@@ -6,11 +6,16 @@ import type { Actor } from './test';
 import { addressAt, expect, type Home, test } from './test';
 
 type Staff = { farmer: Actor; employee: Actor };
-type Wish = { stock: Record<string, number>; bulk?: { from: number; farmCents: number } };
+type Wish = {
+  stock: Record<string, number>;
+  bulk?: { from: number; farmCents: number };
+  name?: string;
+};
 
 /** A product that only this test knows, approved and counted into the named warehouses. */
-export async function sell({ farmer, employee }: Staff, { stock, bulk }: Wish): Promise<Product> {
-  const name = `Test Apple ${randomUUID().slice(0, 8)}`;
+export async function sell({ farmer, employee }: Staff, wish: Wish): Promise<Product> {
+  const { stock, bulk } = wish;
+  const name = `${wish.name ?? 'Test Apple'} ${randomUUID().slice(0, 8)}`;
   await farmer.api.addProduct({
     name,
     description: 'An apple that one test buys.',

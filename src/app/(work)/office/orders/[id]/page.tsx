@@ -46,7 +46,7 @@ export default async function StaffOrderPage({ params }: { params: Promise<{ id:
               <time dateTime={at} className="tabular-nums">
                 {formatMoment(at)}
               </time>
-              <span className="col-start-2 text-ink-soft sm:col-start-3">
+              <span className="col-start-2 text-ink-soft wrap-anywhere sm:col-start-3">
                 {[by.name, ROLE_NAMES[by.role].toLowerCase()].filter(Boolean).join(', ')}
               </span>
             </li>

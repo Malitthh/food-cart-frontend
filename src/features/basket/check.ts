@@ -25,7 +25,8 @@ function troubleWith(line: BasketLine, quote: Quote): Trouble | undefined {
       ? { kind: 'too-many', available: problem.available }
       : { kind: 'apart' };
   const now = quote.items.find((item) => item.productId === line.productId);
-  if (now && now.priceCents !== line.seenCents) return { kind: 'price-changed', fromCents: line.seenCents };
+  // Not what this line costs: a restaurant that takes more gets the bulk price, and that is no news.
+  if (now && now.normalCents !== line.seenCents) return { kind: 'price-changed', fromCents: line.seenCents };
   return undefined;
 }
 

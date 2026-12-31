@@ -52,7 +52,7 @@ export function ProductTable({ products, caption, withFarm, actions }: Props) {
                   sizes="44px"
                   className="size-11 rounded-sm"
                 />
-                <span>
+                <span className="wrap-anywhere">
                   {product.name}
                   <span className="block text-[0.875rem] font-normal text-ink-soft">{product.unit}</span>
                 </span>
@@ -63,7 +63,11 @@ export function ProductTable({ products, caption, withFarm, actions }: Props) {
                 </span>
               )}
             </th>
-            {withFarm && <td data-label="Farm">{product.farm.name}</td>}
+            {withFarm && (
+              <td data-label="Farm" className="min-w-32 wrap-anywhere">
+                {product.farm.name}
+              </td>
+            )}
             <td data-label="State">
               <ProductTag status={product.status} />
             </td>

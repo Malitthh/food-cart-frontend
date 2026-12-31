@@ -20,7 +20,7 @@ export function Bill({ order, now }: { order: Order; now: Date }) {
           {order.items.map((line) => (
             <li key={line.productId} className="flex items-center gap-4 py-3">
               <Photo image={line.image} sizes="56px" className="size-14 rounded-md" />
-              <p className="flex-1">
+              <p className="flex-1 wrap-anywhere">
                 <span className="font-semibold">{line.name}</span>
                 <span className="block text-[0.9375rem] text-ink-soft tabular-nums">
                   {line.quantity} × {line.unit}, {formatMoney(line.priceCents)} each
@@ -55,7 +55,7 @@ export function Bill({ order, now }: { order: Order; now: Date }) {
           Delivery
         </h2>
         <p className="mt-2 font-semibold">{timeName(order.delivery, now)}</p>
-        <address className="mt-2 leading-relaxed not-italic">
+        <address className="mt-2 leading-relaxed not-italic wrap-anywhere">
           {[
             order.business?.name,
             address.name,

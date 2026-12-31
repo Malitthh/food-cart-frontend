@@ -33,24 +33,36 @@ export default async function PayoutsPage() {
               <th scope="col" className="num">
                 Earned
               </th>
+              <th scope="col" className="num">
+                Bonus
+              </th>
+              <th scope="col" className="num">
+                To pay
+              </th>
               <th scope="col">
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
           </thead>
           <tbody>
-            {payouts.map(({ farm, orders, unpaidCents }) => (
-              <tr key={farm.id}>
-                <th scope="row">{farm.name}</th>
+            {payouts.map((payout) => (
+              <tr key={payout.farm.id}>
+                <th scope="row">{payout.farm.name}</th>
                 <td data-label="Orders" className="num">
-                  {orders}
+                  {payout.orders}
                 </td>
                 <td data-label="Earned" className="num">
-                  {formatMoney(unpaidCents)}
+                  {formatMoney(payout.unpaidCents)}
+                </td>
+                <td data-label="Bonus" className="num">
+                  {formatMoney(payout.bonusCents)}
+                </td>
+                <td data-label="To pay" className="num font-bold">
+                  {formatMoney(payout.payCents)}
                 </td>
                 <td>
                   <div className="row-actions">
-                    <RecordPayout farm={farm} unpaidCents={unpaidCents} />
+                    <RecordPayout payout={payout} />
                   </div>
                 </td>
               </tr>

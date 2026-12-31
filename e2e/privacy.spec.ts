@@ -88,15 +88,27 @@ test.describe('R3 nothing private stays behind or leaks', () => {
     await expect(page.getByRole('searchbox')).toHaveValue('');
   });
 
-  test('the shop does not say what it earns or how much lies on a shelf', async ({ open }) => {
-    const { page } = await open('guest');
-    for (const path of ['/', '/how-it-works', '/products', '/farms', '/sign-up']) {
-      await page.goto(path);
-      const text = await page.getByRole('main').innerText();
-      expect(text, path).not.toMatch(/\d+ ?% on top|we (take|add) \d|payout|\b\d+ in stock/i);
+  test('the shop does not say what it earns or how much lies on a shelf', async ({ open, join }) => {
+    const food = await anyProduct((await open('guest')).api);
+    // Not only what the eye sees: the page also carries the data for its scripts.
+    const pages = ['/', '/how-it-works', '/products', `/products/${food.id}`, '/farms', '/sign-up'];
+    const answers = ['/products?pageSize=48', `/products/${food.id}`, '/warehouses', '/farms', '/prices'];
+    for (const { page } of [await open('guest'), await join('restaurant', NEW_FARM)]) {
+      const shelf = await page.request.get('/api/v1/warehouses/nearest?city=New%20Farm&postalCode=4005');
+      const { id } = (await shelf.json()).data.warehouse;
+      const paths = [...pages, ...answers.map((path) => `/api/v1${path}`), `/api/v1/products?at=${id}`];
+      for (const path of paths) {
+        const answer = await page.request.get(path);
+        expect(answer.status(), path).toBeLessThan(400);
+        const text = (await answer.text()).replaceAll('\\"', '"');
+        expect(text, path).not.toMatch(/\d+ ?% on top|we (take|add) \d|payout|\b\d+ in stock/i);
+        expect(text, path).not.toMatch(/"(farmCents|sharePercent|bulkSharePercent|sold|lowStockAt)"/);
+        const counts = [...text.matchAll(/"(?:stock|here)":(\d+)/g)].map(([, count]) => Number(count));
+        expect(Math.max(0, ...counts), `${path} says how much is there`).toBeLessThanOrEqual(10);
+        if (path.includes('/products')) expect(counts.length, path).toBeGreaterThan(0);
+      }
+      expect([401, 403]).toContain((await page.request.get('/api/v1/terms')).status());
     }
-    const refused = await page.request.get('/api/v1/terms');
-    expect(refused.status()).toBe(401);
   });
 });
 

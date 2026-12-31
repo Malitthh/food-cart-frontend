@@ -21,8 +21,12 @@ export function StartRun({ id, warehouse }: { id: string; warehouse: string }) {
   );
 }
 
-const mapLink = ({ lat, lng }: Stop) =>
-  `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
+/**
+ * The point is the middle of the suburb. A marker there would look like the door, so there is none,
+ * and it is rounded to about a kilometre: another website must not learn where somebody lives.
+ */
+export const suburbMap = ({ lat, lng }: Pick<Stop, 'lat' | 'lng'>) =>
+  `https://www.openstreetmap.org/#map=14/${(lat ?? 0).toFixed(2)}/${(lng ?? 0).toFixed(2)}`;
 
 type Props = { runId: string; stop: Stop; index: number; count: number };
 
@@ -42,7 +46,7 @@ export function NextStop({ runId, stop, index, count }: Props) {
       <h2 id="next" className="mt-1 text-title">
         {isWarehouse ? `Load at ${name}` : name}
       </h2>
-      <address className="mt-2 text-lg not-italic">
+      <address className="mt-2 text-lg not-italic wrap-anywhere">
         {[line1, line2, `${city} ${postalCode}`].filter(Boolean).map((line) => (
           <span key={line} className="block">
             {line}
@@ -56,9 +60,9 @@ export function NextStop({ runId, stop, index, count }: Props) {
             {phone}
           </a>
         )}
-        <a href={mapLink(stop)} target="_blank" rel="noreferrer" className="btn btn-line state">
+        <a href={suburbMap(stop)} target="_blank" rel="noreferrer" className="btn btn-line state">
           <Icon name="pin" size={20} />
-          Open the map
+          Map of the suburb
         </a>
       </div>
       {orders.map((order) => (

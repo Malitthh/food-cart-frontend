@@ -4,7 +4,7 @@ import { createContext, type ReactNode, use, useEffect, useMemo, useState } from
 import { api } from '@/api/browser';
 import { messageOf } from '@/api/client';
 import type { BasketItem, Destination } from '@/api/endpoints';
-import type { Quote, Role, Way } from '@/api/schemas';
+import type { Quote, Way } from '@/api/schemas';
 import type { Area } from '@/features/area/place';
 import { chosenWay } from '@/lib/ways';
 import { type CheckedLine, checkLines } from './check';
@@ -48,12 +48,12 @@ const PAUSE_MS = 200;
 
 /** `round` makes the same basket a new question, and until its answer comes nobody can order at the old price. */
 type Question = { items: BasketItem[]; to: Destination | undefined; round: number };
-type Props = { area: Area | null; role: Role | undefined; children: ReactNode };
+type Props = { area: Area | null; isBusiness: boolean; children: ReactNode };
 
 /** Asks the back end what the basket costs today, once, for the header, the side sheet and the checkout. */
-export function BasketProvider({ area, role, children }: Props) {
+export function BasketProvider({ area, isBusiness, children }: Props) {
   const stored = useBasket();
-  const limit = maxPerLine(role);
+  const limit = maxPerLine(isBusiness);
   const [other, setDestination] = useState<Destination | null>(null);
   const [answer, setAnswer] = useState<{ for: Question; quote?: Quote; problem?: string } | null>(null);
   const [wanted, chooseWay] = useState<string | null>(null);
