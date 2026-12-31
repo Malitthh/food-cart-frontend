@@ -42,6 +42,14 @@ export function toQuery(query: Query = {}): string {
   return text && `?${text}`;
 }
 
+/** Reads why the back end said no. `status` 0 is no answer at all. */
+export function refusal(status: number, answer?: unknown): ApiError {
+  const known = errorBody.safeParse(answer);
+  if (!known.success) return new ApiError(UNREACHABLE, status, { code: 'UNREACHABLE' });
+  const { message, ...details } = known.data.error;
+  return new ApiError(message, status, details);
+}
+
 type Options = { query?: Query; body?: unknown; headers?: Record<string, string> };
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
@@ -60,15 +68,12 @@ export function createSend(base: string, extra: Record<string, string> = {}): Se
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     }).catch(() => {
-      throw new ApiError(UNREACHABLE, 0, { code: 'UNREACHABLE' });
+      throw refusal(0);
     });
     const answer: unknown = await response.json().catch(() => undefined);
     if (response.ok) return answer;
 
-    const known = errorBody.safeParse(answer);
-    if (!known.success) throw new ApiError(UNREACHABLE, response.status, { code: 'UNREACHABLE' });
-    const { message, ...details } = known.data.error;
-    throw new ApiError(message, response.status, details);
+    throw refusal(response.status, answer);
   };
 }
 

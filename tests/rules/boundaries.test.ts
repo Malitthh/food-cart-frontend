@@ -172,13 +172,19 @@ const FORMS: Record<string, Row> = {
   addressForm: { form: forms.addressForm, good: { ...goodAddress, ...goodSuburb }, fields: address },
   farmForm: {
     form: forms.farmForm,
-    good: { name: 'Hill Farm', story: letters(40), ...town },
+    good: { name: 'Hill Farm', headline: '', story: letters(40), ...town },
     fields: {
       name: text(3, 60),
+      headline: text(0, 80),
       story: longText(20, 800),
       town: chosen('Choose a town from the list'),
       ...place,
     },
+  },
+  captionForm: {
+    form: forms.captionForm,
+    good: { caption: '' },
+    fields: { caption: text(0, 120) },
   },
   businessForm: {
     form: forms.businessForm,

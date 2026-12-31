@@ -4,6 +4,7 @@ import type {
   Nutrition,
   Order,
   OrderLine,
+  OwnPhoto,
   OwnProduct,
   Product,
   Quote,
@@ -41,7 +42,7 @@ export const makeProduct = (change: Partial<Product> = {}): Product => ({
   here: 20,
   image: 'orange',
   status: 'approved',
-  farm: { id: 'f1', name: 'Rangeview Orchard', town: 'Stanthorpe' },
+  farm: { id: 'f1', name: 'Rangeview Orchard', town: 'Stanthorpe', open: true },
   rating: { average: null, count: 0 },
   food: 'orange',
   packAmount: 1000,
@@ -57,6 +58,17 @@ export const makeOwnProduct = (change: Partial<OwnProduct> = {}): OwnProduct => 
   lowStockAt: 5,
   sold: 0,
   rejectionReason: null,
+  ...change,
+});
+
+export const makeOwnPhoto = (change: Partial<OwnPhoto> = {}): OwnPhoto => ({
+  id: 'a',
+  caption: 'The field',
+  width: 1600,
+  height: 1067,
+  status: 'approved',
+  rejectionReason: '',
+  createdAt: '2027-01-01T01:00:00.000Z',
   ...change,
 });
 

@@ -7,14 +7,37 @@ const linkOf = (cell = ''): Link => {
   return { text, href };
 };
 
-/** Reads the table of public/pictures/CREDITS.md, so the list is written only once. */
-export const readCredits = (markdown: string): Credit[] =>
+/** The rows of the photos in a table, each as its cells. */
+const rowsOf = (markdown: string) =>
   markdown
     .split('\n')
-    .filter((row) => row.includes('.webp |'))
-    .map((row) => {
-      const [, file = '', original, by = '', licence, changes = ''] = row
+    .filter((row) => /^\| \S+\.webp +\|/.test(row))
+    .map((row) =>
+      row
+        .slice(1)
         .split('|')
-        .map((cell) => cell.trim());
-      return { file, original: linkOf(original), by, licence: linkOf(licence), changes };
-    });
+        .map((cell) => cell.trim()),
+    );
+
+/** Reads the table of public/pictures/CREDITS.md, so the list is written only once. */
+export const readCredits = (markdown: string): Credit[] =>
+  rowsOf(markdown).map(([file = '', original, by = '', licence, changes = '']) => ({
+    file,
+    original: linkOf(original),
+    by,
+    licence: linkOf(licence),
+    changes,
+  }));
+
+export type FarmCredit = Credit & { caption: string; place: string };
+/** The photos of the demo farms lie in the back end. Their table also says where they were taken. */
+export const readFarmCredits = (markdown: string): FarmCredit[] =>
+  rowsOf(markdown).map(([file = '', caption = '', original, by = '', licence, place = '', changes = '']) => ({
+    file,
+    caption,
+    original: linkOf(original),
+    by,
+    licence: linkOf(licence),
+    place,
+    changes,
+  }));

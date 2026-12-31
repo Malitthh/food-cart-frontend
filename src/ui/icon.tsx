@@ -46,6 +46,8 @@ export type IconName =
   | 'phone'
   | 'pot'
   | 'printer'
+  | 'images'
+  | 'calendar'
   | Category;
 
 /**

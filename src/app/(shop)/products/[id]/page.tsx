@@ -120,9 +120,13 @@ export default async function ProductPage({ params, searchParams }: Props) {
           )}
           <p className="mt-7 border-t border-line pt-5 text-ink-soft">
             From{' '}
-            <Link href={`/farms/${product.farm.id}`} className="font-semibold text-primary hover:underline">
-              {product.farm.name}
-            </Link>
+            {product.farm.open ? (
+              <Link href={`/farms/${product.farm.id}`} className="font-semibold text-primary hover:underline">
+                {product.farm.name}
+              </Link>
+            ) : (
+              product.farm.name
+            )}
             , {product.farm.town}
           </p>
           <Facts product={product} />

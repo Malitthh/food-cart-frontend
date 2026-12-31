@@ -1,6 +1,7 @@
 import type {
   Category,
   OrderStatus,
+  PhotoStatus,
   ProductStatus,
   Role,
   Sort,
@@ -52,6 +53,12 @@ export const PRODUCT_NAMES: Record<ProductStatus, string> = {
   rejected: 'Not accepted',
   offered: 'Pipcart asks',
   declined: 'Declined',
+};
+
+export const PHOTO_NAMES: Record<PhotoStatus, string> = {
+  draft: 'Waiting for Pipcart',
+  approved: 'On your page',
+  rejected: 'Not accepted',
 };
 
 export const TRANSFER_NAMES: Record<TransferStatus, string> = {

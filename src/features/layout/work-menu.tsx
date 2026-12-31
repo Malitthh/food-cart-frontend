@@ -7,12 +7,23 @@ import type { Role } from '@/api/schemas';
 import { Dialog } from '@/ui/dialog';
 import { Icon } from '@/ui/icon';
 import { Bar, barPlace, Place } from './bar';
-import { AREAS, activeEntry, type Entry } from './menu';
+import { AREAS, activeEntry, type Counts, type Entry } from './menu';
 
 const entriesOf = (role: Role) => AREAS[role]?.groups.flatMap((group) => group.entries) ?? [];
 const useActive = (role: Role) => activeEntry(entriesOf(role), usePathname());
 
-function Groups({ role }: { role: Role }) {
+type Props = { role: Role; counts: Counts };
+
+/** How much waits there. Zero is no news. */
+const Count = ({ count }: { count?: number }) =>
+  count ? (
+    <span className="work-count">
+      {count}
+      <span className="sr-only"> waiting</span>
+    </span>
+  ) : null;
+
+function Groups({ role, counts }: Props) {
   const active = useActive(role);
   return AREAS[role]?.groups.map(({ title, entries }) => (
     <div key={title ?? 'first'} className="mb-4">
@@ -23,6 +34,7 @@ function Groups({ role }: { role: Role }) {
             <Link href={href} aria-current={href === active ? 'page' : undefined} className="work-link state">
               <Icon name={icon} />
               {label}
+              <Count count={counts[href]} />
             </Link>
           </li>
         ))}
@@ -32,16 +44,16 @@ function Groups({ role }: { role: Role }) {
 }
 
 /** The menu on a wide screen. It stands still while the page scrolls. */
-export function SideMenu({ role }: { role: Role }) {
+export function SideMenu(props: Props) {
   return (
     <nav aria-label="Work" className="work-side max-lg:hidden">
-      <Groups role={role} />
+      <Groups {...props} />
     </nav>
   );
 }
 
 /** The menu on a phone and a tablet: the places used most, and "More" with the whole menu. */
-export function WorkBar({ role }: { role: Role }) {
+export function WorkBar({ role, counts }: Props) {
   const [isOpen, setOpen] = useState(false);
   const path = usePathname();
   const [seen, setSeen] = useState(path);
@@ -77,7 +89,7 @@ export function WorkBar({ role }: { role: Role }) {
       <Dialog open={isOpen} onClose={() => setOpen(false)} title="Menu" sheet>
         <div className="scroll-box px-3 pb-5">
           <nav aria-label="Work">
-            <Groups role={role} />
+            <Groups role={role} counts={counts} />
           </nav>
         </div>
       </Dialog>

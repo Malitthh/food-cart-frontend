@@ -4,7 +4,8 @@ import type { DeliveryTime, Meal, Role, WayKind } from './schemas';
 import * as shape from './schemas';
 
 /** Opens the `data` envelope that every answer comes in. */
-const one = <T>(schema: z.ZodType<T>) => z.object({ data: schema }).transform((answer) => answer.data as T);
+export const one = <T>(schema: z.ZodType<T>) =>
+  z.object({ data: schema }).transform((answer) => answer.data as T);
 const pageOf = <T>(schema: z.ZodType<T>) =>
   z.object({ data: z.array(schema), page: z.number(), pageSize: z.number(), total: z.number() });
 
@@ -51,7 +52,7 @@ export function createApi(send: Send) {
     nearest: ({ city, postalCode }: Destination) =>
       read(one(shape.nearest), '/warehouses/nearest', { city, postalCode }),
     farms: () => read(one(z.array(shape.farm)), '/farms'),
-    farm: (id: string) => read(one(shape.farm), `/farms/${encodeURIComponent(id)}`),
+    farm: (id: string) => read(one(shape.farmPage), `/farms/${encodeURIComponent(id)}`),
 
     foods: () => read(one(z.array(shape.food)), '/foods'),
     recipes: (query: Query = {}) => read(one(z.array(shape.recipeInList)), '/recipes', query),
@@ -82,8 +83,13 @@ export function createApi(send: Send) {
     business: () => read(one(shape.business.nullable()), '/business'),
     saveBusiness: (body: Fields) => send('PUT', '/business', { body }),
 
-    ownFarm: () => read(one(shape.farm.nullable()), '/farm'),
+    ownFarm: () => read(one(shape.ownFarm.nullable()), '/farm'),
     saveFarm: (body: Fields) => send('PUT', '/farm', { body }),
+    ownPhotos: () => read(one(z.array(shape.ownPhoto)), '/farm/photos'),
+    savePhoto: async (id: string, caption: string) =>
+      one(shape.ownPhoto).parse(await send('PATCH', `/farm/photos/${id}`, { body: { caption } })),
+    orderPhotos: (ids: string[]) => send('PUT', '/farm/photos/order', { body: { ids } }),
+    deletePhoto: (id: string) => send('DELETE', `/farm/photos/${id}`),
     ownProducts: (query: Query) => read(pageOf(shape.ownProduct), '/farm/products', query),
     ownProduct: (id: string) => read(one(shape.ownProduct), `/farm/products/${encodeURIComponent(id)}`),
     addProduct: (body: Fields) => send('POST', '/farm/products', { body }),
@@ -113,6 +119,10 @@ export function createApi(send: Send) {
     approveProduct: (id: string) => send('POST', `/staff/products/${id}/approve`),
     rejectProduct: (id: string, reason: string) =>
       send('POST', `/staff/products/${id}/reject`, { body: { reason } }),
+    staffPhotos: (query: Query) => read(pageOf(shape.staffPhoto), '/staff/photos', query),
+    approvePhoto: (id: string) => send('POST', `/staff/photos/${id}/approve`),
+    rejectPhoto: (id: string, reason: string) =>
+      send('POST', `/staff/photos/${id}/reject`, { body: { reason } }),
     changeStock: (id: string, body: StockChange) => send('POST', `/staff/products/${id}/stock`, { body }),
     staffOrders: (query: Query) => read(pageOf(shape.order), '/staff/orders', query),
     staffOrder: (id: string) => read(one(shape.order), `/staff/orders/${encodeURIComponent(id)}`),

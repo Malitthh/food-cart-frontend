@@ -7,6 +7,7 @@ import { ROLE_NAMES } from '@/lib/labels';
 import { LENGTHS } from '@/lib/limits';
 import { AskButton } from '@/ui/ask-button';
 import { Button } from '@/ui/button';
+import { Confirm } from '@/ui/confirm';
 import { Field, Select } from '@/ui/field';
 import { useAction } from '@/ui/use-action';
 
@@ -63,6 +64,8 @@ export function AddUser() {
 export function UserButtons({ user }: { user: Pick<User, 'id' | 'name' | 'role' | 'active'> }) {
   const { id, name, role, active } = user;
   const { run, isBusy } = useAction();
+  const change = () =>
+    run(() => api.changeUser(id, { active: !active }), `${name} is switched ${active ? 'off' : 'on'}`);
   return (
     <>
       <AskButton
@@ -78,17 +81,30 @@ export function UserButtons({ user }: { user: Pick<User, 'id' | 'name' | 'role' 
       >
         {(errors) => <RoleSelect value={role} error={errors.role} />}
       </AskButton>
-      <Button
-        look="line"
-        small
-        busy={isBusy}
-        aria-label={`${active ? 'Switch off' : 'Switch on'} ${name}`}
-        onClick={() =>
-          run(() => api.changeUser(id, { active: !active }), `${name} is switched ${active ? 'off' : 'on'}`)
-        }
-      >
-        {active ? 'Switch off' : 'Switch on'}
-      </Button>
+      {role === 'farmer' && active ? (
+        <Confirm
+          small
+          button="Switch off"
+          label={`Switch off ${name}`}
+          title={`Switch off ${name}?`}
+          yes="Switch off"
+          isBusy={isBusy}
+          onYes={change}
+        >
+          They cannot sign in any more. Their farm, its photos and its products leave the shop. We delete
+          nothing: when you switch the account on again, everything comes back.
+        </Confirm>
+      ) : (
+        <Button
+          look="line"
+          small
+          busy={isBusy}
+          aria-label={`${active ? 'Switch off' : 'Switch on'} ${name}`}
+          onClick={change}
+        >
+          {active ? 'Switch off' : 'Switch on'}
+        </Button>
+      )}
     </>
   );
 }

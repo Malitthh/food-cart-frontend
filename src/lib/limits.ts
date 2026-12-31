@@ -17,6 +17,8 @@ export const LENGTHS = {
   unit: { min: 1, max: 20 },
   review: { min: 0, max: 500 },
   reason: { min: 3, max: 200 },
+  headline: { min: 0, max: 80 },
+  caption: { min: 0, max: 120 },
   plate: { min: 4, max: 12 },
   make: { min: 2, max: 40 },
   model: { min: 1, max: 40 },
@@ -37,6 +39,10 @@ export const NUMBERS = {
 
 /** A farm can tell us today what it brings, and up to this many days ahead. */
 export const DAYS_AHEAD = 60;
+
+/** What the back end takes as a photo, in the words of a browser and of a person. */
+export const PHOTO = { types: ['image/jpeg', 'image/png', 'image/webp'], megabytes: 8, onePage: 12 };
+export const FAVOURITES = 4;
 
 export const shown = (value: number) => value.toLocaleString('en-AU');
 const dollars = (cents: number) => `$${(cents / 100).toLocaleString('en-AU', { minimumFractionDigits: 2 })}`;

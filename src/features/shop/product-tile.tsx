@@ -11,10 +11,10 @@ import { unitPrice } from '@/lib/units';
 import { SharedPhoto } from '@/ui/shared-photo';
 import { StockNote } from './stock-note';
 
-type Props = { product: Product; buyer: Buyer; place?: string; eager?: boolean };
+type Props = { product: Product; buyer: Buyer; place?: string; eager?: boolean; isTwin?: boolean };
 
 /** Photo, name, then the price right beside the add button: the two things a shopper compares and presses. */
-export function ProductTile({ product, buyer, place, eager }: Props) {
+export function ProductTile({ product, buyer, place, eager, isTwin }: Props) {
   const { id, name, unit, priceCents, bulk, stock, image, category, farm, rating, nutrition } = product;
   return (
     <article data-product className="group @container relative flex h-full flex-col">
@@ -24,6 +24,7 @@ export function ProductTile({ product, buyer, place, eager }: Props) {
           image={image}
           category={category}
           eager={eager}
+          isTwin={isTwin}
           sizes="(min-width: 1280px) 16vw, (min-width: 768px) 23vw, (min-width: 640px) 31vw, 46vw"
           className={cx('w-full', stock === 0 && 'opacity-75')}
         />

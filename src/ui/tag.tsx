@@ -1,6 +1,13 @@
-import type { OrderStatus, ProductStatus, RunStatus, TransferStatus, VehicleStatus } from '@/api/schemas';
+import type {
+  OrderStatus,
+  PhotoStatus,
+  ProductStatus,
+  RunStatus,
+  TransferStatus,
+  VehicleStatus,
+} from '@/api/schemas';
 import { cx } from '@/lib/cx';
-import { ORDER_NAMES, PRODUCT_NAMES, TRANSFER_NAMES, VEHICLE_NAMES } from '@/lib/labels';
+import { ORDER_NAMES, PHOTO_NAMES, PRODUCT_NAMES, TRANSFER_NAMES, VEHICLE_NAMES } from '@/lib/labels';
 import { RUN_NAMES } from '@/lib/runs';
 import { Icon, type IconName } from './icon';
 
@@ -36,6 +43,7 @@ const ORDER_TONES: Record<OrderStatus, Tone> = {
   delivered: 'good',
   cancelled: 'quiet',
 };
+const PHOTO_TONES: Record<PhotoStatus, Tone> = { draft: 'waiting', approved: 'good', rejected: 'bad' };
 const PRODUCT_TONES: Record<ProductStatus, Tone> = {
   draft: 'waiting',
   approved: 'good',
@@ -57,6 +65,9 @@ const TRANSFER_TONES: Record<TransferStatus, Tone> = {
   cancelled: 'quiet',
 };
 
+export const PhotoTag = ({ status }: { status: PhotoStatus }) => (
+  <Tag tone={PHOTO_TONES[status]}>{PHOTO_NAMES[status]}</Tag>
+);
 export const RunTag = ({ status }: { status: RunStatus }) => (
   <Tag tone={RUN_TONES[status]}>{RUN_NAMES[status]}</Tag>
 );

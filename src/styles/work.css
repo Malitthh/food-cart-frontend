@@ -196,6 +196,9 @@
   }
   /* On a phone the tabs run under both edges of the screen, which shows that there are more. */
   @container work (max-width: 39.99rem) {
+    .page-tools {
+      justify-content: flex-start;
+    }
     .tabs {
       margin-inline: calc(-1 * var(--work-gutter));
       padding-inline: var(--work-gutter);

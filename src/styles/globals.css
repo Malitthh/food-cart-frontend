@@ -3,6 +3,7 @@
 @import "./components.css";
 @import "./frame.css";
 @import "./work.css";
+@import "./photos.css";
 @import "./motion.css";
 
 /* Only our own roles exist as classes: `bg-primary` works, `bg-blue-500` does not. */
@@ -124,6 +125,11 @@
   html:has(dialog:modal) {
     overflow: hidden;
     scrollbar-gutter: stable;
+    /* No window reaches into the free strip of the bar, so it takes the colour of the dimmed page itself. */
+    background: color-mix(in srgb, var(--surface), rgb(20 10 15));
+  }
+  html:has(dialog:modal) body {
+    background: var(--surface);
   }
 
   body {

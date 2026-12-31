@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { readCredits } from '@/lib/credits';
+import { type Credit, readCredits, readFarmCredits } from '@/lib/credits';
 import { pictureName } from '@/lib/pictures';
 
 export const metadata: Metadata = { title: 'Photo credits' };
@@ -11,8 +11,24 @@ const FOLDER = '/pictures/';
 /** "dishes/pumpkin-soup.webp" -> "Pumpkin soup". */
 const nameOf = (file: string) => pictureName(file.slice(file.lastIndexOf('/') + 1, -'.webp'.length));
 
+const list = (name: string) => readFile(join(process.cwd(), 'public/pictures', name), 'utf8');
+
+function Source({ original, by, licence }: Pick<Credit, 'original' | 'by' | 'licence'>) {
+  return (
+    <p>
+      <a href={original.href} className="text-primary underline">
+        {original.text}
+      </a>{' '}
+      by {by},{' '}
+      <a href={licence.href} className="text-primary underline">
+        {licence.text}
+      </a>
+    </p>
+  );
+}
+
 export default async function PhotoCreditsPage() {
-  const credits = readCredits(await readFile(join(process.cwd(), 'public/pictures/CREDITS.md'), 'utf8'));
+  const [credits, farms] = await Promise.all([list('CREDITS.md'), list('CREDITS-FARMS.md')]);
   return (
     <div className="wrap pt-8">
       <h1 className="text-title">Photo credits</h1>
@@ -21,31 +37,42 @@ export default async function PhotoCreditsPage() {
         licence.
       </p>
       <ul className="mt-8 grid gap-x-12 gap-y-6 lg:grid-cols-2">
-        {credits.map(({ file, original, by, licence, changes }) => (
-          <li key={file} className="flex gap-4">
+        {readCredits(credits).map((credit) => (
+          <li key={credit.file} className="flex gap-4">
             <Image
-              src={new URL(file, `https://shop${FOLDER}`).pathname}
+              src={new URL(credit.file, `https://shop${FOLDER}`).pathname}
               alt=""
               width={72}
               height={72}
               className="size-18 shrink-0 rounded-md bg-tile object-contain"
             />
             <div className="min-w-0 wrap-anywhere">
-              <h2 className="font-text text-base font-semibold">{nameOf(file)}</h2>
-              <p>
-                <a href={original.href} className="text-primary underline">
-                  {original.text}
-                </a>{' '}
-                by {by},{' '}
-                <a href={licence.href} className="text-primary underline">
-                  {licence.text}
-                </a>
-              </p>
-              <p className="text-[0.9375rem] text-ink-soft">Changed: {changes}.</p>
+              <h2 className="font-text text-base font-semibold">{nameOf(credit.file)}</h2>
+              <Source {...credit} />
+              <p className="text-[0.9375rem] text-ink-soft">Changed: {credit.changes}.</p>
             </div>
           </li>
         ))}
       </ul>
+      <section aria-labelledby="farms" className="mt-14">
+        <h2 id="farms" className="text-title">
+          Farms
+        </h2>
+        <p className="mt-2 max-w-prose text-lg text-ink-soft">
+          Our farms are invented. The photos show real places that have nothing to do with Pipcart.
+        </p>
+        <ul className="mt-6 grid gap-x-12 gap-y-6 lg:grid-cols-2">
+          {readFarmCredits(farms).map((credit) => (
+            <li key={credit.file} className="min-w-0 wrap-anywhere">
+              <h3 className="font-text text-base font-semibold">{credit.caption}</h3>
+              <Source {...credit} />
+              <p className="text-[0.9375rem] text-ink-soft">
+                Taken in: {credit.place}. Changed: {credit.changes}.
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

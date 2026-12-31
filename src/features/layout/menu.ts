@@ -2,6 +2,8 @@ import type { Role } from '@/api/schemas';
 import type { IconName } from '@/ui/icon';
 
 export type Entry = { href: string; label: string; icon: IconName };
+/** What waits for somebody, by the address of its page. */
+export type Counts = Record<string, number>;
 type Group = { title?: string; entries: Entry[] };
 
 /** `name` stands next to the logo. `onPhone` are the places of the bar at the bottom; "More" has all of them. */
@@ -14,6 +16,7 @@ const OFFICE: Entry[] = [
   { href: '/office/stock', label: 'Stock', icon: 'warehouse' },
   { href: '/office/transfers', label: 'Transfers', icon: 'transfer' },
   { href: '/office/products', label: 'Products', icon: 'box' },
+  { href: '/office/photos', label: 'Photos', icon: 'images' },
   { href: '/office/vehicles', label: 'Vehicles', icon: 'van' },
 ];
 
@@ -30,7 +33,7 @@ export const AREAS: Partial<Record<Role, Area>> = {
           { href: '/farm/stock', label: 'Stock', icon: 'warehouse' },
           { href: '/farm/deliveries', label: 'Bring goods', icon: 'van' },
           { href: '/farm/earnings', label: 'Earnings', icon: 'coins' },
-          { href: '/farm/profile', label: 'Farm page', icon: 'barn' },
+          { href: '/farm/profile', label: 'My farm', icon: 'barn' },
         ],
       },
     ],

@@ -3,20 +3,10 @@
 import { api } from '@/api/browser';
 import type { OwnProduct } from '@/api/schemas';
 import { reasonForm } from '@/lib/forms';
-import { LENGTHS, lengthHint } from '@/lib/limits';
 import { AskButton } from '@/ui/ask-button';
 import { Button } from '@/ui/button';
-import { TextArea } from '@/ui/field';
 import { useAction } from '@/ui/use-action';
-
-const Reason = ({ label, error }: { label: string; error?: string }) => (
-  <TextArea
-    name="reason"
-    label={label}
-    hint={`The farmer reads this text. ${lengthHint(LENGTHS.reason)}`}
-    error={error}
-  />
-);
+import { Reason } from './reason';
 
 export function ReviewButtons({ product }: { product: Pick<OwnProduct, 'id' | 'name' | 'status'> }) {
   const { id, name, status } = product;

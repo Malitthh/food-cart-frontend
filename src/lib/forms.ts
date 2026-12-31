@@ -112,10 +112,13 @@ export const addressForm = address.transform((value) => ({ address: value }));
 const town = z.string().min(1, 'Choose a town from the list');
 export const farmForm = z.object({
   name,
+  headline: text(LENGTHS.headline),
   story: longText(LENGTHS.story),
   town,
   postalCode: z.string(),
 });
+
+export const captionForm = z.object({ caption: text(LENGTHS.caption) });
 
 const ABN_WEIGHTS = [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
 /** The check of the Australian Business Register: a typing mistake makes the sum wrong. */

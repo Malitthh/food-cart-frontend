@@ -4,12 +4,14 @@ import type { User } from '@/api/schemas';
 import { BRAND } from '@/lib/brand';
 import { Logo } from '@/ui/logo';
 import { AccountMenu } from './account-menu';
-import { AREAS } from './menu';
+import { AREAS, type Counts } from './menu';
 import { ThemeButton } from './theme';
 import { SideMenu, WorkBar } from './work-menu';
 
 /** Work looks different from the shop: a menu at the side, tables, and the colour of the role instead of beetroot. */
-export function WorkFrame({ visitor, children }: { visitor: User | null; children: ReactNode }) {
+type Props = { visitor: User | null; counts?: Counts; children: ReactNode };
+
+export function WorkFrame({ visitor, counts = {}, children }: Props) {
   const area = visitor ? AREAS[visitor.role] : undefined;
   const hasMenu = visitor !== null && area !== undefined && area.groups.length > 0;
   return (
@@ -33,12 +35,12 @@ export function WorkFrame({ visitor, children }: { visitor: User | null; childre
         </div>
       </header>
       <div className="flex flex-1">
-        {hasMenu && <SideMenu role={visitor.role} />}
+        {hasMenu && <SideMenu role={visitor.role} counts={counts} />}
         <main id="content" className="work-page">
           <div className="work-content">{children}</div>
         </main>
       </div>
-      {hasMenu && <WorkBar role={visitor.role} />}
+      {hasMenu && <WorkBar role={visitor.role} counts={counts} />}
     </div>
   );
 }

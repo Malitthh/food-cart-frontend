@@ -1,0 +1,299 @@
+/* Photos of the farms: on their pages, large, and where farmers and the office work with them. */
+@layer components {
+  .farm-cards {
+    display: grid;
+    gap: 2.5rem 1.5rem;
+  }
+  .farm-card {
+    position: relative;
+  }
+  .farm-card > :is(img, .farm-sign) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-lg);
+    background: var(--surface-low);
+    object-fit: cover;
+  }
+  .farm-sign {
+    display: grid;
+    place-items: center;
+    color: var(--on-surface-soft);
+  }
+  .farm-head {
+    display: grid;
+    align-items: center;
+    gap: 1.5rem 3.5rem;
+    margin-top: 0.75rem;
+  }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .gallery-photo {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--surface-low);
+    cursor: zoom-in;
+  }
+  .gallery-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (hover: hover) {
+    .gallery-photo img {
+      transition: scale var(--time-move) var(--curve-out);
+    }
+    .gallery-photo:hover img {
+      scale: 1.03;
+    }
+  }
+  @media (min-width: 40rem) {
+    .farm-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .gallery {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .farm-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .farm-head {
+      grid-template-columns: 1.4fr 1fr;
+    }
+    .gallery {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    /* Two share the whole width, so no half of the page is empty. */
+    .gallery:not(:has(> :nth-child(3))) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* One photo over the whole screen. It is dark in both themes, so the photo is the only light. */
+  .lightbox {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    background: #1a0e14;
+    color: #fff;
+  }
+  html:has(.lightbox:modal) {
+    background: #1a0e14;
+  }
+  .lightbox[open] {
+    animation: rise var(--time-small) var(--curve-out);
+  }
+  .lightbox :focus-visible {
+    outline-color: #fff;
+  }
+  .lightbox-body {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100%;
+    padding-block: max(0.5rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-bottom));
+  }
+  .lightbox-close {
+    justify-self: end;
+    margin-right: 0.5rem;
+  }
+  .lightbox-strip {
+    display: flex;
+    grid-row: 2;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lightbox-strip {
+      scroll-behavior: smooth;
+    }
+  }
+  .lightbox-strip > li {
+    flex: 0 0 100%;
+    padding: 0.5rem clamp(0.75rem, 4vw, 3rem);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .lightbox figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    height: 100%;
+  }
+  .lightbox img {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
+    border-radius: var(--radius-md);
+    object-fit: contain;
+  }
+  .lightbox figcaption {
+    max-width: 60ch;
+    text-align: center;
+  }
+  .lightbox-steps {
+    display: flex;
+    grid-row: 3;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .icon-btn[aria-disabled="true"] {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* Where files are chosen or dropped. */
+  .photo-drop {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    padding: 1.5rem 1rem;
+    border: 1.5px dashed var(--outline);
+    border-radius: var(--radius-lg);
+    text-align: center;
+  }
+  .photo-drop .btn {
+    cursor: pointer;
+  }
+  .photo-drop .btn:has(:focus-visible) {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .photo-drop[data-over] {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .upload-row {
+    display: grid;
+    grid-auto-columns: auto;
+    grid-auto-flow: column;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3.5rem;
+    padding: 0.4rem 0.4rem 0.4rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--surface-low);
+  }
+  .upload-bar {
+    display: block;
+    width: 100%;
+    height: 0.4rem;
+    margin-top: 0.35rem;
+    overflow: hidden;
+    border-radius: 99px;
+    background: var(--outline-soft);
+    appearance: none;
+  }
+  .upload-bar::-webkit-progress-bar {
+    background: transparent;
+  }
+  .upload-bar::-webkit-progress-value {
+    background: var(--primary);
+    transition: width var(--time-small) linear;
+  }
+  .upload-bar::-moz-progress-bar {
+    background: var(--primary);
+  }
+
+  .photo-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+    gap: 2rem 1.5rem;
+  }
+  .photo-card {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+  }
+  .photo-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+  }
+  .photo-frame img {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    background: var(--surface-low);
+    object-fit: cover;
+    /* The frame is dragged, not the picture as a file. */
+    pointer-events: none;
+  }
+  .photo-card[data-over] .photo-frame {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+  }
+  .photo-badge {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.6rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: var(--radius-sm);
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  .favourite-choice {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+    gap: 0.5rem;
+    max-height: 25rem;
+    padding-block: 3px;
+  }
+  .favourite-choice input {
+    flex: none;
+  }
+
+  .photo-review {
+    display: grid;
+    align-items: start;
+    gap: 1rem 2rem;
+    padding-block: 1.5rem;
+  }
+  .photo-review:first-child {
+    padding-top: 0;
+  }
+  .photo-review + .photo-review {
+    border-top: 1px solid var(--outline-soft);
+  }
+  .photo-review > img {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    border-radius: var(--radius-lg);
+    background: var(--surface-low);
+    object-fit: contain;
+  }
+  @container work (min-width: 40rem) {
+    .photo-review {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+  }
+  .work-count {
+    min-width: 1.5rem;
+    margin-left: auto;
+    padding-inline: 0.4rem;
+    border-radius: 99px;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.5rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+}

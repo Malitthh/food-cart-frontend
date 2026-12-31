@@ -584,7 +584,6 @@
     color: #1a1417;
   }
 
-  /* Many products with a small number each: the name on the left, the field on the right. */
   /* A list of goods: photo, name and pack, and the number at the right. On a phone the number stands below. */
   .bring-rows {
     border-block: 1px solid var(--outline-soft);

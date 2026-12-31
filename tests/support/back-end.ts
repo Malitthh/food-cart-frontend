@@ -8,7 +8,7 @@ type Schema = { $ref?: string; properties?: Record<string, Schema>; items?: Sche
 >;
 
 /** Where `npm run demo` looks for the back end too. */
-const home = resolve(process.env.BACKEND_DIR ?? '../food-cart-backend');
+export const home = resolve(process.env.BACKEND_DIR ?? '../food-cart-backend');
 const contract = `${home}/docs/openapi.yaml`;
 
 /** Its description can be read when the back end lies next door and its packages are installed. */

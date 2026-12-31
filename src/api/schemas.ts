@@ -15,6 +15,7 @@ export const CATEGORIES = [
 ] as const;
 export const ORDER_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'] as const;
 /** The last two are about food that Pipcart asks a farm for: nobody has answered yet, or the farmer said no. */
+export const PHOTO_STATUSES = ['draft', 'approved', 'rejected'] as const;
 export const PRODUCT_STATUSES = ['draft', 'approved', 'rejected', 'offered', 'declined'] as const;
 export const VEHICLE_TYPES = ['bike', 'van', 'lorry'] as const;
 export const VEHICLE_STATUSES = ['free', 'on-delivery', 'off-road'] as const;
@@ -97,7 +98,8 @@ export const product = z.object({
   here: count.nullable(),
   image: z.string(),
   status: z.enum(PRODUCT_STATUSES),
-  farm: placed,
+  /** `open` is false while the page of the farm is not there. Then its name is no link. */
+  farm: placed.extend({ open: z.boolean() }),
   rating: z.object({ average: z.number().nullable(), count }),
   /** Which food it is, and how much of it one pack holds. Only then a recipe can use the product. */
   food: z.string().nullable(),
@@ -285,7 +287,35 @@ export const transfer = z.object({
   createdAt: z.iso.datetime(),
 });
 
-export const farm = placed.extend({ story: z.string(), postalCode: z.string(), ...point, products: count });
+/** The picture itself is at /photos/{id}. The size keeps its place free while it loads. */
+export const photo = z.object({
+  id: z.string(),
+  caption: z.string(),
+  width: z.int().positive(),
+  height: z.int().positive(),
+});
+export const ownPhoto = photo.extend({
+  status: z.enum(PHOTO_STATUSES),
+  rejectionReason: z.string(),
+  createdAt: z.iso.datetime(),
+});
+/** As the office sees it. A photo of the farm page has no product. */
+export const staffPhoto = ownPhoto.extend({
+  farm: placed,
+  product: named.extend({ status: z.enum(PRODUCT_STATUSES) }).nullable(),
+});
+
+const farmFacts = placed.extend({
+  headline: z.string(),
+  story: z.string(),
+  postalCode: z.string(),
+  ...point,
+  products: count,
+});
+export const farm = farmFacts.extend({ cover: photo.nullable() });
+/** `photos` has only approved ones, the cover first. `favourites` has only what is in the shop. */
+export const farmPage = farm.extend({ photos: z.array(photo), favourites: z.array(product) });
+export const ownFarm = farmFacts.extend({ favouriteIds: z.array(z.string()) });
 export const business = z.object({ name: z.string(), abn: z.string() });
 
 const payout = z.object({
@@ -462,6 +492,12 @@ export type Nearest = z.infer<typeof nearest>;
 export type Shelf = z.infer<typeof shelf>;
 export type Transfer = z.infer<typeof transfer>;
 export type Farm = z.infer<typeof farm>;
+export type OwnFarm = z.infer<typeof ownFarm>;
+export type FarmPage = z.infer<typeof farmPage>;
+export type Photo = z.infer<typeof photo>;
+export type OwnPhoto = z.infer<typeof ownPhoto>;
+export type StaffPhoto = z.infer<typeof staffPhoto>;
+export type PhotoStatus = (typeof PHOTO_STATUSES)[number];
 export type Business = z.infer<typeof business>;
 export type Run = z.infer<typeof run>;
 export type Stop = Run['stops'][number];
