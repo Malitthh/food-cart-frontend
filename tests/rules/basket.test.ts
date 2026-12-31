@@ -48,6 +48,8 @@ describe('R2 a basket that cannot be delivered is stopped before the checkout', 
     ['NOT_FOR_SALE', 0, { kind: 'gone' }],
     ['OUT_OF_STOCK', 0, { kind: 'sold-out' }],
     ['OUT_OF_STOCK', 1, { kind: 'too-many', available: 1 }],
+    // The basket wants two. Exactly enough is not too little.
+    ['OUT_OF_STOCK', 2, { kind: 'apart' }],
     ['OUT_OF_STOCK', 9, { kind: 'apart' }],
   ] as const)('%s with %i left', (code, available, expected) => {
     expect(trouble(code, available)).toEqual(expected);
