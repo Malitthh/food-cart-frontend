@@ -33,7 +33,8 @@ function Account({ visitor }: { visitor: User | null }) {
   );
 }
 
-const TOP_ROW = 'flex h-15 items-center justify-between gap-2 md:h-21 md:justify-start md:gap-5 lg:gap-8';
+const TOP_ROW =
+  'flex h-15 items-center justify-between gap-2 md:h-21 md:justify-start md:gap-3 lg:gap-5 xl:gap-8';
 
 /** On a phone the search has its own row. The rows marked `data-fold` hide while somebody scrolls down. */
 export function ShopHeader({ visitor, area }: { visitor: User | null; area: Area | null }) {
@@ -45,11 +46,11 @@ export function ShopHeader({ visitor, area }: { visitor: User | null; area: Area
           <div className={TOP_ROW}>
             <div data-fold className="contents">
               <HomeLink />
-              {isShopper && <AreaButton area={area} className="max-lg:hidden" />}
+              {isShopper && <AreaButton area={area} className="max-xl:hidden" />}
             </div>
             <SearchBox
               shelf={area?.delivers ? area.warehouse.id : undefined}
-              className="max-md:absolute max-md:inset-x-4 max-md:top-15 md:max-w-130 md:flex-1"
+              className="max-md:absolute max-md:inset-x-4 max-md:top-15 md:min-w-62 md:max-w-130 md:flex-1"
             />
             <div data-fold className="flex items-center md:ml-auto md:gap-1 lg:gap-3">
               {isShopper && <FavouritesLink />}
@@ -62,7 +63,7 @@ export function ShopHeader({ visitor, area }: { visitor: User | null; area: Area
         </div>
       </div>
       {isShopper && (
-        <div data-fold className="head-area lg:hidden">
+        <div data-fold className="head-area xl:hidden">
           <div className="wrap">
             <AreaButton area={area} className="-ml-2.5 max-w-full" />
           </div>

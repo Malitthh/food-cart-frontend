@@ -22,7 +22,7 @@ export function ShareBars({ caption, heading, rows }: { caption: string; heading
               {note && <span className="font-normal text-ink-soft">, {note}</span>}
               <span aria-hidden="true" className="mt-1.5 block h-2.5">
                 <span
-                  className="block h-full min-w-0.5 rounded-r-[4px] bg-primary"
+                  className="block h-full min-w-0.5 rounded-r-[4px] bg-chart"
                   style={{ width: `${(cents / highest) * 100}%` }}
                 />
               </span>

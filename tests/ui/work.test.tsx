@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/api/browser';
 import { ApiError } from '@/api/client';
 import { RecordPayout } from '@/features/admin/record-payout';
+import { RingChart } from '@/features/admin/ring-chart';
 import { AddUser } from '@/features/admin/user-buttons';
 import { LiveOrder } from '@/features/orders/live-order';
 import { suburbMap } from '@/features/runs/drive';
@@ -45,6 +46,42 @@ describe('R5 the admin pays a farm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Yes, it is paid' }));
     expect(await screen.findByText(/^Nothing was written down: Hillside Farm sold more/)).toBeInTheDocument();
     expect(refresh).toHaveBeenCalledOnce();
+  });
+});
+
+describe('R5 the ring of what people bought', () => {
+  const draw = (...cents: number[]) =>
+    render(
+      <RingChart
+        title="What people bought"
+        heading="Food"
+        parts={['Vegetables', 'Meat & Fish'].map((name, index) => ({ name, cents: cents[index] ?? 0 }))}
+        unit="food sold"
+        empty="Nothing was sold in this time."
+      />,
+    ).container;
+
+  it('says in a table what the ring shows', () => {
+    draw(7500, 2500);
+    expect(screen.getByRole('row', { name: 'Vegetables $75.00 75%' })).toBeVisible();
+    expect(screen.getByRole('row', { name: 'Meat & Fish $25.00 25%' })).toBeVisible();
+  });
+
+  it('shows the chosen part in the middle, by keyboard too, and the sum again afterwards', async () => {
+    const middle = draw(7500, 2500).querySelector('.share-middle');
+    expect(middle).toHaveTextContent('$100.00food sold');
+    await userEvent.tab();
+    await userEvent.tab();
+    expect(middle).toHaveTextContent('$25.00Meat & Fish25%');
+    await userEvent.tab();
+    expect(middle).toHaveTextContent('$100.00food sold');
+  });
+
+  it('is a calm sentence when nothing was sold', () => {
+    const page = draw(0, 0);
+    expect(page).toHaveTextContent('Nothing was sold in this time.');
+    expect(page.querySelector('svg, table')).toBeNull();
+    expect(page).not.toHaveTextContent('NaN');
   });
 });
 

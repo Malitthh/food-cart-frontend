@@ -9,8 +9,9 @@ import { formatDay } from '@/lib/dates';
 import { ROLE_NAMES } from '@/lib/labels';
 import { oneOf, pageParam, type RawParams } from '@/lib/params';
 import { Empty } from '@/ui/empty';
-import { FilterLinks } from '@/ui/filter-links';
+import { ListFilters, PageHead } from '@/ui/page-head';
 import { Pager } from '@/ui/pager';
+import { Tabs } from '@/ui/tabs';
 import { Tag } from '@/ui/tag';
 
 export const metadata: Metadata = { title: 'Users and roles' };
@@ -26,12 +27,12 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-title">Users and roles</h1>
+      <PageHead title="Users and roles">
+        <PeopleSearch list="/admin/users" label="Name or email" value={q} keep={{ role }} />
         <AddUser />
-      </div>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-4">
-        <FilterLinks
+      </PageHead>
+      <ListFilters>
+        <Tabs
           label="Role"
           entries={[
             { label: 'All', href: hrefOf({ role: undefined }), isActive: !role },
@@ -42,8 +43,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
             })),
           ]}
         />
-        <PeopleSearch list="/admin/users" label="Name or email" value={q} keep={{ role }} />
-      </div>
+      </ListFilters>
       {users.data.length === 0 ? (
         <Empty icon="users" title="Nobody found">
           Try another name or role.
@@ -55,8 +55,10 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
             <tr>
               <th scope="col">Name</th>
               <th scope="col">Role</th>
-              <th scope="col">Account</th>
               <th scope="col">Since</th>
+              <th scope="col" className="at-end">
+                Account
+              </th>
               <th scope="col">
                 <span className="sr-only">Actions</span>
               </th>
@@ -67,18 +69,14 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
               <tr key={user.id}>
                 <th scope="row">
                   {user.name}
-                  <span className="block text-[0.875rem] font-normal break-all text-ink-soft">
-                    {user.email}
-                  </span>
-                  {user.partner && (
-                    <span className="block text-[0.875rem] font-normal">{user.partner.name}</span>
-                  )}
+                  <span className="under">{user.email}</span>
+                  {user.partner && <span className="under">{user.partner.name}</span>}
                 </th>
                 <td data-label="Role">{ROLE_NAMES[user.role]}</td>
-                <td data-label="Account">
+                <td data-label="Since">{formatDay(user.createdAt)}</td>
+                <td className="at-end">
                   <Tag tone={user.active ? 'good' : 'quiet'}>{user.active ? 'On' : 'Switched off'}</Tag>
                 </td>
-                <td data-label="Since">{formatDay(user.createdAt)}</td>
                 <td>
                   <div className="row-actions">
                     {user.id === visitor.id ? (

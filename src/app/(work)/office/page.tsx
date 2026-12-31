@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
-import { toQuery } from '@/api/client';
 import { getApi } from '@/api/server';
 import { Jobs } from '@/features/staff/jobs';
-import { WarehouseLinks, warehouseParam } from '@/features/staff/warehouse-links';
+import { warehouseFilter, warehouseParam } from '@/features/staff/warehouse-filter';
 import { formatPlainDay, plainDay } from '@/lib/dates';
 import type { RawParams } from '@/lib/params';
+import { FilterSelects } from '@/ui/filter-selects';
+import { PageHead } from '@/ui/page-head';
 
 export const metadata: Metadata = { title: 'Today' };
 
@@ -14,16 +15,11 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const [summary, warehouses] = await Promise.all([api.summary({ warehouseId }), api.warehouses()]);
   return (
     <>
-      <h1 className="text-title">Today</h1>
-      <p className="mt-1 mb-5 text-ink-soft">{formatPlainDay(plainDay(new Date()))}</p>
-      <WarehouseLinks
-        warehouses={warehouses}
-        chosen={warehouseId}
-        hrefOf={(id) => `/office${toQuery({ warehouseId: id })}`}
-      />
-      <div className="mt-5">
-        <Jobs summary={summary} warehouseId={warehouseId} />
-      </div>
+      <PageHead title="Today">
+        <FilterSelects action="/office" keep={{}} filters={[warehouseFilter(warehouses, warehouseId)]} />
+      </PageHead>
+      <p className="mb-5 text-ink-soft">{formatPlainDay(plainDay(new Date()))}</p>
+      <Jobs summary={summary} warehouseId={warehouseId} />
     </>
   );
 }

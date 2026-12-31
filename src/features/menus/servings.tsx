@@ -1,14 +1,15 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { PORTIONS, type Portion } from '@/api/schemas';
 import { MAX_PEOPLE, PORTION_NAMES, peopleText } from '@/lib/amounts';
 import { Icon } from '@/ui/icon';
 
 type Servings = { people: number; portion: Portion };
-type Props = Servings & { onChange: (change: Partial<Servings>) => void };
+type Props = Servings & { onChange: (change: Partial<Servings>) => void; children?: ReactNode };
 
-/** For how many, and how hungry they are. */
-export function ServingsField({ people, portion, onChange }: Props) {
+/** For how many, and how hungry they are. What else belongs in this row comes first, as children. */
+export function ServingsField({ people, portion, onChange, children }: Props) {
   const button = 'state grid size-11 place-items-center rounded-md aria-disabled:opacity-40';
   const step = (by: number) => {
     const next = people + by;
@@ -16,6 +17,7 @@ export function ServingsField({ people, portion, onChange }: Props) {
   };
   return (
     <div className="flex flex-wrap gap-x-8 gap-y-4">
+      {children}
       <fieldset>
         <legend className="mb-1.5 font-semibold">Who eats?</legend>
         <div className="flex items-center rounded-md bg-primary-soft text-on-primary-soft">

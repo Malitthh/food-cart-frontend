@@ -175,13 +175,13 @@ export function BasketContents({ onLeave }: { onLeave?: () => void }) {
   const isNear = quote.warehouse !== null && quote.warehouse.km <= quote.freeKm;
   return (
     <>
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <ul className="divide-y divide-line px-6" aria-label="Products in your basket">
+      <div className="scroll-box flex-1 [--box-pad:1.5rem]">
+        <ul className="divide-y divide-line pl-6" aria-label="Products in your basket">
           {lines.map((line) => (
             <Line key={line.productId} line={line} limit={limit} withOffers={limit > HOME_LIMIT} />
           ))}
         </ul>
-        <div className="grid gap-6 border-t border-line px-6 py-5 empty:hidden">
+        <div className="grid gap-6 border-t border-line py-5 pl-6 empty:hidden">
           <AreaQuestion />
           <Ways quote={quote} chosen={way} onChoose={chooseWay} />
           {isNear && <FreeDelivery {...quote} />}

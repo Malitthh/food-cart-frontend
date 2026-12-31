@@ -150,7 +150,7 @@ export function Checkout({ customer, now }: Props) {
       </div>
       <section
         aria-labelledby="sum"
-        className="grid content-start gap-5 self-start rounded-lg bg-surface-low p-5 sm:p-6 lg:sticky lg:top-40"
+        className="below-head grid content-start gap-5 self-start rounded-lg bg-surface-low p-5 sm:p-6"
       >
         <h2 id="sum" className="text-heading">
           Your order

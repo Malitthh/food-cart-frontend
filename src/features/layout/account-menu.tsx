@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import type { User } from '@/api/schemas';
+import { cx } from '@/lib/cx';
 import { ROLE_NAMES } from '@/lib/labels';
 import { Icon } from '@/ui/icon';
 import { AREAS, type Entry, FAVOURITES, ORDERS } from './menu';
@@ -19,6 +20,9 @@ function linksOf(role: User['role'], isAtWork: boolean): Entry[] {
   if (area) return [{ href: area.home, label: `Go to ${area.name}`, icon: 'store' }];
   return role === 'restaurant' ? [...BUYER, BUSINESS] : BUYER;
 }
+
+/** Beside the search, the favourites and the basket of the shop there is no room for a name. */
+const NARROW = 'md:max-lg:sr-only';
 
 type Props = { user: Pick<User, 'name' | 'role'>; isAtWork?: boolean };
 
@@ -57,7 +61,7 @@ export function AccountMenu({ user, isAtWork = false }: Props) {
         className="head-link state"
       >
         <Icon name="person" size={24} />
-        <span className="max-w-16 truncate min-[22.5rem]:max-w-22 sm:max-w-32">
+        <span className={cx('max-w-16 truncate min-[22.5rem]:max-w-22 sm:max-w-32', !isAtWork && NARROW)}>
           {user.name.split(' ')[0]}
         </span>
       </button>

@@ -14,7 +14,7 @@ test.describe('R8 from a menu to an order', () => {
 
     const menu = page.getByRole('region', { name: 'Your menu' });
     await expect(menu.getByText('Food for 4 people')).toBeVisible();
-    await expect(menu.getByText(/^All dishes, per person: [\d,]+ kJ \([\d,]+ kcal\)$/)).toBeVisible();
+    await expect(menu.getByText(/^Per person: [\d,]+ kcal$/)).toBeVisible();
     const comparison = menu.getByRole('region', { name: 'Cooking or eating out' });
     await expect(comparison).toContainText(/Eating out\$[\d.]+Cooking this yourself\$[\d.]+You save\$[\d.]+/);
     await expect(comparison.getByRole('link').first()).toHaveAttribute('href', /^https:/);

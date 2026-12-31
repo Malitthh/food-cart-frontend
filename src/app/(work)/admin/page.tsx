@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import { getApi } from '@/api/server';
+import { DayChart } from '@/features/admin/day-chart';
+import { ReportRings } from '@/features/admin/report-rings';
 import { WarehouseTable } from '@/features/admin/warehouse-table';
 import { Jobs } from '@/features/staff/jobs';
 import { BRAND } from '@/lib/brand';
 import { plainDay } from '@/lib/dates';
-import { formatMoney } from '@/lib/money';
 import { ButtonLink } from '@/ui/button';
 import { Figures } from '@/ui/figures';
 import { PageHead } from '@/ui/page-head';
@@ -33,12 +34,21 @@ export default async function AdminOverviewPage() {
       <p className="mb-3 text-ink-soft">The last {DAYS} days</p>
       <Figures
         figures={[
-          { name: 'Food sold', value: formatMoney(report.goodsCents), note: `${report.orders} orders` },
-          { name: 'Revenue', value: formatMoney(report.revenueCents), note: 'Share, delivery and Plus' },
-          { name: `${BRAND} keeps`, value: formatMoney(report.keptCents), note: 'After the bonus for farms' },
-          { name: 'Waits for farms', value: formatMoney(owed), note: `${payouts.length} farms to pay` },
+          { name: 'Food sold', cents: report.goodsCents, note: `${report.orders} orders` },
+          { name: 'Revenue', cents: report.revenueCents, note: 'Share, delivery and Plus' },
+          { name: `${BRAND} keeps`, cents: report.keptCents, note: 'After the bonus for farms' },
+          { name: 'Owed to farms', cents: owed, note: `${payouts.length} farms to pay` },
         ]}
       />
+      <div className="mt-10">
+        <ReportRings report={report} />
+      </div>
+      <section aria-labelledby="days" className="mt-10">
+        <h2 id="days" className="text-heading">
+          Revenue per day
+        </h2>
+        <DayChart days={report.byDay} />
+      </section>
       <section aria-labelledby="warehouses" className="mt-10">
         <h2 id="warehouses" className="mb-3 text-heading">
           Warehouses

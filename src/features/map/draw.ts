@@ -24,6 +24,16 @@ function makePin({ kind, name, number }: MapPlace) {
   return pin;
 }
 
+/** A map cannot read `light-dark(...)`, so the browser works out the colour of the role first. */
+function roleColour(box: HTMLElement) {
+  const probe = document.createElement('span');
+  probe.className = 'text-primary';
+  box.append(probe);
+  const { color } = getComputedStyle(probe);
+  probe.remove();
+  return color;
+}
+
 function drawLine(map: MapView, places: MapPlace[], colour: string) {
   const coordinates = places.map(({ lng, lat }) => [lng, lat]);
   map.addSource('order', {
@@ -67,6 +77,6 @@ export async function drawMap(box: HTMLElement, places: MapPlace[], { label, isR
     map.remove();
     throw error;
   }
-  if (isRoute) drawLine(map, places, getComputedStyle(box).getPropertyValue('--primary'));
+  if (isRoute) drawLine(map, places, roleColour(box));
   return () => map.remove();
 }

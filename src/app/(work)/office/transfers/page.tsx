@@ -4,16 +4,19 @@ import { TRANSFER_STATUSES } from '@/api/schemas';
 import { getApi } from '@/api/server';
 import { TransferButtons } from '@/features/staff/transfer-buttons';
 import { TransferTable } from '@/features/staff/transfer-table';
-import { WarehouseLinks, warehouseParam } from '@/features/staff/warehouse-links';
+import { warehouseFilter, warehouseParam } from '@/features/staff/warehouse-filter';
 import { TRANSFER_NAMES } from '@/lib/labels';
 import { oneOf, pageParam, type RawParams } from '@/lib/params';
 import { ButtonLink } from '@/ui/button';
 import { Empty } from '@/ui/empty';
-import { FilterLinks } from '@/ui/filter-links';
-import { PageHead } from '@/ui/page-head';
+import { FilterSelects } from '@/ui/filter-selects';
+import { ListFilters, PageHead } from '@/ui/page-head';
 import { Pager } from '@/ui/pager';
+import { Tabs } from '@/ui/tabs';
 
 export const metadata: Metadata = { title: 'Transfers' };
+
+const PATH = '/office/transfers';
 
 export default async function TransfersPage({ searchParams }: { searchParams: Promise<RawParams> }) {
   const params = await searchParams;
@@ -25,7 +28,7 @@ export default async function TransfersPage({ searchParams }: { searchParams: Pr
     api.warehouses(),
   ]);
   const hrefOf = (change: Record<string, string | number | undefined>) =>
-    `/office/transfers${toQuery({ status, warehouseId, ...change })}`;
+    PATH + toQuery({ status, warehouseId, ...change });
 
   return (
     <>
@@ -34,13 +37,8 @@ export default async function TransfersPage({ searchParams }: { searchParams: Pr
           Move stock
         </ButtonLink>
       </PageHead>
-      <div className="mb-4 grid gap-3">
-        <WarehouseLinks
-          warehouses={warehouses}
-          chosen={warehouseId}
-          hrefOf={(id) => hrefOf({ warehouseId: id })}
-        />
-        <FilterLinks
+      <ListFilters>
+        <Tabs
           label="State"
           entries={[
             { label: 'All', href: hrefOf({ status: undefined }), isActive: !status },
@@ -51,7 +49,8 @@ export default async function TransfersPage({ searchParams }: { searchParams: Pr
             })),
           ]}
         />
-      </div>
+        <FilterSelects action={PATH} keep={{ status }} filters={[warehouseFilter(warehouses, warehouseId)]} />
+      </ListFilters>
       {transfers.data.length === 0 ? (
         <Empty icon="transfer" title="No transfers here">
           Farmers announce what they bring, and stock moves from the page Stock.

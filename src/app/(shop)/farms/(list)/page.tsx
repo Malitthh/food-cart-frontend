@@ -30,7 +30,7 @@ export default async function FarmsPage() {
           ))}
         </ul>
         <PlacesMap
-          className="h-96 lg:sticky lg:top-44 lg:h-[34rem]"
+          className="below-head h-96 lg:h-[34rem]"
           label="Our farms"
           places={farms.map(({ id, name, lat, lng }) => ({ id, name, lat, lng, kind: 'farm' }))}
         />

@@ -63,34 +63,14 @@ export function AddVehicle({ warehouses }: { warehouses: Warehouses }) {
 export function VehicleButtons({ vehicle, warehouses }: { vehicle: Vehicle; warehouses: Warehouses }) {
   const { id, plate, status } = vehicle;
   const { run, isBusy } = useAction();
-  if (status === 'on-delivery') return <span className="text-ink-soft">Free again after the delivery</span>;
+  if (status === 'on-delivery') return <span className="text-ink-soft">Not during a delivery</span>;
 
   const other = status === 'free' ? 'off-road' : 'free';
-  const words = other === 'free' ? 'Back on the road' : 'Take off the road';
+  const words = other === 'free' ? 'Back on the road' : 'Off the road';
   return (
     <>
-      <Button
-        look="line"
-        small
-        busy={isBusy}
-        aria-label={`${words}, ${plate}`}
-        onClick={() => run(() => api.changeVehicle(id, { status: other }), `${plate} is changed`)}
-      >
-        {words}
-      </Button>
-      <AskButton
-        small
-        button="Edit"
-        label={`Edit ${plate}`}
-        title={`Edit ${plate}`}
-        schema={vehicleForm}
-        submit="Save"
-        send={(values) => api.changeVehicle(id, values)}
-        done={(values) => `${values.plate} is saved`}
-      >
-        {(errors) => <VehicleFields vehicle={vehicle} warehouses={warehouses} errors={errors} />}
-      </AskButton>
       <Confirm
+        look="text"
         button="Delete"
         label={`Delete ${plate}`}
         title={`Delete ${plate}?`}
@@ -101,6 +81,28 @@ export function VehicleButtons({ vehicle, warehouses }: { vehicle: Vehicle; ware
       >
         It can no longer be chosen for a delivery. Old orders keep its number plate.
       </Confirm>
+      <AskButton
+        small
+        look="text"
+        button="Edit"
+        label={`Edit ${plate}`}
+        title={`Edit ${plate}`}
+        schema={vehicleForm}
+        submit="Save"
+        send={(values) => api.changeVehicle(id, values)}
+        done={(values) => `${values.plate} is saved`}
+      >
+        {(errors) => <VehicleFields vehicle={vehicle} warehouses={warehouses} errors={errors} />}
+      </AskButton>
+      <Button
+        look="line"
+        small
+        busy={isBusy}
+        aria-label={`${words}, ${plate}`}
+        onClick={() => run(() => api.changeVehicle(id, { status: other }), `${plate} is changed`)}
+      >
+        {words}
+      </Button>
     </>
   );
 }

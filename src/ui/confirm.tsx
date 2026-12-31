@@ -12,7 +12,7 @@ type Props = {
   yes: string;
   small?: boolean;
   /** Filled when it is a step forward, and not something to be careful with. */
-  look?: 'line' | 'filled';
+  look?: 'line' | 'filled' | 'text';
   isBusy?: boolean;
   onYes: () => Promise<unknown>;
   children: ReactNode;

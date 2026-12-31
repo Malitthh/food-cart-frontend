@@ -9,6 +9,21 @@
     view-transition-name: header;
     transition: transform var(--time-move) var(--curve-out);
   }
+  /* How high the header is from 64rem on. What stays in view while scrolling stops below it. */
+  :root {
+    --head-height: 11.35rem;
+  }
+  @media (min-width: 80rem) {
+    :root {
+      --head-height: 8.5rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .below-head {
+      position: sticky;
+      top: calc(var(--head-height) + 1rem);
+    }
+  }
   .head-top,
   .head-links {
     pointer-events: auto;

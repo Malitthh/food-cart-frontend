@@ -22,7 +22,7 @@ export default async function PayoutsPage() {
           The next amounts come with the next delivered orders.
         </Empty>
       ) : (
-        <table className="stack-table">
+        <table className="stack-table [--facts:3]">
           <caption className="sr-only">Farms that wait for money</caption>
           <thead>
             <tr>
@@ -36,7 +36,7 @@ export default async function PayoutsPage() {
               <th scope="col" className="num">
                 Bonus
               </th>
-              <th scope="col" className="num">
+              <th scope="col" className="num at-end">
                 To pay
               </th>
               <th scope="col">
@@ -57,9 +57,7 @@ export default async function PayoutsPage() {
                 <td data-label="Bonus" className="num">
                   {formatMoney(payout.bonusCents)}
                 </td>
-                <td data-label="To pay" className="num font-bold">
-                  {formatMoney(payout.payCents)}
-                </td>
+                <td className="num at-end font-bold">{formatMoney(payout.payCents)}</td>
                 <td>
                   <div className="row-actions">
                     <RecordPayout payout={payout} />

@@ -19,10 +19,11 @@ test.describe('R4 from the warehouse to the door', () => {
       await other.getByRole('checkbox').uncheck();
     await expect(group.getByRole('status')).toContainText('1 order needs');
     await group.getByLabel('Driver').selectOption({ label: 'Chloe Hughes' });
-    await group.getByLabel('Vehicle').selectOption({ index: 1 });
+    // The first vehicle of the demo already has a run tomorrow.
+    await group.getByLabel('Vehicle').selectOption({ index: 3 });
     await group.getByRole('button', { name: 'Plan this run' }).click();
-    await expect(office.page.getByText(order.number)).toBeVisible();
-    await expect(office.page).toHaveURL(/office\/runs/);
+    await expect(office.page).toHaveURL(/office\/runs\/(?!new)/);
+    await expect(office.page.getByText(order.number).first()).toBeVisible();
     expect((await office.api.staffOrder(order.id)).onRun).toBe(true);
   });
 

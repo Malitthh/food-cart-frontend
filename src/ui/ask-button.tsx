@@ -13,7 +13,7 @@ type Props<T extends z.ZodType> = {
   button: string;
   /** A longer name for screen readers, when several rows have the same button. */
   label?: string;
-  look?: 'filled' | 'line';
+  look?: 'filled' | 'line' | 'text';
   small?: boolean;
   icon?: IconName;
   title: string;

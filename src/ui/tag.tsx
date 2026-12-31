@@ -1,27 +1,29 @@
-import type { ReactNode } from 'react';
 import type { OrderStatus, ProductStatus, RunStatus, TransferStatus, VehicleStatus } from '@/api/schemas';
 import { cx } from '@/lib/cx';
 import { ORDER_NAMES, PRODUCT_NAMES, TRANSFER_NAMES, VEHICLE_NAMES } from '@/lib/labels';
 import { RUN_NAMES } from '@/lib/runs';
+import { Icon, type IconName } from './icon';
 
 const TONES = {
-  waiting: 'bg-orange-soft text-on-orange-soft',
-  moving: 'bg-primary-soft text-on-primary-soft',
-  good: 'bg-leaf-soft text-on-leaf-soft',
-  bad: 'bg-error-soft text-on-error-soft',
-  quiet: 'bg-surface-high text-ink-soft',
-};
+  waiting: { icon: 'clock', colour: 'bg-orange-soft text-on-orange-soft' },
+  moving: { icon: 'wheel', colour: 'bg-moving-soft text-on-moving-soft' },
+  good: { icon: 'check', colour: 'bg-leaf-soft text-on-leaf-soft' },
+  bad: { icon: 'warning', colour: 'bg-error-soft text-on-error-soft' },
+  quiet: { icon: 'close', colour: 'bg-surface-high text-ink-soft' },
+} satisfies Record<string, { icon: IconName; colour: string }>;
 type Tone = keyof typeof TONES;
 
-/** A state in one word. The colour repeats what the word already says. */
-export function Tag({ tone, children }: { tone: Tone; children: ReactNode }) {
+/** A state in one word. Colour and sign repeat what the word already says. */
+export function Tag({ tone, children }: { tone: Tone; children: string }) {
+  const { icon, colour } = TONES[tone];
   return (
     <span
       className={cx(
-        'inline-block rounded-sm whitespace-nowrap px-2 py-0.5 text-[0.875rem] font-semibold',
-        TONES[tone],
+        'inline-flex items-center gap-1 rounded-sm whitespace-nowrap px-2 py-0.5 text-[0.875rem] font-semibold',
+        colour,
       )}
     >
+      <Icon name={icon} size={15} />
       {children}
     </span>
   );

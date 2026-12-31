@@ -1,20 +1,21 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { toQuery } from '@/api/client';
 import { RUN_STATUSES } from '@/api/schemas';
 import { getApi } from '@/api/server';
-import { WarehouseLinks, warehouseParam } from '@/features/staff/warehouse-links';
-import { timeName } from '@/lib/delivery';
+import { RunTable } from '@/features/staff/run-table';
+import { warehouseFilter, warehouseParam } from '@/features/staff/warehouse-filter';
 import { oneOf, pageParam, type RawParams } from '@/lib/params';
-import { homesOf, RUN_NAMES } from '@/lib/runs';
+import { RUN_NAMES } from '@/lib/runs';
 import { ButtonLink } from '@/ui/button';
 import { Empty } from '@/ui/empty';
-import { FilterLinks } from '@/ui/filter-links';
-import { PageHead } from '@/ui/page-head';
+import { FilterSelects } from '@/ui/filter-selects';
+import { ListFilters, PageHead } from '@/ui/page-head';
 import { Pager } from '@/ui/pager';
-import { RunTag } from '@/ui/tag';
+import { Tabs } from '@/ui/tabs';
 
 export const metadata: Metadata = { title: 'Runs' };
+
+const PATH = '/office/runs';
 
 export default async function RunsPage({ searchParams }: { searchParams: Promise<RawParams> }) {
   const params = await searchParams;
@@ -26,8 +27,7 @@ export default async function RunsPage({ searchParams }: { searchParams: Promise
     api.warehouses(),
   ]);
   const hrefOf = (change: Record<string, string | number | undefined>) =>
-    `/office/runs${toQuery({ status, warehouseId, ...change })}`;
-  const now = new Date();
+    PATH + toQuery({ status, warehouseId, ...change });
 
   return (
     <>
@@ -36,13 +36,8 @@ export default async function RunsPage({ searchParams }: { searchParams: Promise
           Plan a run
         </ButtonLink>
       </PageHead>
-      <div className="mb-4 grid gap-3">
-        <WarehouseLinks
-          warehouses={warehouses}
-          chosen={warehouseId}
-          hrefOf={(id) => hrefOf({ warehouseId: id })}
-        />
-        <FilterLinks
+      <ListFilters>
+        <Tabs
           label="State"
           entries={[
             { label: 'All', href: hrefOf({ status: undefined }), isActive: !status },
@@ -53,57 +48,14 @@ export default async function RunsPage({ searchParams }: { searchParams: Promise
             })),
           ]}
         />
-      </div>
+        <FilterSelects action={PATH} keep={{ status }} filters={[warehouseFilter(warehouses, warehouseId)]} />
+      </ListFilters>
       {runs.data.length === 0 ? (
         <Empty icon="wheel" title="No runs here">
           Accept some orders first, then plan who drives them.
         </Empty>
       ) : (
-        <table className="stack-table">
-          <caption className="sr-only">Runs</caption>
-          <thead>
-            <tr>
-              <th scope="col">Run</th>
-              <th scope="col">When</th>
-              <th scope="col">Warehouse</th>
-              <th scope="col">Driver</th>
-              <th scope="col">Vehicle</th>
-              <th scope="col" className="num">
-                Homes
-              </th>
-              <th scope="col" className="num">
-                Way
-              </th>
-              <th scope="col">State</th>
-            </tr>
-          </thead>
-          <tbody>
-            {runs.data.map((run) => (
-              <tr key={run.id}>
-                <th scope="row">
-                  <Link href={`/office/runs/${run.id}`} className="text-primary tabular-nums hover:underline">
-                    {run.number}
-                  </Link>
-                </th>
-                <td data-label="When">{timeName(run, now)}</td>
-                <td data-label="Warehouse">{run.warehouse.name}</td>
-                <td data-label="Driver">{run.driver.name}</td>
-                <td data-label="Vehicle" className="tabular-nums">
-                  {run.vehicle.plate}
-                </td>
-                <td data-label="Homes" className="num">
-                  {homesOf(run)}
-                </td>
-                <td data-label="Way" className="num">
-                  {run.km} km
-                </td>
-                <td data-label="State">
-                  <RunTag status={run.status} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <RunTable runs={runs.data} now={new Date()} />
       )}
       <Pager {...runs} hrefOf={(page) => hrefOf({ page })} />
     </>

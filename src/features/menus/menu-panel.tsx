@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { api } from '@/api/browser';
 import { messageOf } from '@/api/client';
 import type { Meal, MenuBasket, Nutrition, RecipeInList } from '@/api/schemas';
-import { amountText, energyText, peopleText, sumOf } from '@/lib/amounts';
+import { amountText, energyText, kcalText, peopleText, sumOf } from '@/lib/amounts';
 import { formatMoney } from '@/lib/money';
 import { Button, IconButton } from '@/ui/button';
 import { Notice } from '@/ui/notice';
@@ -125,72 +125,76 @@ export function MenuPanel({ menu, dishes, shelf }: Props) {
   };
 
   return (
-    <section id="your-menu" aria-labelledby="menu-title" className="menu-panel">
-      <h2 id="menu-title" className="text-heading">
+    <section id="your-menu" aria-labelledby="menu-title" className="menu-side below-head">
+      <h2 id="menu-title" className="mb-4 text-title">
         Your menu
       </h2>
-      {dishes.length === 0 ? (
-        <p className="mt-2 text-ink-soft">
-          Choose a dish. We find the food for it, and tell you what you need from your own kitchen.
-        </p>
-      ) : (
-        <>
-          <div className="mt-2 grid min-h-0 flex-1 content-start gap-5 lg:overflow-y-auto">
-            <ul>
-              {dishes.map((dish) => (
-                <li key={dish.id} className="flex items-center justify-between gap-2">
-                  <Link
-                    href={`/menus/${dish.id}?people=${people}&portion=${portion}`}
-                    className="font-semibold hover:underline"
-                  >
-                    {dish.name}
-                  </Link>
-                  <IconButton
-                    icon="close"
-                    label={`Take ${dish.name} off the menu`}
-                    onClick={() => toggleDish(dish.id)}
-                  />
-                </li>
-              ))}
-            </ul>
-            {perPerson && (
-              <details className="border-t border-line pt-3">
-                <summary className="font-semibold">All dishes, per person: {energyText(perPerson)}</summary>
-                <div className="mt-3">
-                  <NutritionTable nutrition={perPerson} title="All dishes together" per="per person" />
-                </div>
-              </details>
-            )}
-            {problem && <Notice>{problem}</Notice>}
-            {needs && <Needs needs={needs} isOld={isOld} />}
-            {needs && !isOld && <EatingOut needs={needs} dishes={dishes} />}
-          </div>
-          <div className="mt-4 grid gap-3 border-t border-line pt-4 empty:hidden">
-            {needs && needs.items.length > 0 && (
-              <>
-                <p className="flex justify-between text-heading font-bold tabular-nums">
-                  <span>Food for {peopleText(people)}</span>
-                  <span>{formatMoney(needs.goodsCents)}</span>
-                </p>
-                <Button busy={isSending} disabled={isOld} onClick={put}>
-                  Put it in the basket
-                </Button>
-              </>
-            )}
-            <div role="status">
-              {news && !news.isBad && (
-                <p className="text-[0.9375rem]">
-                  {news.text}{' '}
-                  <Link href="/basket" className="font-semibold text-primary underline">
-                    See the basket
-                  </Link>
-                </p>
+      <div className="menu-panel">
+        {dishes.length === 0 ? (
+          <p className="text-ink-soft">
+            Choose a dish. We find the food for it, and tell you what you need from your own kitchen.
+          </p>
+        ) : (
+          <>
+            <div className="menu-scroll scroll-box">
+              <ul>
+                {dishes.map((dish) => (
+                  <li key={dish.id} className="flex items-center justify-between gap-2">
+                    <Link
+                      href={`/menus/${dish.id}?people=${people}&portion=${portion}`}
+                      className="font-semibold hover:underline"
+                    >
+                      {dish.name}
+                    </Link>
+                    <IconButton
+                      icon="close"
+                      label={`Take ${dish.name} off the menu`}
+                      onClick={() => toggleDish(dish.id)}
+                    />
+                  </li>
+                ))}
+              </ul>
+              {perPerson && (
+                <details className="border-t border-line pt-3">
+                  <summary className="font-semibold">
+                    Per person: {kcalText(perPerson.kcal) ?? energyText(perPerson)}
+                  </summary>
+                  <div className="mt-3">
+                    <NutritionTable nutrition={perPerson} title="All dishes together" per="per person" />
+                  </div>
+                </details>
               )}
+              {problem && <Notice>{problem}</Notice>}
+              {needs && <Needs needs={needs} isOld={isOld} />}
+              {needs && !isOld && <EatingOut needs={needs} dishes={dishes} />}
             </div>
-            {news?.isBad && <Notice>{news.text}</Notice>}
-          </div>
-        </>
-      )}
+            <div className="mt-4 grid gap-3 border-t border-line pt-4 empty:hidden">
+              {needs && needs.items.length > 0 && (
+                <>
+                  <p className="flex justify-between text-heading font-bold tabular-nums">
+                    <span>Food for {peopleText(people)}</span>
+                    <span>{formatMoney(needs.goodsCents)}</span>
+                  </p>
+                  <Button busy={isSending} disabled={isOld} onClick={put}>
+                    Put it in the basket
+                  </Button>
+                </>
+              )}
+              <div role="status">
+                {news && !news.isBad && (
+                  <p className="text-[0.9375rem]">
+                    {news.text}{' '}
+                    <Link href="/basket" className="font-semibold text-primary underline">
+                      See the basket
+                    </Link>
+                  </p>
+                )}
+              </div>
+              {news?.isBad && <Notice>{news.text}</Notice>}
+            </div>
+          </>
+        )}
+      </div>
     </section>
   );
 }

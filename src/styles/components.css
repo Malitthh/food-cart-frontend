@@ -303,12 +303,34 @@
     padding-inline: var(--gutter);
   }
 
+  /*
+   * A part of a window that scrolls. Its bar stands inside the padding on the right, `--box-pad`, so what is in it
+   * stays in line with what is below. Relative, because words for screen readers are out of the flow and would make
+   * the window around it longer.
+   */
+  .scroll-box {
+    --bar: 0.75rem;
+    position: relative;
+    min-height: 0;
+    padding-right: calc(var(--box-pad, var(--bar)) - var(--bar));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+  /* The bar of a phone lies on top and takes no room. */
+  @media (hover: none) {
+    .scroll-box {
+      --bar: 0rem;
+    }
+  }
+
   .sheet {
     margin: auto 0 0 auto;
     width: min(28rem, 100%);
     max-width: none;
     height: 100dvh;
     max-height: none;
+    overflow: hidden;
     background: var(--surface);
     color: var(--on-surface);
     box-shadow: var(--shadow-floating);
@@ -578,12 +600,37 @@
   }
 
   /* Sums side by side. Lines between them, no boxes. */
+  .big-money {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  /* Its top stands on the line of the digits' top. */
+  .big-money-sign {
+    margin-right: 0.08em;
+    color: var(--on-surface-soft);
+    font-size: 0.6em;
+    font-weight: 600;
+    line-height: 0;
+    vertical-align: 0.32em;
+  }
+
   .figures {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
     gap: 1rem 2rem;
     border-block: 1px solid var(--outline-soft);
     padding-block: 1rem;
+  }
+  /* Four stand two by two or all in a row, never three and one. */
+  .figures:has(> :nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @container work (min-width: 56rem) {
+    .figures:has(> :nth-child(4)) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
 
   /* A few choices side by side. The radio buttons are there for the keyboard, the box shows the choice. */
@@ -605,7 +652,7 @@
     position: absolute;
     opacity: 0;
   }
-  .segment:has(:checked) {
+  .segment:is(:has(:checked), [aria-current]) {
     background: var(--primary);
     color: var(--on-primary);
   }
@@ -614,21 +661,33 @@
     outline-offset: 2px;
   }
 
+  .menu-side {
+    display: flex;
+    flex-direction: column;
+    scroll-margin-top: 12rem;
+  }
   .menu-panel {
     display: flex;
     flex-direction: column;
+    min-height: 0;
     border-radius: var(--radius-lg);
     background: var(--surface-low);
     padding: 1.25rem;
-    scroll-margin-top: 12rem;
   }
   /* Beside the dishes it stays in view, and its list scrolls between the title and the button. */
   @media (min-width: 64rem) {
-    .menu-panel {
-      position: sticky;
-      top: 9rem;
-      max-height: calc(100dvh - 10rem);
+    .menu-side {
+      max-height: calc(100dvh - var(--head-height) - 2rem);
     }
+  }
+
+  .menu-scroll {
+    --box-pad: 1.25rem;
+    display: grid;
+    flex: 1;
+    align-content: start;
+    gap: 1.25rem;
+    margin-right: -1.25rem;
   }
 
   /* On a small screen the menu is far below the dishes. */
@@ -680,18 +739,6 @@
   }
   .nutrition :is(td, thead th) {
     text-align: right;
-  }
-
-  .warehouse-tile {
-    display: grid;
-    padding: 0.9rem 1rem;
-    border: 1.5px solid var(--outline-soft);
-    border-radius: var(--radius-md);
-  }
-  .warehouse-tile[aria-current] {
-    border-color: var(--primary);
-    background: var(--primary-soft);
-    color: var(--on-primary-soft);
   }
 
   /* The list that opens under a field while somebody types. */

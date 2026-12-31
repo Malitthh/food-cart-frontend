@@ -4,7 +4,6 @@ import { getApi } from '@/api/server';
 import { CancelDelivery } from '@/features/farm/cancel-delivery';
 import { ShelfTable } from '@/features/staff/shelf-table';
 import { TransferTable } from '@/features/staff/transfer-table';
-import { formatMoney } from '@/lib/money';
 import { ButtonLink } from '@/ui/button';
 import { Empty } from '@/ui/empty';
 import { Figures } from '@/ui/figures';
@@ -43,15 +42,15 @@ export default async function FarmOverviewPage() {
         figures={[
           {
             name: 'Waits for you',
-            value: formatMoney(money.unpaidCents),
+            cents: money.unpaidCents,
             note: 'We pay it with the next payout',
           },
           {
             name: 'On its way',
-            value: formatMoney(money.comingCents),
+            cents: money.comingCents,
             note: 'In orders that are not delivered yet',
           },
-          { name: 'Paid so far', value: formatMoney(money.paidCents) },
+          { name: 'Paid so far', cents: money.paidCents },
         ]}
       />
       <section aria-labelledby="low" className="mt-9">

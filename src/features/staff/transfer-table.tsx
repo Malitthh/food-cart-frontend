@@ -10,22 +10,23 @@ type Props = {
   actions: (transfer: Transfer) => ReactNode;
 };
 
-const MANY = 5;
+const SHOWN = 2;
 
 /** When fewer arrived than were sent, the line says both numbers. A long load is folded after the first lines. */
 function Goods({ items }: { items: Transfer['items'] }) {
-  const isLong = items.length > MANY;
   const lines = items.map(({ productId, name, unit, quantity, received }) => (
     <li key={productId}>
       <strong>{received ?? quantity}</strong>
-      {received !== null && received < quantity && ` of ${quantity}`} × {name}, {unit}
+      {received !== null && received < quantity && ` of ${quantity}`} × {name},{' '}
+      {unit.replaceAll(' ', '\u00a0')}
     </li>
   ));
-  const cut = isLong ? MANY - 1 : MANY;
+  // One more line takes no more room than the words "and 1 more".
+  const cut = items.length > SHOWN + 1 ? SHOWN : items.length;
   return (
     <div className="text-[0.9375rem] tabular-nums">
       <ul>{lines.slice(0, cut)}</ul>
-      {isLong && (
+      {cut < items.length && (
         <details>
           <summary className="font-semibold text-primary">and {items.length - cut} more</summary>
           <ul>{lines.slice(cut)}</ul>
@@ -38,16 +39,16 @@ function Goods({ items }: { items: Transfer['items'] }) {
 /** Goods on the move, from a farm or from another warehouse. */
 export function TransferTable({ transfers, caption, now, actions }: Props) {
   return (
-    <table className="stack-table align-rows">
+    <table className="stack-table">
       <caption className="sr-only">{caption}</caption>
       <thead>
         <tr>
           <th scope="col">Transfer</th>
-          <th scope="col">From</th>
-          <th scope="col">To</th>
-          <th scope="col">Day</th>
+          <th scope="col">Way</th>
           <th scope="col">Goods</th>
-          <th scope="col">State</th>
+          <th scope="col" className="at-end">
+            State
+          </th>
           <th scope="col">
             <span className="sr-only">Actions</span>
           </th>
@@ -56,23 +57,21 @@ export function TransferTable({ transfers, caption, now, actions }: Props) {
       <tbody>
         {transfers.map((transfer) => (
           <tr key={transfer.id}>
-            <th scope="row" className="tabular-nums">
+            <th scope="row" className="whitespace-nowrap tabular-nums">
               {transfer.number}
-              {transfer.order && (
-                <span className="block whitespace-nowrap text-[0.875rem] font-normal text-ink-soft">
-                  for order {transfer.order.number}
-                </span>
-              )}
+              <span className="under">{dayName(transfer.day, now)}</span>
+              {transfer.order && <span className="under">for order {transfer.order.number}</span>}
             </th>
-            <td data-label="From">{transfer.from.name}</td>
-            <td data-label="To">
-              {transfer.to.name}, {transfer.km} km
+            <td className="whole-line">
+              {transfer.from.name}
+              <span className="under">
+                to {transfer.to.name}, {transfer.km}&nbsp;km
+              </span>
             </td>
-            <td data-label="Day">{dayName(transfer.day, now)}</td>
-            <td data-label="Goods">
+            <td className="whole-line">
               <Goods items={transfer.items} />
             </td>
-            <td data-label="State">
+            <td className="at-end">
               <TransferTag status={transfer.status} />
             </td>
             <td>

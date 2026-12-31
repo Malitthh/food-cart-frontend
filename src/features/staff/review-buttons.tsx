@@ -13,19 +13,10 @@ export function ReviewButtons({ product }: { product: Pick<OwnProduct, 'id' | 'n
   const { run, isBusy } = useAction();
   return (
     <>
-      {status !== 'approved' && (
-        <Button
-          small
-          busy={isBusy}
-          aria-label={`Approve ${name}`}
-          onClick={() => run(() => api.approveProduct(id), `${name} is in the shop`)}
-        >
-          Approve
-        </Button>
-      )}
       {status !== 'rejected' && (
         <AskButton
           small
+          look="text"
           button="Reject"
           label={`Reject ${name}`}
           title={`Reject ${name}`}
@@ -33,7 +24,7 @@ export function ReviewButtons({ product }: { product: Pick<OwnProduct, 'id' | 'n
           submit="Reject"
           isDanger
           send={({ reason }) => api.rejectProduct(id, reason)}
-          done={`${name} is rejected`}
+          done={`${name} is not accepted. The farmer reads why.`}
         >
           {(errors) => (
             <TextArea
@@ -44,6 +35,16 @@ export function ReviewButtons({ product }: { product: Pick<OwnProduct, 'id' | 'n
             />
           )}
         </AskButton>
+      )}
+      {status !== 'approved' && (
+        <Button
+          small
+          busy={isBusy}
+          aria-label={`Approve ${name}`}
+          onClick={() => run(() => api.approveProduct(id), `${name} is in the shop`)}
+        >
+          Approve
+        </Button>
       )}
     </>
   );

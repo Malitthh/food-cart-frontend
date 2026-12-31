@@ -17,6 +17,7 @@ import { CATEGORY_NAMES } from '@/lib/labels';
 import { formatMoney } from '@/lib/money';
 import { pageParam, type RawParams } from '@/lib/params';
 import { unitPrice } from '@/lib/units';
+import { BigMoney } from '@/ui/big-money';
 import { NutritionTable } from '@/ui/nutrition-table';
 import { SharedPhoto } from '@/ui/shared-photo';
 
@@ -99,9 +100,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
           </div>
           <p className="mt-3 max-w-prose text-lg text-ink-soft">{product.description}</p>
           <p className="mt-7 flex flex-wrap items-baseline gap-x-3">
-            <span className="font-head text-[2.5rem] leading-none font-bold">
-              {formatMoney(product.priceCents)}
-            </span>
+            <BigMoney cents={product.priceCents} className="text-[2.5rem] leading-none" />
             <span className="text-lg">for {product.unit}</span>
           </p>
           <p className="mt-1.5 text-ink-soft tabular-nums">{perUnit}</p>

@@ -23,6 +23,7 @@ export function RecordPayout({ payout }: { payout: OpenPayout }) {
   const { farm, unpaidCents, bonusCents, payCents } = payout;
   return (
     <Confirm
+      look="filled"
       button="Record payout"
       label={`Record payout, ${farm.name}`}
       title={`Did you pay ${formatMoney(payCents)} to ${farm.name}?`}

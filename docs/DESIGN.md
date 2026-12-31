@@ -21,13 +21,26 @@ Beetroot leads, orange points. Both come from the stall too.
 | `error`   | `#c22923` | `#ffa498` | Something needs a change                                               |
 | `tile`    | `#f5f3ef` | `#f5f3ef` | Behind every photo, the same in both themes                            |
 
+At work everybody has a colour of their own, so one look tells whose screen this is. It replaces `primary`, and nothing else: the logo, the band and the shop stay the same for all.
+
+| Who    | Light     | Dark      | Why                                      |
+| ------ | --------- | --------- | ---------------------------------------- |
+| Shop   | `#8d124b` | `#ffa8c2` | Beetroot, for everybody who buys         |
+| Farmer | `#1f6b36` | `#a9d8b0` | Sage, like leaves                        |
+| Driver | `#1b5a92` | `#a6cdf2` | Sky, calm on the road                    |
+| Office | `#5b3fa8` | `#c9bbf2` | Lavender, far from all colours of states |
+| Admin  | `#0f6864` | `#8fd6cf` | Teal                                     |
+
+- `data-role` on the frame of a work page sets the colour. A component never asks for the role.
+- A state looks the same for everybody, with a sign and a word: a farmer's green is not "delivered".
+- Charts have five colours of their own, `chart-1` to `chart-5`, also the same for everybody.
 - Text on orange is always dark. White on orange cannot be read.
 - Colour never says something alone. A word or a sign says it too.
 - A new colour starts in `scripts/make-theme.mjs`, then run `npm run theme`. A test measures every pair of text and ground: at least 4.5 to 1.
 
 ## Type
 
-**Yaldevi** for headings and large prices: a little uneven, like a hand-written price tag. **Figtree** for everything else, because small numbers stay clear. Numbers in columns have equal width.
+**Yaldevi** for headings and large prices: a little uneven, like a hand-written price tag. Its dollar sign is taller than its digits, so a large amount is always `<BigMoney>`, with a small one. **Figtree** for everything else, because small numbers stay clear. Numbers in columns have equal width.
 
 ## Pictures and signs
 

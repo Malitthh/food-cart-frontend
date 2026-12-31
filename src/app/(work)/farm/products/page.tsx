@@ -7,11 +7,14 @@ import { PRODUCT_NAMES } from '@/lib/labels';
 import { oneOf, pageParam, type RawParams, textParam } from '@/lib/params';
 import { ButtonLink } from '@/ui/button';
 import { Empty } from '@/ui/empty';
-import { FilterLinks } from '@/ui/filter-links';
+import { ListFilters, PageHead } from '@/ui/page-head';
 import { Pager } from '@/ui/pager';
 import { SearchForm } from '@/ui/search-form';
+import { Tabs } from '@/ui/tabs';
 
 export const metadata: Metadata = { title: 'My products' };
+
+const PATH = '/farm/products';
 
 export default async function OwnProductsPage({ searchParams }: { searchParams: Promise<RawParams> }) {
   const params = await searchParams;
@@ -24,18 +27,18 @@ export default async function OwnProductsPage({ searchParams }: { searchParams: 
     pageSize: 24,
   });
   const hrefOf = (change: Record<string, string | number | undefined>) =>
-    `/farm/products${toQuery({ q, status, ...change })}`;
+    PATH + toQuery({ q, status, ...change });
 
   return (
     <>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-title">My products</h1>
+      <PageHead title="My products">
+        <SearchForm action={PATH} label="Search my products" value={q} keep={{ status }} />
         <ButtonLink href="/farm/products/new" icon="add">
-          Add a product
+          Suggest a product
         </ButtonLink>
-      </div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-        <FilterLinks
+      </PageHead>
+      <ListFilters>
+        <Tabs
           label="State"
           entries={[
             { label: 'All', href: hrefOf({ status: undefined }), isActive: !status },
@@ -46,16 +49,16 @@ export default async function OwnProductsPage({ searchParams }: { searchParams: 
             })),
           ]}
         />
-        <SearchForm action="/farm/products" label="Search my products" value={q} keep={{ status }} />
-      </div>
+      </ListFilters>
       {result.data.length === 0 ? (
         <Empty icon="box" title="No products here">
-          Try another state, or add your first product. New products wait until our staff have checked them.
+          Try another state, or suggest your first product. Our staff check it before it is in the shop.
         </Empty>
       ) : (
         <ProductTable
           products={result.data}
           caption="My products"
+          columns={['yours', 'stock', 'sold', 'state']}
           actions={(product) => (
             <ButtonLink
               href={`/farm/products/${product.id}`}

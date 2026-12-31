@@ -56,16 +56,9 @@ export function TransferButtons({ transfer }: { transfer: Transfer }) {
   if (status !== 'planned') return null;
   return (
     <>
-      <Button
-        small
-        busy={isBusy}
-        aria-label={`Send ${number}`}
-        onClick={() => run(() => api.sendTransfer(id), `${number} is on the way`)}
-      >
-        Send
-      </Button>
       {!order && (
         <Confirm
+          look="text"
           button="Cancel"
           label={`Cancel ${number}`}
           title={`Cancel ${number}?`}
@@ -77,6 +70,14 @@ export function TransferButtons({ transfer }: { transfer: Transfer }) {
           The goods go back on the shelf they came from.
         </Confirm>
       )}
+      <Button
+        small
+        busy={isBusy}
+        aria-label={`Send ${number}`}
+        onClick={() => run(() => api.sendTransfer(id), `${number} is on the way`)}
+      >
+        Send
+      </Button>
     </>
   );
 }

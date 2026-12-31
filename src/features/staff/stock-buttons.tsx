@@ -14,6 +14,7 @@ export function StockButton({ shelf }: { shelf: Shelf }) {
   return (
     <AskButton
       small
+      look="text"
       button="Correct"
       label={`Correct ${nameOf(shelf)}`}
       title={nameOf(shelf)}
@@ -53,8 +54,8 @@ export function MoveStock({ shelf, warehouses }: MoveProps) {
   return (
     <AskButton
       small
-      button="Move stock here"
-      label={`Move stock here, ${nameOf(shelf)}`}
+      button="Move here"
+      label={`Move here, ${nameOf(shelf)}`}
       title={`More ${product.name} for ${warehouse.name}`}
       schema={moveStockForm}
       submit="Plan the transfer"

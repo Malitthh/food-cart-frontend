@@ -18,20 +18,20 @@ export default async function EarningsPage() {
       <PageHead title="Earnings" />
       <Figures
         figures={[
-          { name: 'Waits for you', value: formatMoney(unpaidCents), note: 'We pay it with the next payout' },
+          { name: 'Waits for you', cents: unpaidCents, note: 'We pay it with the next payout' },
           {
             name: 'On its way',
-            value: formatMoney(comingCents),
+            cents: comingCents,
             note: 'In orders that are not delivered yet',
           },
-          { name: 'Paid so far', value: formatMoney(paidCents) },
+          { name: 'Paid so far', cents: paidCents },
         ]}
       />
       <p className="mt-6 max-w-prose text-ink-soft">
         You always get the price you named. Customers pay {sharePercent}% on top, and that is our share. When
         a payout is over {formatMoney(bonus.aboveCents)}, you get {bonus.percent}% more on what is above it.
       </p>
-      <div className="mt-9 grid items-start gap-x-16 gap-y-10 lg:grid-cols-2">
+      <div className="mt-9 earning-lists">
         <section aria-labelledby="sales">
           <h2 id="sales" className="mb-3 text-heading">
             Delivered orders
@@ -44,9 +44,8 @@ export default async function EarningsPage() {
               <thead>
                 <tr>
                   <th scope="col">Order</th>
-                  <th scope="col">Delivered</th>
                   <th scope="col">State</th>
-                  <th scope="col" className="num">
+                  <th scope="col" className="num at-end">
                     You get
                   </th>
                 </tr>
@@ -54,16 +53,14 @@ export default async function EarningsPage() {
               <tbody>
                 {sales.map((sale) => (
                   <tr key={sale.orderNumber}>
-                    <th scope="row" className="tabular-nums">
+                    <th scope="row" className="whitespace-nowrap tabular-nums">
                       {sale.orderNumber}
+                      <span className="under">{formatDay(sale.at)}</span>
                     </th>
-                    <td data-label="Delivered">{formatDay(sale.at)}</td>
-                    <td data-label="State">
+                    <td className="whole-line">
                       <Tag tone={sale.paid ? 'good' : 'waiting'}>{sale.paid ? 'Paid' : 'Not paid yet'}</Tag>
                     </td>
-                    <td data-label="You get" className="num">
-                      {formatMoney(sale.cents)}
-                    </td>
+                    <td className="num at-end">{formatMoney(sale.cents)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -88,7 +85,7 @@ export default async function EarningsPage() {
                   <th scope="col" className="num">
                     Bonus
                   </th>
-                  <th scope="col" className="num">
+                  <th scope="col" className="num at-end">
                     Paid
                   </th>
                 </tr>
@@ -103,9 +100,7 @@ export default async function EarningsPage() {
                     <td data-label="Bonus" className="num">
                       {formatMoney(payout.bonusCents)}
                     </td>
-                    <td data-label="Paid" className="num">
-                      {formatMoney(payout.cents)}
-                    </td>
+                    <td className="num at-end">{formatMoney(payout.cents)}</td>
                   </tr>
                 ))}
               </tbody>

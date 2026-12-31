@@ -14,10 +14,10 @@ export const CATEGORY_NAMES: Record<Category, string> = {
   fruit: 'Fruit',
   vegetables: 'Vegetables',
   berries: 'Berries',
-  'dairy-eggs': 'Dairy and eggs',
-  fish: 'Fish and seafood',
-  meat: 'Meat and poultry',
-  'grains-flour': 'Grains and flour',
+  'dairy-eggs': 'Dairy & Eggs',
+  fish: 'Fish & Seafood',
+  meat: 'Meat & Poultry',
+  'grains-flour': 'Grains & Flour',
   spices: 'Spices',
 };
 
@@ -47,9 +47,9 @@ export const ORDER_NAMES_FOR_CUSTOMERS: Record<OrderStatus, string> = {
 };
 
 export const PRODUCT_NAMES: Record<ProductStatus, string> = {
-  draft: 'Waiting for approval',
+  draft: 'Waiting',
   approved: 'In the shop',
-  rejected: 'Rejected',
+  rejected: 'Not accepted',
 };
 
 export const TRANSFER_NAMES: Record<TransferStatus, string> = {

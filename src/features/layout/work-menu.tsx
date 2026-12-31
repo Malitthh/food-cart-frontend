@@ -75,7 +75,7 @@ export function WorkBar({ role }: { role: Role }) {
         ]}
       </Bar>
       <Dialog open={isOpen} onClose={() => setOpen(false)} title="Menu" sheet>
-        <div className="overflow-y-auto px-3 pb-5">
+        <div className="scroll-box px-3 pb-5">
           <nav aria-label="Work">
             <Groups role={role} />
           </nav>

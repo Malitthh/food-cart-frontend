@@ -3,6 +3,7 @@
 import { api } from '@/api/browser';
 import type { Stop } from '@/api/schemas';
 import { formatMoney } from '@/lib/money';
+import { BigMoney } from '@/ui/big-money';
 import { Button } from '@/ui/button';
 import { Confirm } from '@/ui/confirm';
 import { Icon } from '@/ui/icon';
@@ -79,9 +80,7 @@ export function NextStop({ runId, stop, index, count }: Props) {
       ))}
       {cashCents !== null && (
         <p className="mt-5 border-t border-line pt-4 text-lg">
-          Take{' '}
-          <strong className="font-head font-bold text-title tabular-nums">{formatMoney(cashCents)}</strong> in
-          cash
+          Take <BigMoney cents={cashCents} className="text-title" /> in cash
         </p>
       )}
       <Confirm

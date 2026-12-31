@@ -1,7 +1,7 @@
 import 'server-only';
 import type { Role } from '@/api/schemas';
 
-export type DemoAccount = { name: string; does: string; email: string; password: string };
+export type DemoAccount = { name: string; role: Role; does: string; email: string; password: string };
 
 /** The made-up people that `npm run demo` of the back end creates. They exist nowhere else. */
 const PEOPLE: [name: string, role: Role, does: string][] = [
@@ -19,6 +19,7 @@ export function demoAccounts(): DemoAccount[] {
   if (process.env.SHOW_DEMO_ACCOUNTS !== 'true') return [];
   return PEOPLE.map(([name, role, does]) => ({
     name,
+    role,
     does,
     email: `${role}@foodcart.example`,
     password: PASSWORD,

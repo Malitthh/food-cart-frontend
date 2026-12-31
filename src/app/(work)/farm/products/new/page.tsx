@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { getApi } from '@/api/server';
 import { ProductForm } from '@/features/farm/product-form';
 
-export const metadata: Metadata = { title: 'Add a product' };
+export const metadata: Metadata = { title: 'Suggest a product' };
 
 export default async function NewProductPage() {
   const api = await getApi();
@@ -11,7 +11,7 @@ export default async function NewProductPage() {
   if (!farm) redirect('/farm');
   return (
     <>
-      <h1 className="text-title">Add a product</h1>
+      <h1 className="text-title">Suggest a product</h1>
       <p className="mt-1 mb-7 text-ink-soft">Our staff check it first. Then it is in the shop.</p>
       <ProductForm terms={terms} foods={foods} />
     </>

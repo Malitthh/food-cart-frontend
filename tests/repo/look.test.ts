@@ -63,8 +63,9 @@ describe('the photographs', () => {
 
 describe('the colours', () => {
   const theme = themeCss();
-  const colour = (name: string, isDark: boolean) => {
-    const value = new RegExp(`--${name}: (.+);`).exec(theme)?.[1] ?? '';
+  const colour = (name: string, isDark: boolean, role = '') => {
+    const block = theme.split('\n[data-role=').find((part) => part.startsWith(role && `"${role}"`)) ?? '';
+    const value = new RegExp(`--${name}: (.+);`).exec(block)?.[1] ?? '';
     return (value.match(/#[0-9a-f]{6}/g) ?? []).at(isDark ? -1 : 0) ?? '';
   };
 
@@ -88,12 +89,50 @@ describe('the colours', () => {
     ['error', 'surface'],
     ['on-error', 'error'],
     ['on-error-soft', 'error-soft'],
+    ['on-moving-soft', 'moving-soft'],
     ['on-inverse', 'inverse'],
     ['on-tile', 'tile'],
   ] as const;
   it.each(PAIRS)('%s can be read on %s in both themes', (text, ground) => {
     for (const isDark of [false, true])
       expect(contrast(colour(text, isDark), colour(ground, isDark))).toBeGreaterThanOrEqual(TEXT);
+  });
+
+  it.each(['farmer', 'driver', 'employee', 'admin'])('of a %s can be read in both themes', (role) => {
+    for (const isDark of [false, true]) {
+      const own = (name: string) => colour(name, isDark, role);
+      expect(contrast(own('on-primary'), own('primary'))).toBeGreaterThanOrEqual(TEXT);
+      expect(contrast(own('on-primary-soft'), own('primary-soft'))).toBeGreaterThanOrEqual(TEXT);
+      for (const ground of ['surface', 'surface-low'])
+        expect(contrast(own('primary'), colour(ground, isDark))).toBeGreaterThanOrEqual(TEXT);
+    }
+  });
+
+  it('of states and charts are the same for every role', () => {
+    const names = [...theme.split('\n[data-role=')].slice(1).flatMap((part) => part.match(/--[\w-]+(?=:)/g));
+    expect([...new Set(names)]).toEqual(['--primary', '--on-primary', '--primary-soft', '--on-primary-soft']);
+    for (const file of [
+      'src/ui/tag.tsx',
+      'src/features/admin/day-chart.tsx',
+      'src/features/admin/share-bars.tsx',
+    ])
+      expect(read(file), file).not.toMatch(/(?:bg|fill)-primary/);
+  });
+
+  it('of a ring stand out from the page in both themes', () => {
+    for (const isDark of [false, true])
+      for (const part of [1, 2, 3, 4, 5])
+        expect(contrast(colour(`chart-${part}`, isDark), colour('surface', isDark))).toBeGreaterThanOrEqual(
+          3,
+        );
+  });
+});
+
+describe('large amounts', () => {
+  it('have a small dollar sign, because that of the heading font is taller than its digits', () => {
+    const large = /(?:font-head|text-title|text-display)[^>]*>\s*[^<]*formatMoney\(/;
+    const wrong = filesLike('*.tsx').filter((file) => large.test(read(file)));
+    expect(wrong, 'Use <BigMoney>').toEqual([]);
   });
 });
 

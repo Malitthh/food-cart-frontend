@@ -9,10 +9,17 @@
   --orange-hover: light-dark(#e8700b, #e8700b);
   --on-orange: #1a1417;
   --field: light-dark(#f4f1f2, #2f3034);
+  --chart-1: light-dark(#b0286a, #d64f8c);
+  --chart-2: light-dark(#e0730f, #d97a12);
+  --chart-3: light-dark(#1f7fc4, #3a8fd6);
+  --chart-4: light-dark(#5f9a1e, #6fa32a);
+  --chart-5: light-dark(#7a56c2, #9a78e0);
   --primary: light-dark(#8d124b, #ffa8c2);
   --on-primary: light-dark(#ffffff, #560029);
   --primary-soft: light-dark(#fee8ee, #452e35);
   --on-primary-soft: light-dark(#850344, #ffd9e3);
+  --moving-soft: light-dark(#e1f0ff, #253648);
+  --on-moving-soft: light-dark(#004479, #c3e0fe);
   --leaf: light-dark(#2b7131, #80c682);
   --leaf-soft: light-dark(#ddf4dc, #273927);
   --on-leaf-soft: light-dark(#004e0f, #a6eea7);
@@ -31,4 +38,28 @@
   --outline-soft: light-dark(#dee0e4, #3a3b3f);
   --inverse: light-dark(#222427, #eceef2);
   --on-inverse: light-dark(#f7f9fe, #1a1c1e);
+}
+[data-role="farmer"] {
+  --primary: light-dark(#1f6b36, #a9d8b0);
+  --on-primary: light-dark(#ffffff, #0f3a1c);
+  --primary-soft: light-dark(#ddf1e0, #273927);
+  --on-primary-soft: light-dark(#0f3a1c, #a9d8b0);
+}
+[data-role="driver"] {
+  --primary: light-dark(#1b5a92, #a6cdf2);
+  --on-primary: light-dark(#ffffff, #0b2e4f);
+  --primary-soft: light-dark(#dcebfa, #253648);
+  --on-primary-soft: light-dark(#0b2e4f, #a6cdf2);
+}
+[data-role="employee"] {
+  --primary: light-dark(#5b3fa8, #c9bbf2);
+  --on-primary: light-dark(#ffffff, #2a1a5e);
+  --primary-soft: light-dark(#e9e3fb, #373148);
+  --on-primary-soft: light-dark(#2a1a5e, #c9bbf2);
+}
+[data-role="admin"] {
+  --primary: light-dark(#0f6864, #8fd6cf);
+  --on-primary: light-dark(#ffffff, #06332f);
+  --primary-soft: light-dark(#d5f0ed, #183a38);
+  --on-primary-soft: light-dark(#06332f, #8fd6cf);
 }

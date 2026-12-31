@@ -41,6 +41,9 @@
   --color-on-primary: var(--on-primary);
   --color-primary-soft: var(--primary-soft);
   --color-on-primary-soft: var(--on-primary-soft);
+  --color-chart: var(--chart-1);
+  --color-moving-soft: var(--moving-soft);
+  --color-on-moving-soft: var(--on-moving-soft);
   --color-leaf: var(--leaf);
   --color-leaf-soft: var(--leaf-soft);
   --color-on-leaf-soft: var(--on-leaf-soft);
@@ -87,6 +90,40 @@
     -webkit-text-size-adjust: 100%;
     /* What gets the focus must not hide under the header or the bar. */
     scroll-padding-block: 11rem 6rem;
+  }
+
+  /* Quiet scroll bars: a rounded line without a track and arrows. Firefox knows only the short form. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--outline) transparent;
+    }
+  }
+  ::-webkit-scrollbar {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+  ::-webkit-scrollbar-thumb {
+    min-height: 3rem;
+    border: 3px solid transparent;
+    border-radius: 1rem;
+    background: var(--outline) content-box;
+  }
+  ::-webkit-scrollbar-thumb:is(:hover, :active) {
+    background-color: var(--on-surface-soft);
+  }
+
+  /* Behind an open window the page stands still, and nothing moves when its scroll bar goes. */
+  html:has(dialog:modal) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
   }
 
   body {

@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { MEALS, type RecipeInList } from '@/api/schemas';
 import { MEAL_NAMES } from '@/lib/amounts';
 import { DishCard } from './dish-card';
@@ -7,16 +8,18 @@ import { MenuPanel } from './menu-panel';
 import { ServingsField } from './servings';
 import { changeMenu, useMenu } from './store';
 
-type Props = { dishes: RecipeInList[]; isVegetarian: boolean; shelf: string | null };
+type Props = { dishes: RecipeInList[]; isVegetarian: boolean; shelf: string | null; filter: ReactNode };
 
 /** Three rows of dishes, and beside them the menu that grows from them. */
-export function Planner({ dishes, isVegetarian, shelf }: Props) {
+export function Planner({ dishes, isVegetarian, shelf, filter }: Props) {
   const menu = useMenu();
   const chosen = dishes.filter(({ id }) => menu.recipeIds.includes(id));
   const query = `?people=${menu.people}&portion=${menu.portion}`;
   return (
     <>
-      <ServingsField people={menu.people} portion={menu.portion} onChange={changeMenu} />
+      <ServingsField people={menu.people} portion={menu.portion} onChange={changeMenu}>
+        {filter}
+      </ServingsField>
       <div className="mt-9 grid items-start gap-x-10 gap-y-12 lg:grid-cols-[1fr_22rem] xl:grid-cols-[1fr_25rem]">
         <div className="grid gap-12">
           {MEALS.map((meal) => {

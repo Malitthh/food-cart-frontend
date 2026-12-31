@@ -8,12 +8,12 @@ import { AREAS } from './menu';
 import { ThemeButton } from './theme';
 import { SideMenu, WorkBar } from './work-menu';
 
-/** Work looks different from the shop: a menu at the side, no pictures, and the room goes to the tables. */
+/** Work looks different from the shop: a menu at the side, tables, and the colour of the role instead of beetroot. */
 export function WorkFrame({ visitor, children }: { visitor: User | null; children: ReactNode }) {
   const area = visitor ? AREAS[visitor.role] : undefined;
   const hasMenu = visitor !== null && area !== undefined && area.groups.length > 0;
   return (
-    <>
+    <div data-role={visitor?.role} className="contents">
       <header className="work-top">
         <Link
           href={area?.home ?? '/'}
@@ -39,6 +39,6 @@ export function WorkFrame({ visitor, children }: { visitor: User | null; childre
         </main>
       </div>
       {hasMenu && <WorkBar role={visitor.role} />}
-    </>
+    </div>
   );
 }

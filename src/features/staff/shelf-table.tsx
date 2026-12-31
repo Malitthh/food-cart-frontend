@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Shelf } from '@/api/schemas';
-import { cx } from '@/lib/cx';
-import { Photo } from '@/ui/photo';
+import { ProductName } from './product-name';
 
 type Props = {
   shelves: Shelf[];
@@ -10,10 +9,15 @@ type Props = {
   actions?: (shelf: Shelf) => ReactNode;
 };
 
+function toneOf({ quantity, lowStockAt }: Shelf) {
+  if (quantity === 0) return 'num font-bold text-error';
+  return quantity <= lowStockAt ? 'num font-bold text-on-orange-soft' : 'num';
+}
+
 /** Products on the shelves of the warehouses, the emptiest first. */
 export function ShelfTable({ shelves, caption, withWarehouse, actions }: Props) {
   return (
-    <table className="stack-table">
+    <table className="stack-table [--facts:2]">
       <caption className="sr-only">{caption}</caption>
       <thead>
         <tr>
@@ -21,9 +25,6 @@ export function ShelfTable({ shelves, caption, withWarehouse, actions }: Props) 
           {withWarehouse && <th scope="col">Warehouse</th>}
           <th scope="col" className="num">
             On the shelf
-          </th>
-          <th scope="col" className="num">
-            Low from
           </th>
           <th scope="col" className="num">
             Coming
@@ -41,30 +42,14 @@ export function ShelfTable({ shelves, caption, withWarehouse, actions }: Props) 
           return (
             <tr key={`${warehouse.id} ${product.id}`}>
               <th scope="row">
-                <span className="flex items-center gap-3">
-                  <Photo
-                    image={product.image}
-                    category={product.category}
-                    sizes="44px"
-                    className="size-11 rounded-sm"
-                  />
-                  <span className="wrap-anywhere">
-                    {product.name}
-                    <span className="block text-[0.875rem] font-normal text-ink-soft">{product.unit}</span>
-                  </span>
-                </span>
+                <ProductName product={product} />
               </th>
-              {withWarehouse && <td data-label="Warehouse">{warehouse.name}</td>}
-              <td
-                data-label="On the shelf"
-                className={cx('num', quantity <= lowStockAt && 'font-bold text-error')}
-              >
+              {withWarehouse && <td className="whole-line">{warehouse.name}</td>}
+              <td data-label="On the shelf" className={toneOf(shelf)}>
                 {quantity === 0 ? 'Empty' : quantity}
+                <span className="under">low from {lowStockAt}</span>
               </td>
-              <td data-label="Low from" className="num">
-                {lowStockAt}
-              </td>
-              <td data-label="Coming" className="num">
+              <td data-label="Coming" className={coming === 0 ? 'num text-ink-soft' : 'num'}>
                 {coming === 0 ? 'Nothing' : coming}
               </td>
               {actions && (

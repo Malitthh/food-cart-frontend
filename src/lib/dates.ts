@@ -1,7 +1,7 @@
 // One fixed zone: the server and every browser must print the same text, and the shop delivers in Brisbane.
 const timeZone = 'Australia/Brisbane';
 
-const day = new Intl.DateTimeFormat('en-AU', { timeZone, day: 'numeric', month: 'long', year: 'numeric' });
+const day = new Intl.DateTimeFormat('en-AU', { timeZone, day: 'numeric', month: 'short', year: 'numeric' });
 const shortDay = new Intl.DateTimeFormat('en-AU', { timeZone: 'UTC', day: 'numeric', month: 'short' });
 const shortDate = new Intl.DateTimeFormat('en-AU', {
   timeZone: 'UTC',

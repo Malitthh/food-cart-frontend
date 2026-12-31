@@ -63,6 +63,7 @@ export function UserButtons({ user }: { user: Pick<User, 'id' | 'name' | 'role' 
     <>
       <AskButton
         small
+        look="text"
         button="Role"
         label={`Change role of ${name}`}
         title={`Role of ${name}`}

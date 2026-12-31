@@ -4,15 +4,15 @@ import { ApiError } from '@/api/client';
 import { getApi } from '@/api/server';
 import { DayChart } from '@/features/admin/day-chart';
 import { DownloadReport } from '@/features/admin/download-button';
-import { MoneyTable } from '@/features/admin/money-table';
+import { Kept } from '@/features/admin/kept';
+import { ReportRings } from '@/features/admin/report-rings';
 import { ShareBars } from '@/features/admin/share-bars';
 import { BRAND } from '@/lib/brand';
 import { formatPlainDay, plainDay } from '@/lib/dates';
-import { CATEGORY_NAMES } from '@/lib/labels';
-import { formatMoney } from '@/lib/money';
 import { dayParam, type RawParams } from '@/lib/params';
 import { Button } from '@/ui/button';
 import { DateBox } from '@/ui/date-box';
+import { Figures } from '@/ui/figures';
 import { FilterLinks } from '@/ui/filter-links';
 import { Notice } from '@/ui/notice';
 import { PageHead } from '@/ui/page-head';
@@ -59,33 +59,28 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
         <Notice>{answer}</Notice>
       ) : (
         <>
-          <p className="max-w-3xl text-lg">
-            From {formatPlainDay(from)} to {formatPlainDay(to)} customers bought food for{' '}
-            <strong className="whitespace-nowrap">{formatMoney(answer.goodsCents)}</strong> in {answer.orders}{' '}
-            orders. The farms got {formatMoney(answer.farmersCents)} of it. {BRAND} earned{' '}
-            <strong className="font-head text-title whitespace-nowrap">
-              {formatMoney(answer.revenueCents)}
-            </strong>
-            .
-          </p>
-          <div className="mt-9 grid items-start gap-x-16 gap-y-10 xl:grid-cols-[1.6fr_1fr]">
-            <section aria-labelledby="days">
-              <h2 id="days" className="text-heading">
-                Revenue per day
-              </h2>
-              <DayChart days={answer.byDay} />
-            </section>
-            <MoneyTable report={answer} />
+          <Figures
+            figures={[
+              { name: `${BRAND} earned`, cents: answer.revenueCents, note: `from ${answer.orders} orders` },
+              {
+                name: 'Food sold',
+                cents: answer.goodsCents,
+                note: `${formatPlainDay(from)} to ${formatPlainDay(to)}`,
+              },
+              { name: 'Farms got', cents: answer.farmersCents, note: 'for their food' },
+            ]}
+          />
+          <div className="mt-9">
+            <ReportRings report={answer} />
           </div>
+          <Kept report={answer} />
+          <section aria-labelledby="days" className="mt-10">
+            <h2 id="days" className="text-heading">
+              Revenue per day
+            </h2>
+            <DayChart days={answer.byDay} />
+          </section>
           <div className="mt-12 grid items-start gap-x-16 gap-y-10 lg:grid-cols-2">
-            <ShareBars
-              caption="Food sold per category"
-              heading="Category"
-              rows={answer.byCategory.map((row) => ({
-                name: CATEGORY_NAMES[row.category],
-                cents: row.goodsCents,
-              }))}
-            />
             <ShareBars
               caption="Best products"
               heading="Product"
