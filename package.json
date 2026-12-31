@@ -1,6 +1,7 @@
 {
   "name": "food-cart-frontend",
   "version": "1.0.0",
+  "license": "MIT",
   "private": true,
   "description": "Pipcart, a web shop for fresh food in Brisbane, Australia",
   "engines": {

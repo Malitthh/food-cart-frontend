@@ -188,7 +188,9 @@ Something else? Please open an issue.
 
 ## Credits
 
-Photos: [the list with sources and licences](public/pictures/CREDITS.md), also in the shop under "Photo credits". They keep their own licences, and a licence of this repository does not cover them. Signs: [Phosphor](https://phosphoricons.com), MIT. Letters: Yaldevi and Figtree, SIL Open Font License, in `src/fonts/`. Maps: [OpenFreeMap](https://openfreemap.org), [OpenMapTiles](https://openmaptiles.org) and [OpenStreetMap](https://www.openstreetmap.org/copyright). Food facts: [USDA FoodData Central](https://fdc.nal.usda.gov).
+The code has the [MIT licence](LICENSE). What follows keeps its own.
+
+Photos: [the list with sources and licences](public/pictures/CREDITS.md), also in the shop under "Photo credits". The licence of this repository does not cover them. Signs: [Phosphor](https://phosphoricons.com), MIT. Letters: Yaldevi and Figtree, SIL Open Font License, in `src/fonts/`. Maps: [OpenFreeMap](https://openfreemap.org), [OpenMapTiles](https://openmaptiles.org) and [OpenStreetMap](https://www.openstreetmap.org/copyright). Food facts: [USDA FoodData Central](https://fdc.nal.usda.gov).
 
 ## Contributing
 
