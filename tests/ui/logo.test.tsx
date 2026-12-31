@@ -38,20 +38,20 @@ describe('R6 the bee of the logo greets, and then leaves people alone', () => {
     expect([openPage(), openPage()]).toEqual([true, false]);
   });
 
-  it('flies a round when somebody points at her, and finishes it when the mouse leaves', () => {
+  it('jumps when somebody points at her, and lands again when the mouse leaves', () => {
     const svg = logo();
     fireEvent.pointerEnter(svg);
     fireEvent.pointerLeave(svg);
     end(svg.querySelector('.bee-eye') as Element, 'bee-blink');
-    expect(svg).toHaveAttribute('data-flight');
-    end(svg.querySelector('.bee') as Element, 'bee-round');
-    expect(svg).not.toHaveAttribute('data-flight');
+    expect(svg).toHaveAttribute('data-bounce');
+    end(svg.querySelector('.bee') as Element, 'hover');
+    expect(svg).not.toHaveAttribute('data-bounce');
   });
 
-  it('does not start a round while she is still flying in', () => {
+  it('does not jump while she is still flying in', () => {
     openPage();
     const svg = logo();
     fireEvent.pointerEnter(svg);
-    expect(svg).not.toHaveAttribute('data-flight');
+    expect(svg).not.toHaveAttribute('data-bounce');
   });
 });

@@ -6,7 +6,7 @@ How Honeydew looks, and why. Read this before you add a screen.
 
 A market stall, not a warehouse shelf. The food is the colourful thing, so everything around it is quiet: white ground, few lines, no decoration.
 
-**The logo** is a bee on a green leaf, with the dots of her flight above the name. A honeydew is a sweet green melon, and honey is what a bee brings home. She is the only thing that plays. She flies in once when you open the shop, and once after you sign in, and every letter drops in as she passes. After that she stays on her leaf until you point at her: then she winks and flies a round. She flies while a page is loading, and flies along the line when an order moves on.
+**The logo** is a bee on a green leaf, with the dots of her flight above the name. A honeydew is a sweet green melon, and honey is what a bee brings home. She is the only thing that plays. She flies in once when you open the shop, and once after you sign in, and every letter drops in as she passes. After that she stays on her leaf until you point at her: then she jumps up and lands again. She flies while a page is loading, and flies along the line when an order moves on.
 
 Her shapes are in `src/ui/logo-shapes.json`. The files in `public/brand/` and the icon of the tab repeat them, and a test compares them.
 

@@ -58,31 +58,9 @@
     clip-path: inset(50%);
   }
 
-  /*
-   * Point at the logo: she winks, flies out along her dots, once around the loop, and home to her leaf.
-   * The letters hop when she comes by.
-   */
-  a > .logo[data-flight] {
-    & .bee {
-      animation: bee-round 2800ms linear;
-    }
-    & .bee-wing {
-      animation: flap 80ms 34 ease-in-out alternate;
-    }
-    & .bee-leaf {
-      animation:
-        give 350ms 150ms ease-in-out,
-        give 400ms 2650ms ease-in-out;
-    }
-    & .bee-eye + .bee-eye {
-      animation: bee-blink 300ms ease-in-out;
-    }
-    & .logo-letter {
-      animation: letter-hop 350ms calc(1500ms - var(--n) * 115ms) ease-in-out;
-    }
-  }
-  /* With the keys she only lifts off, so nothing flies about while somebody steps through the page. */
-  a:focus-visible > .logo:not([data-flight]) {
+  /* Point at the logo, or reach it with the keys: she jumps off her leaf and lands on it again. */
+  a > .logo[data-bounce],
+  a:focus-visible > .logo {
     & .bee {
       animation: hover var(--time-bee) ease-in-out;
     }
@@ -177,74 +155,6 @@
     }
     95% {
       transform: translate(0, 5px) scale(1.05, 0.93);
-    }
-  }
-  /* Out with her eyes to the right, home with her eyes to the left. */
-  @keyframes bee-round {
-    5% {
-      transform: translate(0, 5px) scale(1.05, 0.93);
-    }
-    11% {
-      transform: translate(24px, -56px) scale(0.94);
-    }
-    20% {
-      transform: translate(164px, -68px) scale(0.86);
-    }
-    29% {
-      transform: translate(228px, -72px) scale(0.8);
-    }
-    38% {
-      transform: translate(336px, -47px) scale(0.74);
-    }
-    47% {
-      transform: translate(469px, -42px) scale(0.7);
-    }
-    54% {
-      transform: translate(570px, -55px) scale(0.7);
-    }
-    57% {
-      transform: translate(562px, -52px) scale(-0.7, 0.7);
-    }
-    62% {
-      transform: translate(469px, -42px) scale(-0.7, 0.7);
-    }
-    66% {
-      transform: translate(396px, -37px) scale(-0.7, 0.7);
-    }
-    69% {
-      transform: translate(377px, -56px) scale(-0.7, 0.7) rotate(40deg);
-    }
-    72% {
-      transform: translate(396px, -75px) scale(-0.7, 0.7) rotate(20deg);
-    }
-    75% {
-      transform: translate(415px, -56px) scale(-0.7, 0.7) rotate(-15deg);
-    }
-    78% {
-      transform: translate(396px, -37px) scale(-0.7, 0.7);
-    }
-    83% {
-      transform: translate(304px, -56px) scale(-0.76, 0.76);
-    }
-    88% {
-      transform: translate(199px, -73px) scale(-0.84, 0.84);
-    }
-    92% {
-      transform: translate(70px, -58px) scale(-0.93, 0.93);
-    }
-    95% {
-      transform: translate(6px, -46px);
-    }
-    97.5% {
-      transform: translate(0, 5px) scale(1.05, 0.93);
-    }
-  }
-  @keyframes letter-hop {
-    40% {
-      transform: translateY(-13%);
-    }
-    75% {
-      transform: translateY(4%);
     }
   }
   @keyframes trail-in {
