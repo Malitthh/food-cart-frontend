@@ -68,7 +68,7 @@ The numbers stand once, in `src/lib/limits.ts`. `rules/limits.test.ts` compares 
 
 - **The map.** It comes from another website, and a test must not depend on it. The list beside the map holds the same facts and is tested. We looked at the map by hand.
 - **How a page looks.** Unit tests have no real browser. Overlaps, wrong widths and jumps are found by eye: see "Before you call a screen done" in [the design](DESIGN.md).
-- **The whole way from the first click to the door.** "Use it by hand first" in the [README](../README.md) walks through it in 15 minutes. Do it after a change that touches several areas.
+- **The whole way from the first click to the door.** "Use it by hand first" in the [README](../README.md) walks through it in half an hour, one person at a time. Do it after a change that touches several areas.
 - **How a screen reader sounds.** The tests check names, roles and messages. Nobody has listened to every page yet.
 - **Many visitors at once.** This is a practice project that runs on your computer.
 - **Prices, stock and rights.** The back end decides them and tests them.

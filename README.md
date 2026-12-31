@@ -1,29 +1,50 @@
-# Pipcart, the shop of the Food Cart project
+# Pipcart
 
-Pipcart is a marketplace for fresh food around Brisbane, Australia. People buy from farms, cook from menus and pay at the door. These are its screens: the shop, and an area each for farmers, drivers, the office and the admin. They are made with [Next.js](https://nextjs.org/docs), [React](https://react.dev) and TypeScript.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-dark.svg">
+  <img src="public/brand/logo-light.svg" alt="" width="240">
+</picture>
 
-The prices, the stock and the rules live in the [back end](https://github.com/Malitthh/food-cart-backend). The hard part here is honesty: a customer must know before they order what is there, what it costs and when it comes, on a small phone and with a screen reader too. The tests guard that.
+A marketplace for fresh food around Brisbane, Australia. Farms sell, homes and restaurants buy, and Pipcart brings it to the door. This repo is **everything people see**: the shop, and a workplace each for farmers, drivers, the office and the admin.
 
-![The start page of the shop, with a large photo of vegetables and the most popular food](docs/pictures/home.webp)
+A web shop can promise too much. The nearest warehouse is out of strawberries, the truck is full, the price has changed since breakfast. Here a customer reads that before they order, with the time and the price of each way out, on a small phone and with a screen reader too.
 
-| Food is missing in the nearest warehouse                                          | The driver has one stop at a time                                                         |
-| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| ![Two ways to deliver, each with its time and its price](docs/pictures/ways.webp) | ![A phone with the next address, the food and the cash to take](docs/pictures/drive.webp) |
+![The start page: a large photo of vegetables, the search, and the food that people buy most](docs/pictures/home.webp)
 
-![The office sees what runs low in each warehouse](docs/pictures/stock.webp)
+## What it does
 
-All farms, people and prices are made up. Nothing here is really sold.
+- **Homes** buy food, or pick dishes for up to twelve people. The menu works out the packs, the calories and what a restaurant would take for the same meal.
+- **Restaurants** buy in bulk at lower prices, with a reference for their own books.
+- **Farmers** publish food, tell us what they bring, see what they earn, and make a page of their own with photos.
+- **Drivers** get one stop at a time: address, boxes, cash to take.
+- **The office** accepts orders, plans runs, watches the shelves of each warehouse, and approves products and photos.
+- **The admin** watches the warehouses, reads the report of the last 30 days, pays the farmers, and decides who has which role.
+
+|                                                                                                                                           |                                                                                                                              |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| ![A menu of two dishes, with a list of the food to buy](docs/pictures/menu.webp)                                                          | ![A basket that the nearest warehouse cannot fill, with two ways to get it](docs/pictures/ways.webp)                         |
+| Two dishes become one list of packs, and you see what stays in the kitchen.                                                               | Not everything is near? Each way shows its time and price, and you choose.                                                   |
+| ![The page of an orchard, with a large photo and more photos below](docs/pictures/farm.webp)                                              | ![A photo of a farm that waits, with the buttons Accept and Decline](docs/pictures/photos.webp)                              |
+| A farm tells its story with its own photos.                                                                                               | No photo and no product reaches the shop before a person has looked at it.                                                   |
+| <p align="center"><img src="docs/pictures/drive.webp" alt="The next stop of a driver on a phone: address, food and cash" width="280"></p> | <p align="center"><img src="docs/pictures/week.webp" alt="The week of a driver in the calendar, on a phone" width="280"></p> |
+| The driver holds a box in the other hand, so there is one thing to do.                                                                    | The same driver plans the week from the calendar.                                                                            |
+| ![The orders of the office, sorted by delivery time, each with its next step](docs/pictures/orders.webp)                                  | ![A month of the office, with orders, runs and transfers on each day](docs/pictures/month.webp)                              |
+| The office sees which order needs a hand.                                                                                                 | Orders, runs and transfers, all in one month.                                                                                |
+| ![The four warehouses in a table with their stock, and on a map](docs/pictures/warehouses.webp)                                           | ![Fruit in the shop, in dark colours](docs/pictures/dark.webp)                                                               |
+| The admin sees where a shelf runs low.                                                                                                    | Every page has a dark side.                                                                                                  |
+
+All farms, people and prices are made up. Nothing here is really sold. The prices, the stock and the rules live in the [back end](https://github.com/Malitthh/food-cart-backend).
 
 ## What you need
 
 - [Node.js 24.15 or newer](https://nodejs.org/en/download). Check it with `node --version`
 - [Git](https://git-scm.com/downloads)
 
-You need no database and no account.
+You need no account anywhere.
 
 ## Quick start
 
-Get both repos, next to each other:
+Get both repos, next to each other. The last command starts both:
 
 ```bash
 git clone https://github.com/Malitthh/food-cart-backend.git
@@ -32,7 +53,7 @@ cd food-cart-frontend
 npm run demo
 ```
 
-The first time takes a few minutes, because it installs both. Then you see this:
+The first time takes a few minutes, because it installs both. You need no database: the back end brings its own data. Then you see this:
 
 ```
   Open http://localhost:3000
@@ -43,33 +64,37 @@ Open http://localhost:3000. The data is new at every start, and only your own co
 
 ## Demo accounts
 
-Open **Sign in** and click a person. Or type the email, with the password `Practice-123`:
+Open **Sign in** and click a person. Or type the email, with the password `Practice-123`. At work every role has its own colour, so one look tells whose screen it is.
 
-| Email                         | Who                        | Where they work            |
-| ----------------------------- | -------------------------- | -------------------------- |
-| `customer@foodcart.example`   | Emma buys food for a home  | the shop                   |
-| `restaurant@foodcart.example` | Lucy buys for a restaurant | the shop, with bulk prices |
-| `farmer@foodcart.example`     | Ruby sells from a farm     | `/farm`                    |
-| `driver@foodcart.example`     | Noah brings the food       | `/drive`                   |
-| `employee@foodcart.example`   | Liam works in the office   | `/office`                  |
-| `admin@foodcart.example`      | Olivia runs the business   | `/admin`                   |
+| Email                         | Who                        | Colour   | Try this first                                              |
+| ----------------------------- | -------------------------- | -------- | ----------------------------------------------------------- |
+| `customer@foodcart.example`   | Emma buys food for a home  | Beetroot | **Menus**: cook two dishes for four people                  |
+| `restaurant@foodcart.example` | Lucy buys for a restaurant | Beetroot | Raise _Brown Onion_ to 25, and watch the price              |
+| `farmer@foodcart.example`     | Ruby sells from a farm     | Green    | **My farm**: move a photo, then look at the page as a guest |
+| `driver@foodcart.example`     | Noah brings the food       | Blue     | Finish the first stop of today                              |
+| `employee@foodcart.example`   | Liam works in the office   | Violet   | **Products**: approve one, and find it in the shop          |
+| `admin@foodcart.example`      | Olivia runs the business   | Teal     | **Warehouses**: which one runs low?                         |
 
 They exist only in the demo.
 
 ## Use it by hand first
 
-Do this before you read code. Give it 15 minutes.
+Do this before you read code. Give it 30 minutes, one walk for each person. The answers of one walk are the start of the next.
 
-1. Click **Choose your suburb** and take New Farm. Find _Farm Strawberry_ and put it in the basket.
-2. Change the suburb to Surfers Paradise. What does the shop say about the strawberries now? Which way would you choose, and do you know what it costs?
-3. Open **Menus**. Pick two dishes for four people and put them in the basket. Do you know what you still need at home?
-4. Sign in as Emma and order. Where does the page say when the food comes?
-5. In a private window, sign in as Liam. Find Emma's order and accept it.
-6. Make the window as narrow as a phone. Sign in as Noah and finish the run of today.
-7. Sign out. Press the back button of the browser. What can you still see?
-8. Do step 1 again, without the mouse.
+1. **A guest.** Click **Choose your suburb** and take New Farm. Find _Farm Strawberry_ and put it in the basket. Change the suburb to Surfers Paradise. What does the shop say now? Which way would you choose, and do you know what it costs?
+2. **Emma, at home.** Open **Menus**, pick two dishes for four people, and put them in the basket. Do you know what you still need at home? Order. Where does the page say when the food comes?
+3. **Lucy, for her restaurant.** Put _Brown Onion_ in the basket and raise it to 25. What happens to the price, and does the page tell you before you get there?
+4. **Liam, in the office.** Find Emma's order and accept it. Plan a run for it, and find that run in his calendar. Then look under **Products**: approve what waits there, and find it in the shop.
+5. **Noah, on the road.** Make the window as narrow as a phone, and finish the run of today. Could you do it with one hand?
+6. **Ruby, on the farm.** Add a photo to **My farm**. Can a guest see it already? Let Liam accept it under **Photos**, and look again.
+7. **Olivia, the admin.** Which warehouse is short of the most food? Pay one farm under **Payouts**. Does Ruby see it under **Earnings**?
 
-After each step ask: _did I know what to do next, and was it true?_
+Two people at once? Use a private window for the second one. Then two walks for everybody:
+
+- Sign out, and press the back button of the browser. What can you still see?
+- Do walk 1 again, without the mouse.
+
+After each walk ask: _did I know what to do next, and was it true?_
 
 ## How it is laid out
 
@@ -83,7 +108,7 @@ src/ui/            buttons, fields, dialogs. They know nothing about food
 src/lib/           rules without a screen: money, amounts, dates, forms
 src/api/           the calls to the back end, and what an answer must look like
 src/proxy.ts       passes calls to the back end, and guards every page
-tests/             rules, single parts, and the repo checking itself
+tests/             unit tests: rules, single parts, and the repo checking itself
 ```
 
 Read [the design](docs/DESIGN.md) for how it looks and why, [the test strategy](docs/TEST-STRATEGY.md) for what we test and why, and [the code guide](docs/CODE-GUIDE.md) for the principles, with weak and better examples from this repo.
@@ -113,6 +138,18 @@ npm run demo
 # in food-cart-frontend, in a second terminal
 npm run dev
 ```
+
+## What the tests prove
+
+All of them are unit tests: a rule, a limit, or one part of a screen at a time, without a browser and without the back end. They run in seconds.
+
+- **Rules** in `tests/rules/`: money and baskets, the ways to deliver, calendar edges such as leap years, who may open which door, and every form field at its smallest and largest value.
+- **Parts** in `tests/ui/`: a button is found by its name and used like a person would, and the test reads what the screen says.
+- **The repo itself** in `tests/repo/`: documents, credits for every photo, and colours that can be read.
+
+38 of the tests compare the limits of our forms with the back end. Without `food-cart-backend` next to this repo they are skipped, and `npm test` says so. Clone it as in the quick start, and they run too.
+
+**What they do not prove:** how a page looks, how a screen reader sounds, whether the map loads, and whether the shop and the back end work together from the first click to the door. For that, take the walks above. [The test strategy](docs/TEST-STRATEGY.md) has the risks behind every test.
 
 ## Your first change
 
@@ -175,7 +212,7 @@ Something else? Please open an issue.
 
 The code has the [MIT licence](LICENSE). What follows keeps its own.
 
-Photos: [the list with sources and licences](public/pictures/CREDITS.md), also in the shop under "Photo credits". The licence of this repository does not cover them. Signs: [Phosphor](https://phosphoricons.com), MIT. Letters: Yaldevi and Figtree, SIL Open Font License, in `src/fonts/`. Maps: [OpenFreeMap](https://openfreemap.org), [OpenMapTiles](https://openmaptiles.org) and [OpenStreetMap](https://www.openstreetmap.org/copyright). Food facts: [USDA FoodData Central](https://fdc.nal.usda.gov).
+Photos: the lists with sources and licences are [food and dishes](public/pictures/CREDITS.md) and [farms](public/pictures/CREDITS-FARMS.md), also in the shop under "Photo credits". Some of them are in the pictures of this page. The licence of this repository does not cover them. Signs: [Phosphor](https://phosphoricons.com), MIT. Letters: Yaldevi and Figtree, SIL Open Font License, in `src/fonts/`. Maps: [OpenFreeMap](https://openfreemap.org), [OpenMapTiles](https://openmaptiles.org) and [OpenStreetMap](https://www.openstreetmap.org/copyright). Food facts: [USDA FoodData Central](https://fdc.nal.usda.gov).
 
 ## Contributing
 
