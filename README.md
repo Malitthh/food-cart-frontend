@@ -1,9 +1,9 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-dark.svg">
-  <img src="public/brand/logo-light.svg" alt="Buttercup" width="280">
+  <img src="public/brand/logo-light.svg" alt="Honeydew" width="280">
 </picture>
 
-A marketplace for fresh food around Brisbane, Australia. Farms sell, homes and restaurants buy, and Buttercup brings it to the door. This repo is **everything people see**: the shop, and a workplace each for farmers, drivers, the office and the admin.
+A marketplace for fresh food around Brisbane, Australia. Farms sell, homes and restaurants buy, and Honeydew brings it to the door. This repo is **everything people see**: the shop, and a workplace each for farmers, drivers, the office and the admin.
 
 A web shop can promise too much. The nearest warehouse is out of strawberries, the truck is full, the price has changed since breakfast. Here a customer reads that before they order, with the time and the price of each way out, on a small phone and with a screen reader too.
 

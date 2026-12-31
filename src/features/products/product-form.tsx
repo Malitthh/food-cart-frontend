@@ -16,7 +16,7 @@ import { SubmitButton } from '@/ui/submit-button';
 import { useToast } from '@/ui/toast';
 import { useSubmit } from '@/ui/use-submit';
 import { type NewPhoto, PictureField } from './picture-field';
-import { BUTTERCUP, FARM } from './sides';
+import { FARM, HONEYDEW } from './sides';
 
 const PIECE = { g: 'grams', ml: 'millilitres', piece: 'pieces' };
 
@@ -39,15 +39,15 @@ type Props = {
   foods: Food[];
   /** The name of the farm that fills in this form. */
   farm?: string;
-  /** Only for Buttercup: which farms it can ask. */
+  /** Only for Honeydew: which farms it can ask. */
   farms?: Placed[];
 };
 
-/** One form for a farm that suggests a product and for Buttercup that asks for one. Stock comes with the goods. */
+/** One form for a farm that suggests a product and for Honeydew that asks for one. Stock comes with the goods. */
 export function ProductForm({ product, terms, foods, farm = product?.farm.name, farms }: Props) {
   const router = useRouter();
   const toast = useToast();
-  const side = farms ? BUTTERCUP : FARM;
+  const side = farms ? HONEYDEW : FARM;
   const who = farms ? 'The farm gets' : 'You get';
   const [image, setImage] = useState(product?.image ?? NO_PICTURE);
   const [photo, setPhoto] = useState<NewPhoto | null>(null);
@@ -231,7 +231,7 @@ export function ProductForm({ product, terms, foods, farm = product?.farm.name, 
         <SubmitButton busy={isBusy}>{product ? 'Save changes' : side.submit}</SubmitButton>
         {product?.status === 'approved' && (
           <p className="max-w-md text-[0.9375rem] text-ink-soft">
-            A new name, pack, price or food takes it out of the shop until Buttercup has checked it again.
+            A new name, pack, price or food takes it out of the shop until Honeydew has checked it again.
           </p>
         )}
       </div>

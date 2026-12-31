@@ -296,7 +296,7 @@
     font-size: 0.9375rem;
     font-weight: 600;
   }
-  /* What Buttercup asks a farm for. The answers stand under it, the plain yes first. */
+  /* What Honeydew asks a farm for. The answers stand under it, the plain yes first. */
   .offer-card {
     display: grid;
     grid-template-columns: 5.5rem minmax(0, 1fr);

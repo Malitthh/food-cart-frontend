@@ -29,7 +29,7 @@ export default async function NewDeliveryPage({ searchParams }: Props) {
           title="None of your products is in the shop yet"
           action={<ButtonLink href="/farm/products">My products</ButtonLink>}
         >
-          Buttercup checks every new product first. Then you can bring it.
+          Honeydew checks every new product first. Then you can bring it.
         </Empty>
       ) : (
         <BringForm

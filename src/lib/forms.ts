@@ -212,7 +212,7 @@ export const productForm = z
     bulk: bulkFrom !== null && bulkCents !== null ? { from: bulkFrom, farmCents: bulkCents } : null,
   }));
 
-/** Buttercup asks a farm for a product: the same, and which farm. */
+/** Honeydew asks a farm for a product: the same, and which farm. */
 export const offerForm = z.object({ farmId: z.string(CHOOSE_FARM).min(1, CHOOSE_FARM) }).and(productForm);
 
 /** A farmer says yes, but for another amount. One of many must stay cheaper than one alone. */

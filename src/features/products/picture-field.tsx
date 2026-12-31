@@ -38,8 +38,8 @@ function SavedPhoto({ side, product }: { side: Side; product: OwnProduct }) {
   if (!id) return null;
   return (
     <div className="grid justify-items-start gap-2 text-[0.9375rem]">
-      {isRefused && <Notice>Buttercup declined your photo: {newPhoto.rejectionReason}</Notice>}
-      {newPhoto?.status === 'draft' && <p>Your new photo waits for Buttercup.</p>}
+      {isRefused && <Notice>Honeydew declined your photo: {newPhoto.rejectionReason}</Notice>}
+      {newPhoto?.status === 'draft' && <p>Your new photo waits for Honeydew.</p>}
       {!newPhoto && <p>{side.photoIsHere}</p>}
       <Confirm
         small

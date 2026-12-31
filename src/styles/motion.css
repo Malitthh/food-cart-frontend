@@ -58,25 +58,42 @@
     clip-path: inset(50%);
   }
 
-  /* Point at the logo: she lifts off, hovers, winks and lands again, and her leaf gives a little. */
-  a:is(:hover, :focus-visible) > .logo {
+  /*
+   * Point at the logo: she winks, flies out along her dots, once around the loop, and home to her leaf.
+   * The letters hop when she comes by.
+   */
+  a > .logo[data-flight] {
+    & .bee {
+      animation: bee-round 2800ms linear;
+    }
+    & .bee-wing {
+      animation: flap 80ms 34 ease-in-out alternate;
+    }
+    & .bee-leaf {
+      animation:
+        give 350ms 150ms ease-in-out,
+        give 400ms 2650ms ease-in-out;
+    }
+    & .bee-eye + .bee-eye {
+      animation: bee-blink 300ms ease-in-out;
+    }
+    & .logo-letter {
+      animation: letter-hop 350ms calc(1500ms - var(--n) * 115ms) ease-in-out;
+    }
+  }
+  /* With the keys she only lifts off, so nothing flies about while somebody steps through the page. */
+  a:focus-visible > .logo:not([data-flight]) {
     & .bee {
       animation: hover var(--time-bee) ease-in-out;
     }
     & .bee-wing {
       animation: flap 80ms 10 ease-in-out alternate;
     }
-    & .bee-leaf {
-      animation: give 350ms 800ms ease-in-out;
-    }
-    & .bee-eye + .bee-eye {
-      animation: bee-blink 350ms 350ms ease-in-out;
-    }
   }
 
   /*
-   * The first page of a visit: she flies in along the dots, once around the loop. Every letter drops in
-   * when she passes. Then she turns around, lands on her leaf, and blinks.
+   * The first page of a visit, and the first one after signing in: she flies in along the dots, once around
+   * the loop. Every letter drops in when she passes. Then she turns around, lands on her leaf, and blinks.
    */
   :root[data-arrival] a > .logo {
     & .bee {
@@ -89,7 +106,7 @@
       animation: trail-in 1360ms linear backwards;
     }
     & .logo-letter {
-      animation: letter-in 450ms calc(120ms + var(--n) * 125ms) var(--curve-out) backwards;
+      animation: letter-in 450ms calc(120ms + var(--n) * 150ms) var(--curve-out) backwards;
     }
     & .bee-leaf {
       animation:
@@ -115,45 +132,119 @@
   /* The places are those of the trail in logo-shapes.json. She looks to the left until she lands. */
   @keyframes bee-in {
     0% {
-      transform: translate(640px, -12px) scale(-0.7, 0.7);
+      transform: translate(690px, -8px) scale(-0.7, 0.7);
       opacity: 0;
     }
-    10% {
-      transform: translate(569px, -43px) scale(-0.7, 0.7);
+    9% {
+      transform: translate(650px, -40px) scale(-0.7, 0.7);
       opacity: 1;
     }
-    16% {
-      transform: translate(515px, -37px) scale(-0.7, 0.7);
-    }
-    20% {
-      transform: translate(498px, -62px) scale(-0.7, 0.7) rotate(40deg);
-    }
-    24% {
-      transform: translate(525px, -73px) scale(-0.7, 0.7) rotate(20deg);
+    18% {
+      transform: translate(570px, -55px) scale(-0.7, 0.7);
     }
     28% {
-      transform: translate(530px, -43px) scale(-0.7, 0.7) rotate(-15deg);
+      transform: translate(478px, -44px) scale(-0.7, 0.7);
     }
-    32% {
-      transform: translate(496px, -38px) scale(-0.7, 0.7);
+    36% {
+      transform: translate(396px, -37px) scale(-0.7, 0.7);
+    }
+    40% {
+      transform: translate(377px, -56px) scale(-0.7, 0.7) rotate(40deg);
     }
     44% {
-      transform: translate(398px, -60px) scale(-0.72, 0.72);
+      transform: translate(396px, -75px) scale(-0.7, 0.7) rotate(20deg);
     }
-    56% {
-      transform: translate(296px, -77px) scale(-0.76, 0.76);
+    48% {
+      transform: translate(415px, -56px) scale(-0.7, 0.7) rotate(-15deg);
+    }
+    52% {
+      transform: translate(396px, -37px) scale(-0.7, 0.7);
+    }
+    60% {
+      transform: translate(320px, -51px) scale(-0.74, 0.74);
     }
     68% {
-      transform: translate(193px, -72px) scale(-0.82, 0.82);
+      transform: translate(228px, -72px) scale(-0.8, 0.8);
     }
-    80% {
-      transform: translate(80px, -58px) scale(-0.92, 0.92);
+    76% {
+      transform: translate(151px, -65px) scale(-0.88, 0.88);
     }
-    88% {
+    82% {
+      transform: translate(70px, -58px) scale(-0.94, 0.94);
+    }
+    89% {
       transform: translate(6px, -46px);
     }
     95% {
       transform: translate(0, 5px) scale(1.05, 0.93);
+    }
+  }
+  /* Out with her eyes to the right, home with her eyes to the left. */
+  @keyframes bee-round {
+    5% {
+      transform: translate(0, 5px) scale(1.05, 0.93);
+    }
+    11% {
+      transform: translate(24px, -56px) scale(0.94);
+    }
+    20% {
+      transform: translate(164px, -68px) scale(0.86);
+    }
+    29% {
+      transform: translate(228px, -72px) scale(0.8);
+    }
+    38% {
+      transform: translate(336px, -47px) scale(0.74);
+    }
+    47% {
+      transform: translate(469px, -42px) scale(0.7);
+    }
+    54% {
+      transform: translate(570px, -55px) scale(0.7);
+    }
+    57% {
+      transform: translate(562px, -52px) scale(-0.7, 0.7);
+    }
+    62% {
+      transform: translate(469px, -42px) scale(-0.7, 0.7);
+    }
+    66% {
+      transform: translate(396px, -37px) scale(-0.7, 0.7);
+    }
+    69% {
+      transform: translate(377px, -56px) scale(-0.7, 0.7) rotate(40deg);
+    }
+    72% {
+      transform: translate(396px, -75px) scale(-0.7, 0.7) rotate(20deg);
+    }
+    75% {
+      transform: translate(415px, -56px) scale(-0.7, 0.7) rotate(-15deg);
+    }
+    78% {
+      transform: translate(396px, -37px) scale(-0.7, 0.7);
+    }
+    83% {
+      transform: translate(304px, -56px) scale(-0.76, 0.76);
+    }
+    88% {
+      transform: translate(199px, -73px) scale(-0.84, 0.84);
+    }
+    92% {
+      transform: translate(70px, -58px) scale(-0.93, 0.93);
+    }
+    95% {
+      transform: translate(6px, -46px);
+    }
+    97.5% {
+      transform: translate(0, 5px) scale(1.05, 0.93);
+    }
+  }
+  @keyframes letter-hop {
+    40% {
+      transform: translateY(-13%);
+    }
+    75% {
+      transform: translateY(4%);
     }
   }
   @keyframes trail-in {

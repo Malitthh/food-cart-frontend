@@ -49,13 +49,13 @@ export const ORDER_NAMES_FOR_CUSTOMERS: Record<OrderStatus, string> = {
 
 /** For the farmer. */
 export const PRODUCT_NAMES: Record<ProductStatus, string> = {
-  draft: 'Waiting for Buttercup',
+  draft: 'Waiting for Honeydew',
   approved: 'In the shop',
   rejected: 'Declined',
-  offered: 'Buttercup asks you',
+  offered: 'Honeydew asks you',
   declined: 'You declined',
 };
-/** For Buttercup, which sees who said no. */
+/** For Honeydew, which sees who said no. */
 export const OFFICE_PRODUCT_NAMES: Record<ProductStatus, string> = {
   draft: 'Waiting',
   approved: 'In the shop',
@@ -65,7 +65,7 @@ export const OFFICE_PRODUCT_NAMES: Record<ProductStatus, string> = {
 };
 
 export const PHOTO_NAMES: Record<PhotoStatus, string> = {
-  draft: 'Waiting for Buttercup',
+  draft: 'Waiting for Honeydew',
   approved: 'On your page',
   rejected: 'Declined',
 };

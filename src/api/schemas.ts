@@ -14,7 +14,7 @@ export const CATEGORIES = [
   'spices',
 ] as const;
 export const ORDER_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'] as const;
-/** The last two are about food that Buttercup asks a farm for: nobody has answered yet, or the farmer said no. */
+/** The last two are about food that Honeydew asks a farm for: nobody has answered yet, or the farmer said no. */
 export const PHOTO_STATUSES = ['draft', 'approved', 'rejected'] as const;
 export const PRODUCT_STATUSES = ['draft', 'approved', 'rejected', 'offered', 'declined'] as const;
 export const VEHICLE_TYPES = ['bike', 'van', 'lorry'] as const;
@@ -116,7 +116,7 @@ export const ownProduct = product.extend({
   lowStockAt: count,
   sold: count,
   rejectionReason: z.string().nullable(),
-  /** The photo that waits, or that Buttercup declined. The shop still shows the old one. */
+  /** The photo that waits, or that Honeydew declined. The shop still shows the old one. */
   newPhoto: z
     .object({
       id: z.string(),
@@ -125,7 +125,7 @@ export const ownProduct = product.extend({
       createdAt: z.iso.datetime(),
     })
     .nullable(),
-  /** Buttercup asked the farm for it. The version belongs to the answer; a farmer does not see who asked. */
+  /** Honeydew asked the farm for it. The version belongs to the answer; a farmer does not see who asked. */
   offer: z
     .object({
       by: z.object({ name: z.string() }).nullable(),

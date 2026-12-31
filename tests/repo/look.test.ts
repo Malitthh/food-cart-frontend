@@ -143,8 +143,9 @@ describe('the drawings', () => {
         expect(read(file), file).toContain(`"${shape}"`);
   });
 
-  it('the tab has the same bee', () => {
-    for (const shape of Object.values(bee)) expect(read('src/app/icon.svg')).toContain(`"${shape}"`);
+  it('the tab has the same bee, on a hill in place of her leaf', () => {
+    const { leaf: _leaf, leafVein: _vein, leafSideVeins: _sideVeins, ...herself } = bee;
+    for (const shape of Object.values(herself)) expect(read('src/app/icon.svg')).toContain(`"${shape}"`);
   });
 
   it('the logo files stand still for people who asked for less movement', () => {

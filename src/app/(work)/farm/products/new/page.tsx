@@ -12,7 +12,7 @@ export default async function NewProductPage() {
   return (
     <>
       <h1 className="text-title">Suggest a product</h1>
-      <p className="mt-1 mb-7 text-ink-soft">Buttercup checks it first. Then it is in the shop.</p>
+      <p className="mt-1 mb-7 text-ink-soft">Honeydew checks it first. Then it is in the shop.</p>
       <ProductForm farm={farm.name} terms={terms} foods={foods} />
     </>
   );
