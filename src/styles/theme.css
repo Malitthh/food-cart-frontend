@@ -1,0 +1,30 @@
+/* Made by scripts/make-theme.mjs. Do not edit by hand. */
+:root {
+  --brand: light-dark(#8a1148, #79003d);
+  --on-brand: #ffffff;
+  --tile: light-dark(#f4f6fb, #e6e8ec);
+  --on-tile: light-dark(#5d5e62, #5d5e62);
+  --turmeric: light-dark(#ecb232, #ecb232);
+  --primary: light-dark(#8d124b, #ffa8c2);
+  --on-primary: light-dark(#ffffff, #560029);
+  --primary-soft: light-dark(#fee8ee, #452e35);
+  --on-primary-soft: light-dark(#850344, #ffd9e3);
+  --leaf: light-dark(#2b7131, #80c682);
+  --leaf-soft: light-dark(#ddf4dc, #273927);
+  --on-leaf-soft: light-dark(#004e0f, #a6eea7);
+  --turmeric-soft: light-dark(#ffe8c0, #4c3500);
+  --on-turmeric-soft: light-dark(#5d4200, #fedea4);
+  --error: light-dark(#c22923, #ffa498);
+  --on-error: light-dark(#ffffff, #510002);
+  --error-soft: light-dark(#ffe9e6, #710003);
+  --on-error-soft: light-dark(#a50008, #fedbd5);
+  --surface: light-dark(#ffffff, #16181a);
+  --surface-low: light-dark(#f4f6fb, #202225);
+  --surface-high: light-dark(#e9ebef, #2f3034);
+  --on-surface: light-dark(#1a1c1e, #eceef2);
+  --on-surface-soft: light-dark(#5d5e62, #b4b6ba);
+  --outline: light-dark(#7a7c80, #8a8b8f);
+  --outline-soft: light-dark(#dee0e4, #3a3b3f);
+  --inverse: light-dark(#222427, #eceef2);
+  --on-inverse: light-dark(#f7f9fe, #1a1c1e);
+}

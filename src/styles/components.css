@@ -1,0 +1,289 @@
+@layer components {
+  /* State layer: hover, focus and press tint any surface with its own text colour. */
+  .state {
+    position: relative;
+    isolation: isolate;
+  }
+  .state::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .state:hover::before {
+    opacity: 0.08;
+  }
+  .state:active::before {
+    opacity: 0.14;
+  }
+  .state:disabled::before {
+    opacity: 0;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.15rem;
+    border-radius: var(--radius-md);
+    font-weight: 650;
+    line-height: 1.2;
+    text-align: center;
+    transition: scale 0.15s var(--ease-out);
+  }
+  .btn:active {
+    scale: 0.98;
+  }
+  .btn:disabled {
+    background: var(--surface-high);
+    color: var(--on-surface-soft);
+    cursor: not-allowed;
+  }
+  .btn-filled {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .btn-soft {
+    background: var(--primary-soft);
+    color: var(--on-primary-soft);
+  }
+  .btn-line {
+    box-shadow: inset 0 0 0 1.5px var(--outline);
+    color: var(--on-surface);
+  }
+  .btn-line:focus-visible {
+    box-shadow: inset 0 0 0 1.5px var(--outline);
+  }
+  .btn-danger {
+    background: var(--error);
+    color: var(--on-error);
+  }
+  .btn-light {
+    background: #fff;
+    color: #6b0f37;
+  }
+  .btn-small {
+    min-height: 2.25rem;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.9375rem;
+  }
+
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-md);
+  }
+
+  .control {
+    width: 100%;
+    min-height: 2.9rem;
+    padding: 0.6rem 0.85rem;
+    border: 1.5px solid var(--outline);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--on-surface);
+  }
+  .control::placeholder {
+    color: var(--on-surface-soft);
+    opacity: 1;
+  }
+  .control[aria-invalid="true"] {
+    border-color: var(--error);
+    border-width: 2px;
+  }
+  select.control {
+    appearance: none;
+    padding-right: 2.4rem;
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(-45deg, transparent 50%, currentColor 50%);
+    background-position:
+      right 1.2rem center,
+      right 0.85rem center;
+    background-size: 0.38rem 0.38rem;
+    background-repeat: no-repeat;
+  }
+
+  /* The crossing link covers the whole tile, so the picture is clickable and the reader hears one link. */
+  .cover-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+  }
+  .cover-link:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .cover-link:focus-visible::after {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 2.5rem);
+  }
+
+  .sheet {
+    margin: auto 0 0 auto;
+    width: min(28rem, 100%);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    background: var(--surface);
+    color: var(--on-surface);
+    box-shadow: var(--shadow-floating);
+  }
+  .sheet[open] {
+    animation: from-right 0.3s var(--ease-out);
+  }
+  .dialog {
+    margin: auto;
+    width: min(32rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--on-surface);
+    box-shadow: var(--shadow-floating);
+  }
+  .dialog[open] {
+    animation: rise 0.2s var(--ease-out);
+  }
+  .sheet::backdrop,
+  .dialog::backdrop {
+    background: rgb(20 10 15 / 0.5);
+  }
+  @media (max-width: 40rem) {
+    .sheet {
+      width: 100%;
+      height: auto;
+      max-height: 90dvh;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+    .sheet[open] {
+      animation-name: from-below;
+    }
+  }
+
+  .skeleton {
+    border-radius: var(--radius-md);
+    background: var(--surface-high);
+    animation: breathe 1.4s ease-in-out infinite alternate;
+  }
+
+  /* The logo files have fixed colours, so the theme picks the file. */
+  .logo-dark {
+    display: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .logo-light {
+      display: none;
+    }
+    :root:not([data-theme="light"]) .logo-dark {
+      display: block;
+    }
+  }
+  :root[data-theme="dark"] .logo-light {
+    display: none;
+  }
+  :root[data-theme="dark"] .logo-dark {
+    display: block;
+  }
+
+  /* Work tables. Under 64rem every row turns into a block with its own labels, so nothing scrolls sideways. */
+  .stack-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .stack-table thead th {
+    padding: 0.6rem 0.9rem 0.6rem 0;
+    border-bottom: 1.5px solid var(--outline);
+    color: var(--on-surface-soft);
+    font-size: 0.875rem;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .stack-table tbody th {
+    font-weight: 650;
+    text-align: left;
+  }
+  .stack-table :is(tbody th, td) {
+    padding: 0.7rem 0.9rem 0.7rem 0;
+    border-bottom: 1px solid var(--outline-soft);
+  }
+  .align-rows :is(tbody th, td) {
+    vertical-align: top;
+  }
+  .stack-table .num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .stack-table tr > :last-child {
+    padding-right: 0;
+  }
+  @media (max-width: 64rem) {
+    .stack-table,
+    .stack-table :is(tbody, tr, tbody th, td) {
+      display: block;
+    }
+    .stack-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .stack-table tr {
+      padding-block: 1rem;
+      border-bottom: 1px solid var(--outline-soft);
+    }
+    .stack-table :is(tbody th, td) {
+      padding: 0.2rem 0;
+      border: 0;
+    }
+    .stack-table td[data-label] {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      text-align: right;
+    }
+    .stack-table td[data-label]::before {
+      content: attr(data-label);
+      color: var(--on-surface-soft);
+    }
+  }
+
+  @keyframes from-right {
+    from {
+      translate: 100% 0;
+    }
+  }
+  @keyframes from-below {
+    from {
+      translate: 0 100%;
+    }
+  }
+  @keyframes rise {
+    from {
+      translate: 0 1rem;
+      opacity: 0;
+    }
+  }
+  @keyframes breathe {
+    from {
+      opacity: 0.55;
+    }
+  }
+}
