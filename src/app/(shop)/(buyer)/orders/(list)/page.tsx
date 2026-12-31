@@ -62,7 +62,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   });
   const now = new Date();
   return (
-    <div className="wrap [--measure:72rem] pt-8">
+    <div className="wrap pt-8">
       <PageHead title="My orders">
         <ListOrCalendar path="/orders" />
       </PageHead>

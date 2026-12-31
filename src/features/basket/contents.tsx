@@ -218,7 +218,7 @@ export function BasketContents({ onLeave, isPage = false }: Props) {
 
   if (isPage)
     return (
-      <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_22rem] xl:grid-cols-[1fr_25rem]">
         <div className="grid min-w-0 content-start gap-6">
           {quote.missing.length > 0 && ways}
           {list}

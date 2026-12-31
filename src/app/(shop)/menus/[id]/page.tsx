@@ -54,7 +54,7 @@ export default async function RecipePage(props: Props) {
   const needs = await api.menuBasket([{ recipeId, people: eaters, portion: size }], shelf?.id ?? null);
   const { name, meal, minutes, summary, image, contains, people, portion } = recipe;
   return (
-    <div className="wrap [--measure:72rem] pt-6">
+    <div className="wrap pt-6">
       <p className="print:hidden">
         <Link href="/menus" className="font-semibold text-primary hover:underline">
           Menus
@@ -65,7 +65,7 @@ export default async function RecipePage(props: Props) {
           image={image}
           shape="dish"
           eager
-          sizes="(min-width: 768px) 28rem, 90vw"
+          sizes="(min-width: 768px) 40vw, 90vw"
           className="w-[min(100%,58svh)] rounded-lg md:w-full print:hidden"
         />
         <div className="self-center">

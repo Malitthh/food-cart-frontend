@@ -102,7 +102,7 @@ export function Checkout({ customer, now }: Props) {
   const isNewPrice = oldCents !== null && newCents !== undefined && newCents !== oldCents;
   const isStopped = checked?.lines.some((line) => stopsTheOrder(line.trouble)) ?? true;
   return (
-    <form {...form} className="grid gap-x-16 gap-y-10 lg:grid-cols-[1.3fr_1fr]">
+    <form {...form} className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_22rem] xl:grid-cols-[1fr_25rem]">
       <div className="grid content-start gap-10">
         {(problem ?? state.problem) && (
           <Notice>

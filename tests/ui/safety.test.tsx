@@ -21,6 +21,9 @@ describe('R3 a run that is over tells nothing about the homes', () => {
   });
 });
 
+const refresh = vi.fn();
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
+
 describe('R3 a page that fails keeps the reason to itself', () => {
   const failed = (message: string, digest?: string) => {
     const reset = vi.fn();
@@ -34,6 +37,13 @@ describe('R3 a page that fails keeps the reason to itself', () => {
     expect(document.body).not.toHaveTextContent(/ECONN|10\.0/);
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(reset).toHaveBeenCalledOnce();
+  });
+
+  it('asks the server again, because the answer that failed is still in the page', async () => {
+    refresh.mockClear();
+    failed('Too many requests', 'TOO_MANY_REQUESTS');
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(refresh).toHaveBeenCalledOnce();
   });
 
   it('asks people to wait after too many requests', () => {

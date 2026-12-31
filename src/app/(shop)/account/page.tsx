@@ -13,7 +13,7 @@ export default async function AccountPage() {
   const { name, phone, email, role, address, plus } = user;
   const prices = role === 'customer' ? await (await getApi()).prices() : null;
   return (
-    <div data-role={role} className="wrap [--measure:72rem] pt-10">
+    <div data-role={role} className="wrap pt-10">
       <h1 className="mb-8 text-title">Profile and password</h1>
       <div className="grid gap-x-16 gap-y-12 md:grid-cols-2">
         <section aria-labelledby="profile" className="flex flex-col">

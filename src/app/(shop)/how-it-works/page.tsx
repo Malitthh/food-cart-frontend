@@ -49,7 +49,7 @@ export default async function HowItWorksPage() {
   const { plus, transfer } = prices;
   const names = new Intl.ListFormat('en-AU').format(warehouses.map(({ name }) => name));
   return (
-    <div className="wrap [--measure:72rem] pt-10">
+    <div className="wrap pt-10">
       <h1 className="text-title sm:text-[3rem] sm:leading-tight">How {BRAND} works</h1>
       <p className="mt-3 max-w-prose text-lg">
         Farmers bring their food to our warehouses. You order, and we bring it to your door from the warehouse

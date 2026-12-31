@@ -11,7 +11,7 @@ import { Photo } from '@/ui/photo';
 export function Bill({ order, now }: { order: Order; now: Date }) {
   const { address } = order;
   return (
-    <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[1.6fr_1fr]">
+    <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[1fr_22rem] xl:grid-cols-[1fr_25rem]">
       <section aria-labelledby="bill-items">
         <h2 id="bill-items" className="text-heading">
           What is in it

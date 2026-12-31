@@ -19,7 +19,7 @@ export default async function WarehousesPage() {
         actions={(warehouse) => <EditWarehouse warehouse={warehouse} />}
       />
       <PlacesMap
-        className="mt-8 h-96 max-w-4xl"
+        className="mt-8 h-96"
         label="Our warehouses"
         places={warehouses.map(({ id, name, lat, lng }) => ({ id, name, lat, lng, kind: 'warehouse' }))}
       />
