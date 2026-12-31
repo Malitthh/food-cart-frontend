@@ -39,7 +39,7 @@ export default async function FarmProfilePage() {
           Photos
         </h2>
         <p className="mt-1 mb-4 max-w-prose text-ink-soft">
-          People like to see where their food grows. Pipcart looks at each photo first. At most{' '}
+          People like to see where their food grows. Buttercup looks at each photo first. At most{' '}
           {PHOTO.onePage} photos. We remove the place and other hidden data.
         </p>
         <PhotoBoard first={photos} />

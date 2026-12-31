@@ -24,6 +24,8 @@ const FIELDS: Row[] = [
   ['reason', 'post /staff/products/{id}/stock reason'],
   ['headline', 'put /farm headline'],
   ['caption', 'patch /farm/photos/{id} caption'],
+  ['menu', 'post /me/menus name'],
+  ['menu', 'put /me/menus/{id} name'],
   ['plate', 'post /staff/vehicles plate'],
   ['make', 'post /staff/vehicles make'],
   ['model', 'post /staff/vehicles model'],

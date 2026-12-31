@@ -25,7 +25,7 @@ export function PhotoBoard({ first }: { first: OwnPhoto[] }) {
   const send = useCallback(async (file: File, onProgress: OnProgress) => {
     const photo = await uploadFarmPhoto(file, onProgress);
     setPhotos((all) => [...all, photo]);
-    setSaid(`${file.name} is here and waits for Pipcart`);
+    setSaid(`${file.name} is here and waits for Buttercup`);
   }, []);
   const { uploads, add, remove, again } = useUploads(send);
 

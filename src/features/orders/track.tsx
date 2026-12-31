@@ -1,16 +1,16 @@
 'use client';
 
 import { useLayoutEffect, useRef } from 'react';
-import { Cart, turnOver, WHEEL_AT } from '@/ui/cart';
+import { Cow, hopsOver } from '@/ui/cow';
 import { play } from '@/ui/motion';
 import { STEPS } from './steps';
 
-const CART_PX = 46;
+const COW_PX = 48;
 
 /** Where a step stands on the line, as a share of its length. Step 0 is the start of the line. */
 const placeOf = (done: number) => (done === 0 ? 0 : (done - 0.5) / STEPS.length);
 
-/** The cart stands at the step the order has reached. It only moves when the order does, while somebody looks. */
+/** The cow stands at the step the order has reached. She only hops on when the order does, while somebody looks. */
 export function Track({ done }: { done: number }) {
   const line = useRef<HTMLDivElement>(null);
   const before = useRef(done);
@@ -22,14 +22,9 @@ export function Track({ done }: { done: number }) {
     const distance = (to - from) * (line.current?.clientWidth ?? 0);
     if (distance === 0) return;
     const find = (name: string) => line.current?.querySelector(name);
-    play(find('[data-cart]'), [{ transform: `translateX(${-distance}px)` }, {}], 'cart', 'roll');
-    play(
-      find('.cart-wheel'),
-      [{ transform: `rotate(${-turnOver(distance, CART_PX)}rad)` }, {}],
-      'cart',
-      'roll',
-    );
-    play(find('[data-done]'), [{ transform: `scaleX(${from / to})` }, {}], 'cart', 'roll');
+    play(find('[data-cow]'), [{ transform: `translateX(${-distance}px)` }, {}], 'cow', 'glide');
+    play(find('.cow'), hopsOver(distance), 'cow', 'glide');
+    play(find('[data-done]'), [{ transform: `scaleX(${from / to})` }, {}], 'cow', 'glide');
   }, [done]);
 
   const place = `${placeOf(done) * 100}%`;
@@ -43,15 +38,8 @@ export function Track({ done }: { done: number }) {
           style={{ left: `${placeOf(index + 1) * 100}%` }}
         />
       ))}
-      <div
-        data-cart
-        className="track-cart"
-        style={{
-          left: place,
-          marginLeft: -WHEEL_AT * CART_PX,
-        }}
-      >
-        <Cart width={CART_PX} />
+      <div data-cow className="track-cow" style={{ left: place, marginLeft: -COW_PX / 2 }}>
+        <Cow width={COW_PX} />
       </div>
     </div>
   );

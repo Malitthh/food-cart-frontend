@@ -14,7 +14,7 @@ export const CATEGORIES = [
   'spices',
 ] as const;
 export const ORDER_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'] as const;
-/** The last two are about food that Pipcart asks a farm for: nobody has answered yet, or the farmer said no. */
+/** The last two are about food that Buttercup asks a farm for: nobody has answered yet, or the farmer said no. */
 export const PHOTO_STATUSES = ['draft', 'approved', 'rejected'] as const;
 export const PRODUCT_STATUSES = ['draft', 'approved', 'rejected', 'offered', 'declined'] as const;
 export const VEHICLE_TYPES = ['bike', 'van', 'lorry'] as const;
@@ -116,7 +116,7 @@ export const ownProduct = product.extend({
   lowStockAt: count,
   sold: count,
   rejectionReason: z.string().nullable(),
-  /** The photo that waits, or that Pipcart declined. The shop still shows the old one. */
+  /** The photo that waits, or that Buttercup declined. The shop still shows the old one. */
   newPhoto: z
     .object({
       id: z.string(),
@@ -125,7 +125,7 @@ export const ownProduct = product.extend({
       createdAt: z.iso.datetime(),
     })
     .nullable(),
-  /** Pipcart asked the farm for it. The version belongs to the answer; a farmer does not see who asked. */
+  /** Buttercup asked the farm for it. The version belongs to the answer; a farmer does not see who asked. */
   offer: z
     .object({
       by: z.object({ name: z.string() }).nullable(),
@@ -508,6 +508,14 @@ export const recipe = recipeInList.extend({
   /** One person, with the chosen portion. */
   nutrition,
 });
+/** A menu that a customer named and kept. The label of a dish is for one person with the chosen portion. */
+export const savedMenu = z.object({
+  id: z.string(),
+  name: z.string(),
+  people: count,
+  portion: z.enum(PORTIONS),
+  dishes: z.array(recipeInList.pick({ id: true, name: true, meal: true, image: true }).extend({ nutrition })),
+});
 /** What a menu needs from the shop. */
 export const menuBasket = z.object({
   items: z.array(
@@ -555,6 +563,7 @@ export type RunStatus = (typeof RUN_STATUSES)[number];
 export type Sort = (typeof SORTS)[number];
 export type Address = z.infer<typeof address>;
 export type Place = z.infer<typeof place>;
+export type SavedMenu = z.infer<typeof savedMenu>;
 export type Placed = z.infer<typeof placed>;
 export type Member = z.infer<typeof member>;
 export type Way = z.infer<typeof way>;

@@ -1,1 +1,1 @@
-export { RollingCart as default } from '@/ui/rolling-cart';
+export { HoppingCow as default } from '@/ui/hopping-cow';

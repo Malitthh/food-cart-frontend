@@ -67,7 +67,7 @@
     justify-content: center;
     gap: 0.5rem;
   }
-  /* Waiting, inside a button. A whole page that waits has the cart of the loader. */
+  /* Waiting, inside a button. A whole page that waits has the cow of the loader. */
   .ring {
     width: 1.1em;
     height: 1.1em;
@@ -376,10 +376,16 @@
 
   /* The colours of the two logo files, for light and for dark places. */
   .logo {
-    --logo-cart: light-dark(#8a1148, #fff);
-    --logo-hole: light-dark(#fff, #8a1148);
-    --logo-wheel: light-dark(#f57c14, #ff9a3d);
-    --logo-word: light-dark(#d9540b, #ffb066);
+    --logo-first: light-dark(#8a1148, #fff);
+    --logo-second: light-dark(#d9540b, #ffb066);
+    /* The cow herself looks the same everywhere. In the dark she gets a white edge. */
+    --cow-coat: #f57c14;
+    --cow-ear: #ffdcc5;
+    --cow-nose: #ffe6d7;
+    --cow-horn: #ffd9e3;
+    --cow-berry: #8a1148;
+    --cow-pupil: #1a1417;
+    --cow-edge: light-dark(transparent, #fff);
   }
 
   /* White on the photograph, and dark around it, so the focus shows on every part of it. */
@@ -553,7 +559,7 @@
     color: var(--outline);
   }
 
-  /* The way of an order: a line, four stops, and the cart of the logo standing on it. */
+  /* The way of an order: a line, four stops, and the cow of the logo standing on it. */
   .track {
     position: relative;
     height: 3.5rem;
@@ -576,8 +582,8 @@
     margin-left: -6px;
     border-radius: 50%;
   }
-  .track-cart .logo,
-  .track-cart {
+  .track-cow .logo,
+  .track-cow {
     position: absolute;
     bottom: 0;
   }
@@ -725,6 +731,15 @@
     .menu-side {
       max-height: calc(100dvh - var(--head-height) - 2rem);
     }
+  }
+
+  .saved-menu {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--outline-soft);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    padding: 1.25rem;
   }
 
   .menu-scroll {

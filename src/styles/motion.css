@@ -3,52 +3,97 @@
   --time-tap: 150ms;
   --time-small: 200ms;
   --time-move: 300ms;
-  --time-cart: 900ms;
+  --time-cow: 900ms;
 
   --curve-out: cubic-bezier(0.2, 0, 0, 1);
-  --curve-roll: cubic-bezier(0.2, 0.65, 0.25, 1);
+  --curve-glide: cubic-bezier(0.2, 0.65, 0.25, 1);
 }
 
 @layer components {
-  .cart-wheel {
+  /* The parts of the cow turn around the place where they grow. */
+  .cow,
+  .cow-ear-left,
+  .cow-ear-right,
+  .cow-eye,
+  .cow-flower,
+  .logo-letter {
     transform-box: fill-box;
     transform-origin: center;
   }
+  .cow {
+    transform-origin: bottom;
+  }
+  .cow-edge {
+    fill: var(--cow-edge);
+    stroke: var(--cow-edge);
+  }
+  .cow-ear-left {
+    transform-origin: right;
+  }
+  .cow-ear-right {
+    transform-origin: left;
+  }
 
   /* What waits. Only these repeat, and only until the answer is there. */
-  .rolling {
+  .hopping {
     position: relative;
     display: block;
     width: 11.5rem;
-    height: 2.5rem;
+    height: 4rem;
     overflow: clip;
     border-bottom: 3px solid var(--outline-soft);
     animation: appear var(--time-small) var(--time-move) backwards;
   }
-  .rolling-cart {
+  .hopping-cow {
     position: absolute;
     bottom: 0;
     left: -48px;
-    animation: roll-through 1500ms linear infinite;
+    animation: go-through 1800ms linear infinite;
   }
-  .rolling-cart .cart-wheel {
-    animation: wheel-way 1500ms linear infinite;
+  .hopping-cow .cow {
+    animation: hop 450ms infinite;
   }
-  .rolling-word {
+  .hopping-cow :is(.cow-ear-left, .cow-ear-right) {
+    animation: flap 450ms ease-in-out infinite;
+  }
+  .hopping-word {
     position: absolute;
     clip-path: inset(50%);
   }
 
-  a:is(:hover, :focus-visible) > .logo .cart-wheel {
-    animation: round var(--time-cart) var(--curve-roll);
+  /* Point at the logo: she tilts her head, flaps an ear, winks, and the flower turns. */
+  a:is(:hover, :focus-visible) > .logo {
+    & .cow {
+      animation: tilt var(--time-cow) ease-in-out;
+    }
+    & :is(.cow-ear-left, .cow-ear-right) {
+      animation: flap calc(var(--time-cow) / 2) ease-in-out 2;
+    }
+    & .cow-flower {
+      animation: flower-turn var(--time-cow) var(--curve-glide);
+    }
+    & .cow-eye + .cow-eye {
+      animation: cow-blink 350ms 250ms ease-in-out;
+    }
   }
 
-  /* One full turn moves a wheel by its own outline: 2 x pi x 15.6. So the cart rolls and does not slide. */
-  :root[data-arrival] a > .logo .cart {
-    animation: cart-in var(--time-cart) var(--curve-roll) backwards;
-  }
-  :root[data-arrival] a > .logo .cart-wheel {
-    animation: wheel-in var(--time-cart) var(--curve-roll) backwards;
+  /* The first page of a visit: the cow pops up, her flower opens, the letters hop in, and she blinks. */
+  :root[data-arrival] a > .logo {
+    & .cow {
+      animation: cow-in 750ms var(--curve-out) backwards;
+    }
+    & .cow-flower {
+      animation: flower-in 600ms 450ms var(--curve-out) backwards;
+    }
+    & .logo-letter {
+      animation: letter-in 450ms calc(200ms + var(--n) * 55ms) var(--curve-out) backwards;
+    }
+    & :is(.cow-ear-left, .cow-ear-right) {
+      animation: flap 400ms 1000ms ease-in-out;
+    }
+    & .cow-eye {
+      animation: cow-blink 300ms 1250ms ease-in-out;
+    }
   }
 
   /* A finger or a mouse goes through a running change of page. */
@@ -62,27 +107,73 @@
     animation-timing-function: var(--curve-out);
   }
 
-  @keyframes cart-in {
+  @keyframes cow-in {
     from {
-      transform: translateX(-98px);
+      transform: translateY(70%) scale(0.5);
+      opacity: 0;
+    }
+    55% {
+      transform: translateY(-7%) scale(1.06, 1.1);
+      opacity: 1;
+    }
+    78% {
+      transform: scale(1.06, 0.94);
     }
   }
-  @keyframes wheel-in {
+  @keyframes flower-in {
     from {
-      transform: rotate(-360deg);
+      transform: rotate(-144deg) scale(0);
+    }
+    65% {
+      transform: rotate(10deg) scale(1.2);
     }
   }
-  @keyframes round {
+  @keyframes letter-in {
+    from {
+      transform: translateY(45%);
+      opacity: 0;
+    }
+    60% {
+      transform: translateY(-14%);
+      opacity: 1;
+    }
+  }
+  @keyframes tilt {
+    25% {
+      transform: rotate(-8deg);
+    }
+    65% {
+      transform: rotate(6deg);
+    }
+  }
+  @keyframes flap {
+    50% {
+      transform: scaleY(0.72) translateY(16%);
+    }
+  }
+  @keyframes flower-turn {
     to {
-      transform: rotate(360deg);
+      transform: rotate(144deg);
     }
   }
-  @keyframes wheel-way {
-    to {
-      transform: rotate(var(--turn));
+  @keyframes cow-blink {
+    45%,
+    60% {
+      transform: scaleY(0.08);
     }
   }
-  @keyframes roll-through {
+  @keyframes hop {
+    0%,
+    100% {
+      transform: scale(1.06, 0.92);
+      animation-timing-function: ease-out;
+    }
+    50% {
+      transform: translateY(-42px) scale(0.98, 1.03);
+      animation-timing-function: ease-in;
+    }
+  }
+  @keyframes go-through {
     to {
       transform: translateX(232px);
     }
@@ -122,10 +213,10 @@
     animation: none !important;
     scroll-behavior: auto !important;
   }
-  .rolling {
+  .hopping {
     display: none;
   }
-  .rolling-word {
+  .hopping-word {
     position: static;
     clip-path: none;
   }

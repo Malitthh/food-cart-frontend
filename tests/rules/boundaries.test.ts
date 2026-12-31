@@ -221,6 +221,7 @@ const FORMS: Record<string, Row> = {
     good: { caption: '' },
     fields: { caption: text(0, 120) },
   },
+  savedMenuForm: { form: forms.savedMenuForm, good: { name: 'Sunday' }, fields: { name: text(1, 40) } },
   businessForm: {
     form: forms.businessForm,
     good: { name: 'Corner Cafe', abn: '51824753556' },
@@ -329,7 +330,7 @@ const FORMS: Record<string, Row> = {
   },
   vehicleForm: {
     form: forms.vehicleForm,
-    good: { warehouseId: 'w1', plate: 'PC-09', make: 'Ford', model: 'T', type: 'van' },
+    good: { warehouseId: 'w1', plate: 'BC-09', make: 'Ford', model: 'T', type: 'van' },
     fields: {
       warehouseId: chosen('Choose a warehouse'),
       plate: text(4, 12),

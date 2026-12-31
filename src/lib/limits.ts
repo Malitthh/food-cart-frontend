@@ -19,6 +19,7 @@ export const LENGTHS = {
   reason: { min: 3, max: 200 },
   headline: { min: 0, max: 80 },
   caption: { min: 0, max: 120 },
+  menu: { min: 1, max: 40 },
   plate: { min: 4, max: 12 },
   make: { min: 2, max: 40 },
   model: { min: 1, max: 40 },

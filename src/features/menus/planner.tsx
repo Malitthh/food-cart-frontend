@@ -7,14 +7,21 @@ import { formatMoney } from '@/lib/money';
 import { chooseFrom, totalOf } from './choice';
 import { DishCard } from './dish-card';
 import { MenuPanel } from './menu-panel';
+import type { Keeping } from './save-menu';
 import { ServingsField } from './servings';
 import { changeMenu, useMenu } from './store';
 import { useNeeds } from './use-needs';
 
-type Props = { dishes: RecipeInList[]; isVegetarian: boolean; shelf: string | null; filter: ReactNode };
+type Props = {
+  dishes: RecipeInList[];
+  isVegetarian: boolean;
+  shelf: string | null;
+  keeping: Keeping;
+  filter: ReactNode;
+};
 
 /** Three rows of dishes, and beside them the menu that grows from them. */
-export function Planner({ dishes, isVegetarian, shelf, filter }: Props) {
+export function Planner({ dishes, isVegetarian, shelf, keeping, filter }: Props) {
   const menu = useMenu();
   const chosen = dishes.filter(({ id }) => menu.recipeIds.includes(id));
   const found = useNeeds(menu, shelf);
@@ -52,7 +59,14 @@ export function Planner({ dishes, isVegetarian, shelf, filter }: Props) {
             </a>
           )}
         </div>
-        <MenuPanel menu={menu} dishes={chosen} shelf={shelf} found={found} choices={choices} />
+        <MenuPanel
+          menu={menu}
+          dishes={chosen}
+          shelf={shelf}
+          keeping={keeping}
+          found={found}
+          choices={choices}
+        />
       </div>
     </>
   );

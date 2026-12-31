@@ -18,7 +18,7 @@ import { changesOf } from './offers';
 
 const BY_OUR_SHARE = 'Customers pay a little more, because our share comes on top.';
 
-/** Pipcart asks for one product. The farmer says yes, yes for another price, or no and why. */
+/** Buttercup asks for one product. The farmer says yes, yes for another price, or no and why. */
 export function OfferCard({ offer }: { offer: OwnProduct }) {
   const { id, name, unit, farmCents, priceCents, bulk } = offer;
   const version = offer.offer?.version ?? 1;
@@ -78,7 +78,7 @@ export function OfferCard({ offer }: { offer: OwnProduct }) {
         <p className="mt-1.5 max-w-prose text-ink-soft">{offer.description}</p>
         {changes.length > 0 && (
           <Notice className="mt-3">
-            Pipcart changed this offer. Please read it again.
+            Buttercup changed this offer. Please read it again.
             {changes.map((change) => (
               <span key={change.name} className="mt-1 block">
                 {change.name}: {change.value}, before: {change.before}
@@ -101,18 +101,18 @@ export function OfferCard({ offer }: { offer: OwnProduct }) {
             send={({ farmCents: wanted }) =>
               answer(() => api.acceptOffer(id, { version, farmCents: wanted }))
             }
-            done="Sent. Pipcart looks at your price."
+            done="Sent. Buttercup looks at your price."
           >
             {(errors) => (
               <>
                 <p>
-                  Pipcart offers {formatMoney(farmCents)} for {unit}. {BY_OUR_SHARE}
+                  Buttercup offers {formatMoney(farmCents)} for {unit}. {BY_OUR_SHARE}
                 </p>
                 <Field
                   name="farmCents"
                   label="What you want for one, in dollars"
                   inputMode="decimal"
-                  hint={`${moneyHint(NUMBERS.farmCents)} The product waits until Pipcart says yes.`}
+                  hint={`${moneyHint(NUMBERS.farmCents)} The product waits until Buttercup says yes.`}
                   error={errors.farmCents}
                 />
               </>
@@ -128,13 +128,13 @@ export function OfferCard({ offer }: { offer: OwnProduct }) {
             submit="Decline"
             isDanger
             send={({ reason }) => answer(() => api.declineOffer(id, { version, reason }))}
-            done="Pipcart reads why"
+            done="Buttercup reads why"
           >
             {(errors) => (
               <TextArea
                 name="reason"
                 label="Why not?"
-                hint={`Pipcart reads this text and may ask again. ${lengthHint(LENGTHS.reason)}`}
+                hint={`Buttercup reads this text and may ask again. ${lengthHint(LENGTHS.reason)}`}
                 error={errors.reason}
               />
             )}

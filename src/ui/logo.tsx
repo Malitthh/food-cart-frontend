@@ -1,27 +1,35 @@
+import type { CSSProperties } from 'react';
 import { cx } from '@/lib/cx';
-import { CartShapes } from './cart';
-import word from './word-shapes.json';
+import { CowShapes } from './cow';
+import { letters } from './logo-shapes.json';
 
-const LETTER_SIZE = 0.045;
-/** "Pip" has the colour of the cart, "cart" the colour of the wheel. */
-const FIRST_PART = 3;
+/** "butter" has one colour and "cup" the other. */
+const FIRST_PART = 6;
+const BASELINE = 140;
 
-function Letters({ letters }: { letters: typeof word }) {
-  return letters.map(({ x, d }) => (
-    <path key={x} d={d} transform={`translate(${x} 46) scale(${LETTER_SIZE} ${-LETTER_SIZE})`} />
-  ));
+function Letters({ from, to, className }: { from: number; to?: number; className: string }) {
+  return (
+    <g className={className}>
+      {letters.slice(from, to).map(({ x, d, bar }, index) => (
+        <g key={x} transform={`translate(${x} ${BASELINE})`}>
+          <g className="logo-letter" style={{ '--n': from + index } as CSSProperties}>
+            <path d={d} strokeWidth="16" />
+            {bar && <path d={bar} strokeWidth="11" />}
+          </g>
+        </g>
+      ))}
+    </g>
+  );
 }
 
-/** Cart and name. The link around it carries the spoken name. */
+/** Cow and name. The link around it carries the spoken name. */
 export function Logo({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 215 62" aria-hidden="true" className={cx('logo overflow-visible', className)}>
-      <CartShapes />
-      <g className="fill-(--logo-cart)">
-        <Letters letters={word.slice(0, FIRST_PART)} />
-      </g>
-      <g className="fill-(--logo-word)">
-        <Letters letters={word.slice(FIRST_PART)} />
+    <svg viewBox="0 7 746 183" aria-hidden="true" className={cx('logo overflow-visible', className)}>
+      <CowShapes />
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <Letters from={0} to={FIRST_PART} className="stroke-(--logo-first)" />
+        <Letters from={FIRST_PART} className="stroke-(--logo-second)" />
       </g>
     </svg>
   );

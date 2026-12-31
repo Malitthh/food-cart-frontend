@@ -2,11 +2,16 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/api/browser';
-import type { Meal, Recipe, RecipeInList } from '@/api/schemas';
+import { ApiError } from '@/api/client';
+import type { Meal, Recipe, RecipeInList, SavedMenu } from '@/api/schemas';
 import { basket } from '@/features/basket/store';
 import { Planner } from '@/features/menus/planner';
-import { changeMenu, forgetMenu } from '@/features/menus/store';
+import type { Keeping } from '@/features/menus/save-menu';
+import { SavedMenuCard } from '@/features/menus/saved-menu-card';
+import { changeMenu, forgetMenu, readMenu } from '@/features/menus/store';
 import { makeNeed, NUTRITION } from '../support/make';
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {}, refresh: () => {} }) }));
 
 /** Grams for one person, and packs of 400 g for $4.50 each: easy to count in the head. */
 const DISHES: Record<string, Record<string, number>> = {
@@ -63,9 +68,10 @@ beforeEach(() => {
   );
 });
 
-const show = (people = 2) => {
+const show = (people = 2, keeping: Keeping = 'yes') => {
   changeMenu({ people });
-  render(<Planner dishes={['soup', 'curry'].map(dish)} isVegetarian={false} shelf={null} filter={null} />);
+  const dishes = ['soup', 'curry'].map(dish);
+  render(<Planner dishes={dishes} isVegetarian={false} shelf={null} keeping={keeping} filter={null} />);
 };
 const add = (name: string) => userEvent.click(screen.getByRole('button', { name: `Add to menu, ${name}` }));
 const panel = () => within(screen.getByRole('region', { name: 'Your menu' }));
@@ -187,5 +193,96 @@ describe('R8 from a menu to the basket', () => {
     expect(panel().getByText('This menu is not in your basket yet.')).toBeInTheDocument();
     await put('Add 2 products to the basket');
     await waitFor(() => expect(inBasket()).toEqual({ onion: 2, rice: 1 }));
+  });
+});
+
+const SUNDAY: SavedMenu = {
+  id: 'm1',
+  name: 'Sunday',
+  people: 4,
+  portion: 'large',
+  dishes: ['soup', 'curry'].map((id) => ({ ...dish(id), nutrition: NUTRITION })),
+};
+const save = async (button: RegExp, name?: string) => {
+  await userEvent.click(panel().getByRole('button', { name: button }));
+  const field = await screen.findByLabelText('Name of the menu');
+  if (name) {
+    await userEvent.clear(field);
+    await userEvent.type(field, name);
+  }
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+};
+
+describe('R8 a saved menu', () => {
+  it('gets a name, and says that it is saved until something changes', async () => {
+    const saveMenu = vi.spyOn(api, 'saveMenu').mockResolvedValue(SUNDAY);
+    const editMenu = vi.spyOn(api, 'editMenu').mockResolvedValue(SUNDAY);
+    show(4);
+    await add('soup');
+    await save(/^Save this menu/, 'Sunday');
+    expect(await panel().findByText(/Saved as “Sunday”/)).toBeInTheDocument();
+    const body = { name: 'Sunday', recipeIds: ['soup'], people: 4, portion: 'normal' };
+    expect(saveMenu).toHaveBeenCalledWith(body);
+    await add('curry');
+    await save(/^Save the changes to “Sunday”/);
+    await waitFor(() =>
+      expect(editMenu).toHaveBeenCalledWith('m1', { ...body, recipeIds: ['soup', 'curry'] }),
+    );
+  });
+
+  it('is saved as a new one when it was deleted somewhere else', async () => {
+    const saveMenu = vi.spyOn(api, 'saveMenu').mockResolvedValue({ ...SUNDAY, id: 'm2' });
+    const gone = new ApiError('The menu was not found.', 404, { code: 'NOT_FOUND' });
+    vi.spyOn(api, 'editMenu').mockRejectedValue(gone);
+    changeMenu({ recipeIds: ['soup'], saved: { id: 'm1', name: 'Sunday', content: 'older' } });
+    show();
+    await save(/^Save the changes/);
+    await waitFor(() => expect(saveMenu).toHaveBeenCalledOnce());
+  });
+
+  it('needs an account that can buy', async () => {
+    show(2, 'sign-in');
+    await add('soup');
+    const link = panel().getByRole('link', { name: 'Sign in to save this menu' });
+    expect(link).toHaveAttribute('href', '/sign-in?next=%2Fmenus&why=menu');
+  });
+
+  it('is not offered to somebody at work', async () => {
+    show(2, 'no');
+    await add('soup');
+    expect(panel().queryByText(/save this menu/i)).toBeNull();
+  });
+
+  it('shows what all dishes give one person, and puts their food in the basket', async () => {
+    render(<SavedMenuCard menu={SUNDAY} shelf={null} />);
+    expect(screen.getByText('4 people, large portion')).toBeInTheDocument();
+    expect(screen.getByText('Per person: 478 kcal')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Put Sunday in the basket' }));
+    await waitFor(() => expect(inBasket()).toEqual({ onion: 3, carrot: 1, rice: 2 }));
+    expect(basket.read().meals).toMatchObject([{ recipeId: 'soup', people: 4, portion: 'large' }, {}]);
+  });
+
+  it('opens with its dishes, people and portion', async () => {
+    render(<SavedMenuCard menu={SUNDAY} shelf={null} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Open Sunday' }));
+    const open = readMenu(localStorage.getItem('shop.menu'));
+    expect(open).toMatchObject({ recipeIds: ['soup', 'curry'], people: 4, portion: 'large' });
+    expect(open.saved).toMatchObject({ id: 'm1', name: 'Sunday' });
+  });
+
+  it('is asked about once before it is deleted, and the open one is new again', async () => {
+    const deleteMenu = vi.spyOn(api, 'deleteMenu').mockResolvedValue(undefined);
+    changeMenu({ recipeIds: ['soup'], saved: { id: 'm1', name: 'Sunday', content: '' } });
+    render(<SavedMenuCard menu={SUNDAY} shelf={null} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Delete Sunday' }));
+    expect(deleteMenu).not.toHaveBeenCalled();
+    await userEvent.click(await screen.findByRole('button', { name: 'Yes, delete it' }));
+    await waitFor(() => expect(readMenu(localStorage.getItem('shop.menu')).saved).toBeNull());
+    expect(deleteMenu).toHaveBeenCalledWith('m1');
+  });
+
+  it('that has none of our dishes any more can only be deleted', () => {
+    render(<SavedMenuCard menu={{ ...SUNDAY, dishes: [] }} shelf={null} />);
+    expect(screen.getAllByRole('button')).toHaveLength(1);
   });
 });

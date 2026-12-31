@@ -1,25 +1,27 @@
 # Design
 
-How Pipcart looks, and why. Read this before you add a screen.
+How Buttercup looks, and why. Read this before you add a screen.
 
 ## The idea
 
 A market stall, not a warehouse shelf. The food is the colourful thing, so everything around it is quiet: white ground, few lines, no decoration.
 
-**The logo** is a hand cart whose wheel is a slice of orange. The pips in the slice gave the shop its name. The wheel is the only thing that plays: it rolls in once when you arrive, turns when you point at it, and rolls while a page is loading.
+**The logo** is a cow with a buttercup behind her ear. Buttercup is a flower of the meadow, and an old name for a farm cow. She is the only thing that plays. She pops up once when you arrive, while the letters hop in. She winks when you point at her, hops while a page is loading, and hops along the line when an order moves on. On a dark page she gets a white edge.
+
+Her shapes are in `src/ui/logo-shapes.json`. The files in `public/brand/` and the icon of the tab repeat them, and a test compares them.
 
 ## Colours
 
 Beetroot leads, orange points. Both come from the stall too.
 
-| Role      | Light     | Dark      | Use it for                                                             |
-| --------- | --------- | --------- | ---------------------------------------------------------------------- |
-| `brand`   | `#8a1148` | `#79003d` | The band with the categories                                           |
-| `primary` | `#8d124b` | `#ffa8c2` | The one thing to do next, links, what is chosen                        |
-| `orange`  | `#f57c14` | `#f57c14` | The wheel, the count on the basket, stars, the button on the big photo |
-| `leaf`    | `#2b7131` | `#80c682` | Done, free, delivered                                                  |
-| `error`   | `#c22923` | `#ffa498` | Something needs a change                                               |
-| `tile`    | `#f5f3ef` | `#f5f3ef` | Behind every photo, the same in both themes                            |
+| Role      | Light     | Dark      | Use it for                                                           |
+| --------- | --------- | --------- | -------------------------------------------------------------------- |
+| `brand`   | `#8a1148` | `#79003d` | The band with the categories                                         |
+| `primary` | `#8d124b` | `#ffa8c2` | The one thing to do next, links, what is chosen                      |
+| `orange`  | `#f57c14` | `#f57c14` | The cow, the count on the basket, stars, the button on the big photo |
+| `leaf`    | `#2b7131` | `#80c682` | Done, free, delivered                                                |
+| `error`   | `#c22923` | `#ffa498` | Something needs a change                                             |
+| `tile`    | `#f5f3ef` | `#f5f3ef` | Behind every photo, the same in both themes                          |
 
 At work everybody has a colour of their own, so one look tells whose screen this is. It replaces `primary`, and nothing else: the logo, the band and the shop stay the same for all.
 
@@ -78,8 +80,8 @@ Everybody who works with dates has one: buyers, farmers, drivers, the office and
 Movement answers a question: _did it work, where did it go, is it still busy?_ If it answers none, leave it out.
 
 - 150 ms for a press, 200 ms for something small, 300 ms for a panel or a page. All times are in `src/styles/motion.css`.
-- Only position and transparency move, so old phones keep up.
-- Nothing repeats, except the cart while you wait.
+- Only position, size and transparency move, so old phones keep up.
+- Nothing repeats, except the cow while you wait.
 - Adding food moves nothing across the screen. The button turns into a counter, and the count in the header changes.
 - People who asked their device for less movement get none.
 

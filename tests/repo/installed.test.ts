@@ -7,7 +7,7 @@ import { isInstalled } from '../../scripts/installed.mjs';
 describe('npm run demo installs again', () => {
   let folder = '';
   beforeEach(() => {
-    folder = mkdtempSync(join(tmpdir(), 'pipcart-'));
+    folder = mkdtempSync(join(tmpdir(), 'buttercup-'));
     mkdirSync(join(folder, 'node_modules'));
   });
   afterEach(() => rmSync(folder, { recursive: true }));

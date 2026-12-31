@@ -1,6 +1,6 @@
 # Test strategy
 
-What we test in the Pipcart shop, why, and what we leave out. All tests are unit tests: one rule or one part of a screen at a time. The rules of the business, such as who pays how much, are tested in the [back end](https://github.com/Malitthh/food-cart-backend). Here we test what people see and do.
+What we test in the Buttercup shop, why, and what we leave out. All tests are unit tests: one rule or one part of a screen at a time. The rules of the business, such as who pays how much, are tested in the [back end](https://github.com/Malitthh/food-cart-backend). Here we test what people see and do.
 
 ## Who depends on it
 

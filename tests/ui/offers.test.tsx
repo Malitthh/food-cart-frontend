@@ -43,7 +43,7 @@ const makeOffer = (version: number, change: Partial<OwnProduct> = {}) =>
     ...change,
   });
 
-describe('R5 a farmer answers what Pipcart asks for', () => {
+describe('R5 a farmer answers what Buttercup asks for', () => {
   it('says yes to exactly the version on the screen', async () => {
     const accept = vi.spyOn(api, 'acceptOffer').mockResolvedValue(answered);
     open(<OfferCard offer={makeOffer(3)} />);
@@ -69,14 +69,14 @@ describe('R5 a farmer answers what Pipcart asks for', () => {
     expect(accept).not.toHaveBeenCalled();
   });
 
-  it('sends another price, and says that Pipcart decides', async () => {
+  it('sends another price, and says that Buttercup decides', async () => {
     const accept = vi.spyOn(api, 'acceptOffer').mockResolvedValue(answered);
     open(<OfferCard offer={makeOffer(1)} />);
     await press('Accept with another price, Juicing Carrots');
     await userEvent.type(field('What you want for one, in dollars'), '9.20');
     await press('Send my price');
     expect(accept).toHaveBeenCalledExactlyOnceWith('p1', { version: 1, farmCents: 920 });
-    expect(await screen.findByText('Sent. Pipcart looks at your price.')).toBeInTheDocument();
+    expect(await screen.findByText('Sent. Buttercup looks at your price.')).toBeInTheDocument();
   });
 
   it('says no only with a reason', async () => {
@@ -97,7 +97,7 @@ describe('R5 a farmer answers what Pipcart asks for', () => {
   it('answers nothing when the offer changed meanwhile, and shows what is different', async () => {
     const accept = vi
       .spyOn(api, 'acceptOffer')
-      .mockRejectedValue(refused(409, 'Pipcart changed this offer.'));
+      .mockRejectedValue(refused(409, 'Buttercup changed this offer.'));
     const { rerender } = open(<OfferCard offer={makeOffer(1)} />);
     await press('Accept Juicing Carrots');
     await waitFor(() => expect(router.refresh).toHaveBeenCalled());
@@ -175,7 +175,7 @@ describe('R5 which product can be deleted', () => {
   );
 });
 
-describe('R5, R10 one form for a farm and for Pipcart', () => {
+describe('R5, R10 one form for a farm and for Buttercup', () => {
   const terms = { sharePercent: 20, bulkSharePercent: 10, bonus: { percent: 0, aboveCents: 0 } };
   const farms = [{ id: 'f9', name: 'Creek Bend', town: 'Gatton' }];
 

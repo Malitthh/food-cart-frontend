@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { CATEGORIES } from '@/api/schemas';
 import { readCredits } from '@/lib/credits';
 import { DISHES, hasPicture, PICTURES, photosFirst, pictureOf } from '@/lib/pictures';
-import shapes from '@/ui/cart-shapes.json';
+import { hopsOver } from '@/ui/cow';
+import { cow, letters } from '@/ui/logo-shapes.json';
 import { contrast } from '../../scripts/colour.mjs';
 import { readTheme, themeCss } from '../../scripts/make-theme.mjs';
 import demo from './demo-pictures.json';
@@ -138,11 +139,28 @@ describe('large amounts', () => {
 describe('the drawings', () => {
   it('the logo files are the logo of the page', () => {
     for (const file of filesLike('public/brand/*.svg'))
-      for (const shape of [shapes.tray, ...shapes.slices]) expect(read(file), file).toContain(shape);
+      for (const shape of [...Object.values(cow), ...letters.map(({ d }) => d)])
+        expect(read(file), file).toContain(`"${shape}"`);
   });
 
-  it('the tab has the same cart, with a simpler wheel that can still be seen at 16 pixels', () => {
-    expect(read('src/app/icon.svg')).toContain(shapes.tray);
+  it('the tab has the same cow', () => {
+    for (const shape of Object.values(cow)) expect(read('src/app/icon.svg')).toContain(`"${shape}"`);
+  });
+
+  it('the logo files stand still for people who asked for less movement', () => {
+    for (const file of filesLike('public/brand/*.svg'))
+      expect(read(file), file).toMatch(/prefers-reduced-motion:reduce\)\{\*\{animation:none/);
+  });
+
+  it.each([
+    [5, 1],
+    [112, 2],
+    [-112, 2],
+    [560, 10],
+  ])('the cow goes %i pixels in %i hops, and lands on the line', (distance, hops) => {
+    const heights = hopsOver(distance).map(({ transform }) => transform);
+    expect(heights.filter((height) => height !== 'translateY(0px)')).toHaveLength(hops);
+    expect([heights.at(0), heights.at(-1)]).toEqual(['translateY(0px)', 'translateY(0px)']);
   });
 
   it('every icon is in the sprite', () => {
