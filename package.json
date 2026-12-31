@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "license": "MIT",
   "private": true,
-  "description": "Pipcart, a web shop for fresh food in Brisbane, Australia",
+  "description": "Honeydew, a web shop for fresh food in Brisbane, Australia",
   "engines": {
     "node": "^22.22.2 || >=24.15.0"
   },

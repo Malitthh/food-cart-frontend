@@ -23,7 +23,7 @@ export function FreeDelivery({ goodsCents, freeFromCents }: Props) {
       </p>
       <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-surface-high">
         <div
-          className="h-full origin-left bg-orange transition-transform duration-(--time-move) ease-out"
+          className="h-full origin-left bg-honey transition-transform duration-(--time-move) ease-out"
           style={{ transform: `scaleX(${share})` }}
         />
       </div>

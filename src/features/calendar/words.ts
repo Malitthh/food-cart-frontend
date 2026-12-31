@@ -108,7 +108,7 @@ export function wordsOf(entry: CalendarEntry, role: Role, warehouseId?: string):
       const sum = formatMoney(entry.cents);
       return role === 'farmer'
         ? {
-            title: `Pipcart paid you ${sum}`,
+            title: `Honeydew paid you ${sum}`,
             note: 'For the food you sold',
             brief: [sum, 'paid to you'],
             href: '/farm/earnings',

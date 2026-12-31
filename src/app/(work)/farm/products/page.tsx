@@ -42,7 +42,7 @@ export default async function OwnProductsPage({ searchParams }: { searchParams: 
       {offers.data.length > 0 && (
         <section aria-labelledby="offers" className="mt-9 mb-10">
           <h2 id="offers" className="text-heading">
-            Pipcart asks you for
+            Honeydew asks you for
           </h2>
           {offers.data.map((offer) => (
             <OfferCard key={offer.id} offer={offer} />
@@ -64,7 +64,7 @@ export default async function OwnProductsPage({ searchParams }: { searchParams: 
       </ListFilters>
       {result.data.length === 0 ? (
         <Empty icon="box" title="No products here">
-          Try another state, or suggest your first product. Pipcart checks it before it is in the shop.
+          Try another state, or suggest your first product. Honeydew checks it before it is in the shop.
         </Empty>
       ) : (
         <ProductTable

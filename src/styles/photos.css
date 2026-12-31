@@ -83,11 +83,11 @@
     max-width: none;
     height: 100dvh;
     max-height: none;
-    background: #1a0e14;
+    background: #091926;
     color: #fff;
   }
   html:has(.lightbox:modal) {
-    background: #1a0e14;
+    background: #091926;
   }
   .lightbox[open] {
     animation: rise var(--time-small) var(--curve-out);
@@ -296,7 +296,7 @@
     font-size: 0.9375rem;
     font-weight: 600;
   }
-  /* What Pipcart asks a farm for. The answers stand under it, the plain yes first. */
+  /* What Honeydew asks a farm for. The answers stand under it, the plain yes first. */
   .offer-card {
     display: grid;
     grid-template-columns: 5.5rem minmax(0, 1fr);

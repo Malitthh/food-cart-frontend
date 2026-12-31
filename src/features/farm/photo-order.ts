@@ -8,5 +8,5 @@ export function moved<T>(rows: T[], from: number, to: number): T[] {
   return others.toSpliced(to, 0, row);
 }
 
-/** Customers see the first photo that Pipcart has accepted. It may stand behind one that still waits. */
+/** Customers see the first photo that Honeydew has accepted. It may stand behind one that still waits. */
 export const coverOf = (photos: OwnPhoto[]) => photos.find(({ status }) => status === 'approved')?.id;

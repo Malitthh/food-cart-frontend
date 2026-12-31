@@ -16,6 +16,7 @@ import { Photo } from '@/ui/photo';
 import { type Choice, foodsOf, isInBasket, totalOf } from './choice';
 import { EatingOut } from './eating-out';
 import { putMenuInBasket } from './put-in-basket';
+import { type Keeping, SaveMenu } from './save-menu';
 import { bring, type Menu, toggleDish } from './store';
 import type { Needs } from './use-needs';
 
@@ -94,12 +95,13 @@ type Props = {
   menu: Menu;
   dishes: RecipeInList[];
   shelf: string | null;
+  keeping: Keeping;
   found: Needs;
   choices: Choice[];
 };
 
 /** The chosen dishes and everything they need. It asks nothing: one button, and the food is in the basket. */
-export function MenuPanel({ menu, dishes, shelf, found, choices }: Props) {
+export function MenuPanel({ menu, dishes, shelf, keeping, found, choices }: Props) {
   const { needs, recipes = [], perPerson, problem, isOld } = found;
   const inBasket = useBasket();
   const [news, setNews] = useState<{ text: string; isBad: boolean } | null>(null);
@@ -206,6 +208,7 @@ export function MenuPanel({ menu, dishes, shelf, found, choices }: Props) {
                 {isPut && news && !news.isBad && <p className="text-[0.9375rem]">{news.text}</p>}
               </div>
               {news?.isBad && <Notice>{news.text}</Notice>}
+              <SaveMenu menu={menu} keeping={keeping} />
             </div>
           </>
         )}

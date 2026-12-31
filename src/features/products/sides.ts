@@ -6,7 +6,7 @@ import type { offerForm, productForm } from '@/lib/forms';
 type Values = z.output<typeof productForm>;
 type Saved = Pick<OwnProduct, 'id'>;
 
-/** A farm and Pipcart fill in the same form. This is all that differs. */
+/** A farm and Honeydew fill in the same form. This is all that differs. */
 export type Side = {
   /** The word for this side in the addresses of the back end. */
   by: 'farm' | 'staff';
@@ -28,16 +28,16 @@ export const FARM: Side = {
   path: '/farm/products',
   list: '/farm/products',
   submit: 'Suggest this product',
-  added: 'Sent. Pipcart checks it first.',
+  added: 'Sent. Honeydew checks it first.',
   changed: 'Your changes are saved',
   photoIsHere: 'This product has a photo of your own.',
-  photoGoesAlong: 'Your photo goes along when you save. Pipcart checks it first.',
+  photoGoesAlong: 'Your photo goes along when you save. Honeydew checks it first.',
   add: (values) => api.addProduct(values),
   change: (id, values) => api.changeProduct(id, values),
   dropPhoto: (_productId, photoId) => api.deletePhoto(photoId),
 };
 
-export const PIPCART: Side = {
+export const HONEYDEW: Side = {
   by: 'staff',
   path: '/office/products',
   list: '/office/products?view=asked',

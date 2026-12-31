@@ -8,7 +8,7 @@ import { AREAS, type Counts } from './menu';
 import { ThemeButton } from './theme';
 import { SideMenu, WorkBar } from './work-menu';
 
-/** Work looks different from the shop: a menu at the side, tables, and the colour of the role instead of beetroot. */
+/** Work looks different from the shop: a menu at the side, tables, and the colour of the role instead of sky blue. */
 type Props = { visitor: User | null; counts?: Counts; children: ReactNode };
 
 export function WorkFrame({ visitor, counts = {}, children }: Props) {

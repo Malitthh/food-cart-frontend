@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Query, Send } from './client';
-import type { DeliveryTime, Meal, Role, WayKind } from './schemas';
+import type { DeliveryTime, Meal, Portion, Role, WayKind } from './schemas';
 import * as shape from './schemas';
 
 /** Opens the `data` envelope that every answer comes in. */
@@ -24,6 +24,7 @@ export type NewOrder = {
   reference?: string;
   meals?: Meal[];
 };
+export type MenuToSave = { name: string; recipeIds: string[]; people: number; portion: Portion };
 export type StockChange = { warehouseId: string; change: number; reason: string };
 type Fields = Record<string, unknown>;
 
@@ -61,6 +62,12 @@ export function createApi(send: Send) {
       read(one(shape.recipe), `/recipes/${encodeURIComponent(id)}`, query),
     menuBasket: async (meals: Meal[], at: string | null) =>
       one(shape.menuBasket).parse(await send('POST', '/menus/basket', { body: { meals, at } })),
+    savedMenus: () => read(one(z.array(shape.savedMenu)), '/me/menus'),
+    saveMenu: async (body: MenuToSave) =>
+      one(shape.savedMenu).parse(await send('POST', '/me/menus', { body })),
+    editMenu: async (id: string, body: MenuToSave) =>
+      one(shape.savedMenu).parse(await send('PUT', `/me/menus/${id}`, { body })),
+    deleteMenu: (id: string) => send('DELETE', `/me/menus/${id}`),
 
     reviews: (id: string, query: Query) => read(pageOf(shape.review), `/products/${id}/reviews`, query),
     ownReview: (id: string) => read(one(shape.ownReview), `/products/${id}/my-review`),

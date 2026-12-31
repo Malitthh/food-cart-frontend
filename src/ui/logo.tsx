@@ -1,28 +1,63 @@
+'use client';
+
+import type { AnimationEvent, CSSProperties, PointerEvent } from 'react';
 import { cx } from '@/lib/cx';
-import { CartShapes } from './cart';
-import word from './word-shapes.json';
+import { BeeShapes, LeafShapes } from './bee';
+import { letters, trail } from './logo-shapes.json';
 
-const LETTER_SIZE = 0.045;
-/** "Pip" has the colour of the cart, "cart" the colour of the wheel. */
-const FIRST_PART = 3;
+/** "honey" has one colour and "dew" the other. */
+const FIRST_PART = 5;
+const BASELINE = 140;
 
-function Letters({ letters }: { letters: typeof word }) {
-  return letters.map(({ x, d }) => (
-    <path key={x} d={d} transform={`translate(${x} 46) scale(${LETTER_SIZE} ${-LETTER_SIZE})`} />
-  ));
+function Name() {
+  return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {letters.map(({ x, d, bar }, index) => (
+        <g
+          key={x}
+          transform={`translate(${x} ${BASELINE})`}
+          className={index < FIRST_PART ? 'stroke-(--logo-first)' : 'stroke-(--logo-second)'}
+        >
+          {/* She comes from the right, so the last letter is the first one she passes. */}
+          <g className="logo-letter" style={{ '--n': letters.length - 1 - index } as CSSProperties}>
+            <path d={d} strokeWidth="16" />
+            {bar && <path d={bar} strokeWidth="11" />}
+          </g>
+        </g>
+      ))}
+    </g>
+  );
 }
 
-/** Cart and name. The link around it carries the spoken name. */
+/** She always finishes her round, also when the mouse has left. Nothing starts while she is still flying in. */
+function takeOff({ currentTarget }: PointerEvent<SVGElement>) {
+  if (!('arrival' in document.documentElement.dataset)) currentTarget.dataset.flight = '';
+}
+function land({ animationName, currentTarget }: AnimationEvent<SVGElement>) {
+  if (animationName === 'bee-round') delete currentTarget.dataset.flight;
+}
+
+/** The bee on her leaf, the way she came, and the name. The link around it carries the spoken name. */
 export function Logo({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 215 62" aria-hidden="true" className={cx('logo overflow-visible', className)}>
-      <CartShapes />
-      <g className="fill-(--logo-cart)">
-        <Letters letters={word.slice(0, FIRST_PART)} />
-      </g>
-      <g className="fill-(--logo-word)">
-        <Letters letters={word.slice(FIRST_PART)} />
-      </g>
+    <svg
+      viewBox="-6 -5 792 201"
+      aria-hidden="true"
+      onPointerEnter={takeOff}
+      onAnimationEnd={land}
+      className={cx('logo overflow-visible', className)}
+    >
+      <path
+        d={trail}
+        fill="none"
+        strokeWidth="7.5"
+        strokeLinecap="round"
+        strokeDasharray="0.1 14.5"
+        className="logo-trail stroke-(--logo-trail)"
+      />
+      <Name />
+      <LeafShapes />
+      <BeeShapes />
     </svg>
   );
 }

@@ -50,7 +50,7 @@ export function ShopHeader({ visitor, area }: { visitor: User | null; area: Area
             </div>
             <SearchBox
               shelf={area?.delivers ? area.warehouse.id : undefined}
-              className="max-md:absolute max-md:inset-x-4 max-md:top-15 md:min-w-62 md:max-w-130 md:flex-1"
+              className="max-md:absolute max-md:inset-x-4 max-md:top-15 md:min-w-54 md:max-w-130 md:flex-1"
             />
             <div data-fold className="flex items-center md:ml-auto md:gap-1 lg:gap-3">
               {isShopper && <FavouritesLink />}

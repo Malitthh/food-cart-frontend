@@ -1,9 +1,9 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-dark.svg">
-  <img src="public/brand/logo-light.svg" alt="Pipcart" width="240">
+  <img src="public/brand/logo-light.svg" alt="Honeydew" width="280">
 </picture>
 
-A marketplace for fresh food around Brisbane, Australia. Farms sell, homes and restaurants buy, and Pipcart brings it to the door. This repo is **everything people see**: the shop, and a workplace each for farmers, drivers, the office and the admin.
+A marketplace for fresh food around Brisbane, Australia. Farms sell, homes and restaurants buy, and Honeydew brings it to the door. This repo is **everything people see**: the shop, and a workplace each for farmers, drivers, the office and the admin.
 
 A web shop can promise too much. The nearest warehouse is out of strawberries, the truck is full, the price has changed since breakfast. Here a customer reads that before they order, with the time and the price of each way out, on a small phone and with a screen reader too.
 
@@ -11,23 +11,26 @@ A web shop can promise too much. The nearest warehouse is out of strawberries, t
 
 ## What it does
 
-- **Homes** buy food, or pick dishes for up to twelve people. The menu works out the packs, the calories and what a restaurant would take for the same meal.
+- **Homes** buy food, or pick from 24 dishes for up to twenty people. The menu works out the packs, the calories and what a restaurant would take for the same meal.
+- **My menus**: homes and restaurants give a menu a name and keep it, with the nutrition for each person. One click brings all of its food again, at the price of today.
 - **Restaurants** buy in bulk at lower prices, with a reference for their own books.
 - **Farmers** publish food, tell us what they bring, see what they earn, and make a page of their own with photos.
 - **Drivers** get one stop at a time: address, boxes, cash to take.
 - **The office** accepts orders, plans runs, watches the shelves of each warehouse, and approves products and photos.
 - **The admin** watches the warehouses, reads the report of the last 30 days, pays the farmers, and decides who has which role.
 
-|                                                                                                          |                                                                                                      |
-| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| ![A menu of two dishes, with a list of the food to buy](docs/pictures/menu.webp)                         | ![A basket that the nearest warehouse cannot fill, with two ways to get it](docs/pictures/ways.webp) |
-| Two dishes become one list of packs, and you see what stays in the kitchen.                              | Not everything is near? Each way shows its time and price, and you choose.                           |
-| ![The page of an orchard, with a large photo and more photos below](docs/pictures/farm.webp)             | ![A photo of a farm that waits, with the buttons Accept and Decline](docs/pictures/photos.webp)      |
-| A farm tells its story with its own photos.                                                              | No photo and no product reaches the shop before a person has looked at it.                           |
-| ![The orders of the office, sorted by delivery time, each with its next step](docs/pictures/orders.webp) | ![A month of the office, with orders, runs and transfers on each day](docs/pictures/month.webp)      |
-| The office sees which order needs a hand.                                                                | Orders, runs and transfers, all in one month.                                                        |
-| ![The four warehouses in a table with their stock, and on a map](docs/pictures/warehouses.webp)          | ![Fruit in the shop, in dark colours](docs/pictures/dark.webp)                                       |
-| The admin sees where a shelf runs low.                                                                   | Every page has a dark side.                                                                          |
+|                                                                                                          |                                                                                                             |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| ![A menu of two dishes, with a list of the food to buy](docs/pictures/menu.webp)                         | ![A basket that the nearest warehouse cannot fill, with two ways to get it](docs/pictures/ways.webp)        |
+| Two dishes become one list of packs, and you see what stays in the kitchen.                              | Not everything is near? Each way shows its time and price, and you choose.                                  |
+| ![The page of an orchard, with a large photo and more photos below](docs/pictures/farm.webp)             | ![A photo of a farm that waits, with the buttons Accept and Decline](docs/pictures/photos.webp)             |
+| A farm tells its story with its own photos.                                                              | No photo and no product reaches the shop before a person has looked at it.                                  |
+| ![The orders of the office, sorted by delivery time, each with its next step](docs/pictures/orders.webp) | ![A month of the office, with orders, runs and transfers on each day](docs/pictures/month.webp)             |
+| The office sees which order needs a hand.                                                                | Orders, runs and transfers, all in one month.                                                               |
+| ![The four warehouses in a table with their stock, and on a map](docs/pictures/warehouses.webp)          | ![Fruit in the shop, in dark colours](docs/pictures/dark.webp)                                              |
+| The admin sees where a shelf runs low.                                                                   | Every page has a dark side.                                                                                 |
+| ![Two saved menus with their dishes and calories](docs/pictures/my-menus.webp)                           | ![The overview of the admin: four numbers and two charts for the last 30 days](docs/pictures/overview.webp) |
+| A menu with a name is one click away from the next dinner.                                               | The admin sees the last 30 days at a glance.                                                                |
 
 All farms, people and prices are made up. Nothing here is really sold. The prices, the stock and the rules live in the [back end](https://github.com/Malitthh/food-cart-backend).
 
@@ -64,10 +67,10 @@ Open **Sign in** and click a person. Or type the email, with the password `Pract
 
 | Email                         | Who                        | Colour   | Try this first                                              |
 | ----------------------------- | -------------------------- | -------- | ----------------------------------------------------------- |
-| `customer@foodcart.example`   | Emma buys food for a home  | Beetroot | **Menus**: cook two dishes for four people                  |
-| `restaurant@foodcart.example` | Lucy buys for a restaurant | Beetroot | Raise _Brown Onion_ to 25, and watch the price              |
+| `customer@foodcart.example`   | Emma buys food for a home  | Sky blue | **Menus**: cook two dishes for four people, and save them   |
+| `restaurant@foodcart.example` | Lucy buys for a restaurant | Sky blue | Raise _Brown Onion_ to 25, and watch the price              |
 | `farmer@foodcart.example`     | Ruby sells from a farm     | Green    | **My farm**: move a photo, then look at the page as a guest |
-| `driver@foodcart.example`     | Noah brings the food       | Blue     | Finish the first stop of today                              |
+| `driver@foodcart.example`     | Noah brings the food       | Apricot  | Finish the first stop of today                              |
 | `employee@foodcart.example`   | Liam works in the office   | Violet   | **Products**: approve one, and find it in the shop          |
 | `admin@foodcart.example`      | Olivia runs the business   | Teal     | **Warehouses**: which one runs low?                         |
 
@@ -78,7 +81,7 @@ They exist only in the demo.
 Do this before you read code. Give it 30 minutes, one walk for each person. The answers of one walk are the start of the next.
 
 1. **A guest.** Click **Choose your suburb** and take New Farm. Find _Farm Strawberry_ and put it in the basket. Change the suburb to Surfers Paradise. What does the shop say now? Which way would you choose, and do you know what it costs?
-2. **Emma, at home.** Open **Menus**, pick two dishes for four people, and put them in the basket. Do you know what you still need at home? Order. Where does the page say when the food comes?
+2. **Emma, at home.** Open **Menus**, pick two dishes for four people, save them under a name, and put them in the basket. Do you know what you still need at home? Order. Where does the page say when the food comes?
 3. **Lucy, for her restaurant.** Put _Brown Onion_ in the basket and raise it to 25. What happens to the price, and does the page tell you before you get there?
 4. **Liam, in the office.** Find Emma's order and accept it. Plan a run for it, and find that run in his calendar. Then look under **Products**: approve what waits there, and find it in the shop.
 5. **Noah, on the road.** Make the window as narrow as a phone, and finish the run of today. Could you do it with one hand?
@@ -170,7 +173,7 @@ Question: _does the shop say when a customer looks at the last piece?_ It says "
 3. In `src/features/shop/stock-note.tsx`, add this above the line with `FEW_LEFT) return`:
 
    ```tsx
-   if (count === 1) return <span className="font-semibold text-on-orange-soft">The last one</span>;
+   if (count === 1) return <span className="font-semibold text-on-honey-soft">The last one</span>;
    ```
 
 4. Run the test again: green.

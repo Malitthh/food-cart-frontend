@@ -8,13 +8,14 @@ export const metadata: Metadata = { title: 'Sign in' };
 
 const REASONS = {
   favourite: 'Sign in to keep your favourites. We bring you back to the product.',
+  menu: 'Sign in to save your menu. It waits for you, and we bring you back to it.',
   again: 'You are signed out, so nothing was ordered. Your basket is still here. Please sign in again.',
 };
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<RawParams> }) {
   const params = await searchParams;
   const next = safeNext(params.next);
-  const why = oneOf(['favourite', 'again'], params.why);
+  const why = oneOf(['favourite', 'menu', 'again'], params.why);
   const accounts = demoAccounts();
   return (
     <>

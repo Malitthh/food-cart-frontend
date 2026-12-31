@@ -41,7 +41,7 @@ const BUYERS: Role[] = ['customer', 'restaurant'];
 /** The door of each area, and who may go through. */
 const DOORS = [
   {
-    area: 'checkout, orders, favourites',
+    area: 'checkout, orders, favourites, my menus',
     allowed: BUYERS,
     door: () => import('@/app/(shop)/(buyer)/layout'),
   },
@@ -88,6 +88,7 @@ describe('R3 a guest at the door', () => {
     '/checkout',
     '/orders/1',
     '/favourites',
+    '/my-menus',
     '/account',
     '/business',
     '/farm/earnings',

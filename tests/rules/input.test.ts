@@ -53,7 +53,7 @@ describe('R7 a strange address still shows a page', () => {
   });
 
   it('starts an empty menu when the stored one is broken', () => {
-    const empty = { recipeIds: [], people: 2, portion: 'normal', leftOut: {} };
+    const empty = { recipeIds: [], people: 2, portion: 'normal', leftOut: {}, saved: null };
     expect(readMenu('{"recipeIds":["soup"],"people":0,"portion":"normal"}')).toEqual(empty);
     expect(
       readMenu(JSON.stringify({ recipeIds: Array(13).fill('soup'), people: 2, portion: 'normal' })),

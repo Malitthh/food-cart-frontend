@@ -202,7 +202,7 @@ const ENTRIES: { [K in CalendarEntry['kind']]: EntryOf<K> } = {
     status: 'planned',
     warehouse: BRISBANE,
     driver: { id: 'd1', name: 'Noah Parker' },
-    plate: 'PC-02',
+    plate: 'HD-02',
     homes: 3,
     km: 20,
   },

@@ -9,7 +9,7 @@ import vegetables from '../../../public/photos/vegetables.webp';
 export async function Hero() {
   const prices = await (await getApi()).prices().catch(() => null);
   return (
-    <section className="on-photo relative isolate bg-[#1a0e14] text-white">
+    <section className="on-photo relative isolate bg-[#091926] text-white">
       <div className="hero-photo absolute inset-0 -z-10">
         <Image src={vegetables} alt="" fill preload sizes="100vw" className="object-cover object-[62%_62%]" />
       </div>

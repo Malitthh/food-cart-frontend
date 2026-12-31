@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { api } from '@/api/browser';
+import { greetAgain } from '@/features/layout/first-paint';
 import { homeOf } from '@/features/layout/menu';
 import { PASSWORD_HINT, SIGN_UP_AS, signInForm, signUpForm } from '@/lib/forms';
 import { LENGTHS } from '@/lib/limits';
@@ -21,6 +22,7 @@ const withNext = (path: string, next: string | undefined) =>
  */
 export async function arrive(next: string | undefined) {
   const { role } = await api.me();
+  greetAgain();
   window.location.replace(next ?? homeOf(role));
 }
 

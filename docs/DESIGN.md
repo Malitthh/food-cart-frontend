@@ -1,40 +1,43 @@
 # Design
 
-How Pipcart looks, and why. Read this before you add a screen.
+How Honeydew looks, and why. Read this before you add a screen.
 
 ## The idea
 
 A market stall, not a warehouse shelf. The food is the colourful thing, so everything around it is quiet: white ground, few lines, no decoration.
 
-**The logo** is a hand cart whose wheel is a slice of orange. The pips in the slice gave the shop its name. The wheel is the only thing that plays: it rolls in once when you arrive, turns when you point at it, and rolls while a page is loading.
+**The logo** is a bee on a green leaf, with the dots of her flight above the name. A honeydew is a sweet green melon, and honey is what a bee brings home. She is the only thing that plays. She flies in once when you open the shop, and once after you sign in, and every letter drops in as she passes. After that she stays on her leaf until you point at her: then she winks and flies a round. She flies while a page is loading, and flies along the line when an order moves on.
+
+Her shapes are in `src/ui/logo-shapes.json`. The files in `public/brand/` and the icon of the tab repeat them, and a test compares them.
 
 ## Colours
 
-Beetroot leads, orange points. Both come from the stall too.
+A summer day in a meadow: the sky leads, honey points, and green says that something is good. They are the colours of the logo.
 
-| Role      | Light     | Dark      | Use it for                                                             |
-| --------- | --------- | --------- | ---------------------------------------------------------------------- |
-| `brand`   | `#8a1148` | `#79003d` | The band with the categories                                           |
-| `primary` | `#8d124b` | `#ffa8c2` | The one thing to do next, links, what is chosen                        |
-| `orange`  | `#f57c14` | `#f57c14` | The wheel, the count on the basket, stars, the button on the big photo |
-| `leaf`    | `#2b7131` | `#80c682` | Done, free, delivered                                                  |
-| `error`   | `#c22923` | `#ffa498` | Something needs a change                                               |
-| `tile`    | `#f5f3ef` | `#f5f3ef` | Behind every photo, the same in both themes                            |
+| Role         | Light     | Dark      | Use it for                                                    |
+| ------------ | --------- | --------- | ------------------------------------------------------------- |
+| `brand`      | `#0b6fae` | `#004166` | The band with the categories                                  |
+| `primary`    | `#006398` | `#80c8fe` | The one thing to do next, links, what is chosen               |
+| `honey`      | `#ffc527` | `#ffc527` | The bee, the count on the basket, the button on the big photo |
+| `honey-sign` | `#d98a00` | `#ffc527` | A sign on white, such as a star                               |
+| `leaf`       | `#436f0c` | `#93c46a` | Done, free, delivered                                         |
+| `error`      | `#c22923` | `#ffa498` | Something needs a change                                      |
+| `tile`       | `#f5f3ef` | `#f5f3ef` | Behind every photo, the same in both themes                   |
 
 At work everybody has a colour of their own, so one look tells whose screen this is. It replaces `primary`, and nothing else: the logo, the band and the shop stay the same for all.
 
 | Who    | Light     | Dark      | Why                                      |
 | ------ | --------- | --------- | ---------------------------------------- |
-| Shop   | `#8d124b` | `#ffa8c2` | Beetroot, for everybody who buys         |
+| Shop   | `#006398` | `#80c8fe` | Sky, for everybody who buys              |
 | Farmer | `#1f6b36` | `#a9d8b0` | Sage, like leaves                        |
-| Driver | `#1b5a92` | `#a6cdf2` | Sky, calm on the road                    |
+| Driver | `#94470f` | `#f6bd96` | Apricot, easy to see on the road         |
 | Office | `#5b3fa8` | `#c9bbf2` | Lavender, far from all colours of states |
 | Admin  | `#0f6864` | `#8fd6cf` | Teal                                     |
 
 - `data-role` on the frame of a work page sets the colour. A component never asks for the role.
 - A state looks the same for everybody, with a sign and a word: a farmer's green is not "delivered".
 - Charts have five colours of their own, `chart-1` to `chart-5`, also the same for everybody.
-- Text on orange is always dark. White on orange cannot be read.
+- Text on honey is always dark. White on honey cannot be read.
 - Colour never says something alone. A word or a sign says it too.
 - A new colour starts in `scripts/make-theme.mjs`, then run `npm run theme`. A test measures every pair of text and ground: at least 4.5 to 1.
 
@@ -78,8 +81,8 @@ Everybody who works with dates has one: buyers, farmers, drivers, the office and
 Movement answers a question: _did it work, where did it go, is it still busy?_ If it answers none, leave it out.
 
 - 150 ms for a press, 200 ms for something small, 300 ms for a panel or a page. All times are in `src/styles/motion.css`.
-- Only position and transparency move, so old phones keep up.
-- Nothing repeats, except the cart while you wait.
+- Only position, size and transparency move, so old phones keep up.
+- Nothing repeats, except the bee while you wait.
 - Adding food moves nothing across the screen. The button turns into a counter, and the count in the header changes.
 - People who asked their device for less movement get none.
 

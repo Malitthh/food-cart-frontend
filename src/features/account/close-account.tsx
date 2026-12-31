@@ -17,8 +17,8 @@ export function CloseAccount() {
         Close my account
       </h2>
       <p className="mt-2">
-        We delete your name, email, phone number, address, favourites and password. You cannot sign in any
-        more, and nobody can bring the account back.
+        We delete your name, email, phone number, address, favourites, saved menus and password. You cannot
+        sign in any more, and nobody can bring the account back.
       </p>
       <p className="mt-2">
         What you bought stays in our books, with the day, the suburb and the amount, but without your name.

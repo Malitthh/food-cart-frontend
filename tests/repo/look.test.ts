@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { CATEGORIES } from '@/api/schemas';
 import { readCredits } from '@/lib/credits';
 import { DISHES, hasPicture, PICTURES, photosFirst, pictureOf } from '@/lib/pictures';
-import shapes from '@/ui/cart-shapes.json';
+import { flightOver } from '@/ui/bee';
+import { bee, letters, trail } from '@/ui/logo-shapes.json';
 import { contrast } from '../../scripts/colour.mjs';
 import { readTheme, themeCss } from '../../scripts/make-theme.mjs';
 import demo from './demo-pictures.json';
@@ -81,9 +82,9 @@ describe('the colours', () => {
     ['on-primary-soft', 'primary-soft'],
     ['leaf', 'surface'],
     ['on-leaf-soft', 'leaf-soft'],
-    ['on-orange-soft', 'orange-soft'],
-    ['on-orange-soft', 'surface'],
-    ['on-orange', 'orange'],
+    ['on-honey-soft', 'honey-soft'],
+    ['on-honey-soft', 'surface'],
+    ['on-honey', 'honey'],
     ['on-brand', 'brand'],
     ['error', 'surface'],
     ['on-error', 'error'],
@@ -138,11 +139,31 @@ describe('large amounts', () => {
 describe('the drawings', () => {
   it('the logo files are the logo of the page', () => {
     for (const file of filesLike('public/brand/*.svg'))
-      for (const shape of [shapes.tray, ...shapes.slices]) expect(read(file), file).toContain(shape);
+      for (const shape of [...Object.values(bee), trail, ...letters.map(({ d }) => d)])
+        expect(read(file), file).toContain(`"${shape}"`);
   });
 
-  it('the tab has the same cart, with a simpler wheel that can still be seen at 16 pixels', () => {
-    expect(read('src/app/icon.svg')).toContain(shapes.tray);
+  it('the tab has the same bee, on a hill in place of her leaf', () => {
+    const { leaf: _leaf, leafVein: _vein, leafSideVeins: _sideVeins, ...herself } = bee;
+    for (const shape of Object.values(herself)) expect(read('src/app/icon.svg')).toContain(`"${shape}"`);
+  });
+
+  it('the logo files stand still for people who asked for less movement', () => {
+    for (const file of filesLike('public/brand/*.svg'))
+      expect(read(file), file).toMatch(/prefers-reduced-motion:reduce\)\{\*\{animation:none/);
+  });
+
+  it.each([
+    [5, 30],
+    [100, 30],
+    [101, 30.3],
+    [-200, 60],
+    [300, 90],
+    [2000, 90],
+  ])('the bee flies %i pixels at most %i high, and lands where she stands', (distance, height) => {
+    const heights = flightOver(distance).map(({ transform }) => Number.parseFloat(`${transform}`.slice(11)));
+    expect(Math.min(...heights)).toBeCloseTo(-height);
+    expect([heights.at(0), heights.at(-1)].map(Math.abs as (value?: number) => number)).toEqual([0, 0]);
   });
 
   it('every icon is in the sprite', () => {

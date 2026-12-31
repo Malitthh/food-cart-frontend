@@ -70,6 +70,7 @@ export const AREAS: Partial<Record<Role, Area>> = {
 export const FAVOURITES: Entry = { href: '/favourites', label: 'Favourites', icon: 'heart' };
 export const ORDERS: Entry = { href: '/orders', label: 'Orders', icon: 'receipt' };
 export const MENUS: Entry = { href: '/menus', label: 'Menus', icon: 'pot' };
+export const MY_MENUS: Entry = { href: '/my-menus', label: 'My menus', icon: 'pot' };
 export const BASKET: Entry = { href: '/basket', label: 'Basket', icon: 'basket' };
 
 /** Guests can shop too. They sign in when they pay, or when they want to keep something. */

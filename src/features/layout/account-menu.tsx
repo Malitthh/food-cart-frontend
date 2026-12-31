@@ -8,10 +8,10 @@ import { cx } from '@/lib/cx';
 import { ROLE_NAMES } from '@/lib/labels';
 import { Icon } from '@/ui/icon';
 import { useDismiss } from '@/ui/use-dismiss';
-import { AREAS, type Entry, FAVOURITES, ORDERS } from './menu';
+import { AREAS, type Entry, FAVOURITES, MY_MENUS, ORDERS } from './menu';
 import { SignOutButton } from './sign-out';
 
-const BUYER: Entry[] = [{ ...ORDERS, label: 'My orders' }, FAVOURITES];
+const BUYER: Entry[] = [{ ...ORDERS, label: 'My orders' }, MY_MENUS, FAVOURITES];
 const BUSINESS: Entry = { href: '/business', label: 'Business details', icon: 'kitchen' };
 
 /** Somebody at work goes to the shop from here, and back. */
