@@ -1,0 +1,75 @@
+# Design
+
+How Pipcart looks, and why. Read this before you add a screen.
+
+## The idea
+
+A market stall, not a warehouse shelf. The food is the colourful thing, so everything around it is quiet: white ground, few lines, no decoration.
+
+**The logo** is a hand cart whose wheel is a slice of orange. The pips in the slice gave the shop its name. The wheel is the only thing that plays: it rolls in once when you arrive, turns when you point at it, and rolls while a page is loading.
+
+## Colours
+
+Beetroot leads, orange points. Both come from the stall too.
+
+| Role      | Light     | Dark      | Use it for                                                             |
+| --------- | --------- | --------- | ---------------------------------------------------------------------- |
+| `brand`   | `#8a1148` | `#79003d` | The band with the categories                                           |
+| `primary` | `#8d124b` | `#ffa8c2` | The one thing to do next, links, what is chosen                        |
+| `orange`  | `#f57c14` | `#f57c14` | The wheel, the count on the basket, stars, the button on the big photo |
+| `leaf`    | `#2b7131` | `#80c682` | Done, free, delivered                                                  |
+| `error`   | `#c22923` | `#ffa498` | Something needs a change                                               |
+| `tile`    | `#f5f3ef` | `#f5f3ef` | Behind every photo, the same in both themes                            |
+
+- Text on orange is always dark. White on orange cannot be read.
+- Colour never says something alone. A word or a sign says it too.
+- A new colour starts in `scripts/make-theme.mjs`, then run `npm run theme`. A test measures every pair of text and ground: at least 4.5 to 1.
+
+## Type
+
+**Yaldevi** for headings and large prices: a little uneven, like a hand-written price tag. **Figtree** for everything else, because small numbers stay clear. Numbers in columns have equal width.
+
+## Pictures and signs
+
+- A photo shows a real product or a dish. It is square, on the `tile` colour, and fills its tile. Dishes are 4 to 3.
+- Categories and buttons have a drawn sign, all from one set: [Phosphor](https://phosphoricons.com), bold.
+- No photo yet? A quiet tile with a sign, never a picture of something else.
+- Each photo has its source and licence in [the credits](../public/pictures/CREDITS.md). A test fails without one.
+
+## Movement
+
+Movement answers a question: _did it work, where did it go, is it still busy?_ If it answers none, leave it out.
+
+- 150 ms for a press, 200 ms for something small, 300 ms for a panel or a page. All times are in `src/styles/motion.css`.
+- Only position and transparency move, so old phones keep up.
+- Nothing repeats, except the cart while you wait.
+- Adding food moves nothing across the screen. The button turns into a counter, and the count in the header changes.
+- People who asked their device for less movement get none.
+
+## Two kinds of screens
+
+|            | Shop                                   | Work areas                                                   |
+| ---------- | -------------------------------------- | ------------------------------------------------------------ |
+| Who        | Customers, restaurants                 | Farmers, drivers, office, admin                              |
+| Want       | To look around and decide              | To finish the next task                                      |
+| So         | Large photos, space, one strong button | A side menu, dense tables, numbers in line                   |
+| On a phone | A bar at the bottom                    | Each row of a table becomes a small card with its own labels |
+
+The driver has one more rule: one stop at a time, large letters, one button. They hold a box in the other hand.
+
+## Words
+
+- Say what happens: "Order for $13.24", not "Submit".
+- Say what a person can do: "Gold Coast has no Farm Strawberry today. You can still have it all."
+- Do not choose for people. When food must come from farther away, each way shows its time and its price, and none is ticked.
+- Food facts are facts. We show calories and never call a food good or bad.
+- An unknown value is a dash, never a zero.
+- Before something is lost, say its name and what will happen.
+
+## Before you call a screen done
+
+1. It works at 320 px and at 1920 px, and you looked at both.
+2. You used it with the keyboard alone, and you always saw where you were.
+3. The empty list, the slow answer and the error each have words and a next step.
+4. A form that fails keeps what was typed and jumps to the first wrong field.
+5. It is in `e2e/support/pages.ts`.

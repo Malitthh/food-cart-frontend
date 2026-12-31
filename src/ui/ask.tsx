@@ -41,7 +41,7 @@ function AskForm<T extends z.ZodType>({ onClose, schema, send, submit, isDanger,
       {children(errors)}
       <div className="flex flex-wrap justify-end gap-3">
         <Button look="text" onClick={onClose}>
-          Close
+          {isDanger ? 'No, go back' : 'Go back'}
         </Button>
         <Button type="submit" look={isDanger ? 'danger' : 'filled'} busy={isBusy}>
           {submit}

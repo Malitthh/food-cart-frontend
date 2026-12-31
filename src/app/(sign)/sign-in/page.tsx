@@ -13,10 +13,14 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <h1 className="text-title">Welcome back</h1>
-      <p className="mt-2 mb-8 text-ink-soft empty:mb-0">
-        {params.why === 'favourite' && 'Sign in to keep your favourites. We bring you back to the product.'}
-      </p>
-      <SignInForm next={next} />
+      {params.why === 'favourite' && (
+        <p className="mt-2 text-ink-soft">
+          Sign in to keep your favourites. We bring you back to the product.
+        </p>
+      )}
+      <div className="mt-8">
+        <SignInForm next={next} />
+      </div>
       {accounts.length > 0 && <DemoList accounts={accounts} next={next} />}
     </>
   );

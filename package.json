@@ -4,7 +4,7 @@
   "private": true,
   "description": "Pipcart, a web shop for fresh food in Brisbane, Australia",
   "engines": {
-    "node": ">=22"
+    "node": "^22.22.2 || >=24.15.0"
   },
   "scripts": {
     "demo": "node scripts/demo.mjs",

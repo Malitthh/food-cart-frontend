@@ -32,7 +32,7 @@ export function CloseAccount() {
         onClose={() => setOpen(false)}
         title="Close your account for ever?"
         schema={closeForm}
-        submit="Yes, close it"
+        submit="Yes, close my account"
         isDanger
         send={async (values) => {
           await api.closeAccount(values);

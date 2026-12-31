@@ -21,12 +21,13 @@ export function wayTitle({ kind, warehouse, from }: Way): string {
   return `From ${warehouse.name}${from ? ` and ${from.name}` : ''}`;
 }
 
+/** A hard space before `km`, so a line never ends with the bare number. */
 export function wayText({ kind, warehouse, from, km, transferKm }: Way): string {
   if (kind === 'transfer' && from) {
-    const first = `${from.name} sends the missing food ${transferKm} km to ${warehouse.name}.`;
-    return `${first} From there it is ${km} km to you.`;
+    const first = `${from.name} sends the missing food ${transferKm}\u00a0km to ${warehouse.name}.`;
+    return `${first} From there it is ${km}\u00a0km to you.`;
   }
-  return `It is ${km} km to you.`;
+  return `It is ${km}\u00a0km to you.`;
 }
 
 /** "Brisbane has no Salmon today." or "Brisbane has 1 of the 3 Salmon you want." */
@@ -38,5 +39,5 @@ export const missingText = ({ name, wanted, here }: Quote['missing'][number], wa
 /** Where an order comes from, for the page of the order. */
 export const sourceText = ({ warehouse, from, km }: Pick<Order, 'warehouse' | 'from' | 'km'>) =>
   from
-    ? `From our ${warehouse.name} warehouse, ${km} km away. Some of it comes from ${from.name} first.`
-    : `From our ${warehouse.name} warehouse, ${km} km away.`;
+    ? `From our ${warehouse.name} warehouse, ${km}\u00a0km away. Some of it comes from ${from.name} first.`
+    : `From our ${warehouse.name} warehouse, ${km}\u00a0km away.`;

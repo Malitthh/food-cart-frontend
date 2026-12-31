@@ -113,11 +113,11 @@ test.describe('R3 closing an account', () => {
     const ask = page.getByRole('dialog', { name: 'Close your account for ever?' });
     const password = ask.getByRole('textbox', { name: 'Your password' });
     await password.fill('not my password');
-    await ask.getByRole('button', { name: 'Yes, close it' }).click();
+    await ask.getByRole('button', { name: 'Yes, close my account' }).click();
     await expect(password).toBeFocused();
     await expect(password).toHaveAccessibleDescription('This is not your password');
     await password.fill(PASSWORD);
-    await ask.getByRole('button', { name: 'Yes, close it' }).click();
+    await ask.getByRole('button', { name: 'Yes, close my account' }).click();
     await expect(page).toHaveURL(/localhost:\d+\/$/);
     await expect(page.getByRole('link', { name: 'Sign in' }).first()).toBeVisible();
 

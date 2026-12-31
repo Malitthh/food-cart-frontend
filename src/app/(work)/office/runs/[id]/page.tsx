@@ -20,8 +20,8 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         {run.status === 'planned' && <DeleteRun id={run.id} number={run.number} />}
       </PageHead>
       <p className="mb-6 text-lg">
-        {run.driver.name} takes {run.vehicle.plate} from {run.warehouse.name}, {timeName(run, new Date())}.
-        About {run.km} km to {homes} {homes === 1 ? 'home' : 'homes'}.
+        {timeName(run, new Date())}. {run.driver.name} takes {run.vehicle.plate} from {run.warehouse.name},
+        about {run.km} km to {homes} {homes === 1 ? 'home' : 'homes'}.
       </p>
       <section aria-labelledby="stops" className="max-w-3xl">
         <h2 id="stops" className="mb-3 text-heading">

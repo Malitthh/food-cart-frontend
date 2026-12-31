@@ -46,7 +46,7 @@ export function PlanRun({ orders, drivers, vehicles, now }: Props) {
   return (
     <section aria-labelledby={id} className="border-t border-line pt-5">
       <h2 id={id} className="text-heading">
-        {first.warehouse.name}, {timeName(first.delivery, now)}
+        {timeName(first.delivery, now)}, from {first.warehouse.name}
       </h2>
       <form {...form} className="mt-3 grid gap-x-12 gap-y-5 lg:grid-cols-[1.5fr_1fr]">
         <ul className="grid content-start gap-2">

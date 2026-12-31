@@ -35,10 +35,10 @@ describe('R2 the customer chooses the way, not the shop', () => {
     ]);
     expect(wayTitle(next)).toBe('All from Ipswich');
     expect(wayText(transfer)).toBe(
-      'Ipswich sends the missing food 38 km to Brisbane. From there it is 8 km to you.',
+      'Ipswich sends the missing food 38\u00a0km to Brisbane. From there it is 8\u00a0km to you.',
     );
     expect(sourceText({ warehouse: { ...BRISBANE, lat: 0, lng: 0 }, from: null, km: 8 })).toBe(
-      'From our Brisbane warehouse, 8 km away.',
+      'From our Brisbane warehouse, 8\u00a0km away.',
     );
   });
 });
