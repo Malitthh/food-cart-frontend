@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type { RecipeInList } from '@/api/schemas';
 import { kcalText } from '@/lib/amounts';
+import { formatMoney } from '@/lib/money';
 import { Icon } from '@/ui/icon';
 import { Photo } from '@/ui/photo';
 import { toggleDish, useMenu } from './store';
@@ -33,11 +34,12 @@ export function DishCard({
   query?: string;
   eager?: boolean;
 }) {
-  const { id, name, image, minutes, summary, vegetarian, kcal } = dish;
+  const { id, name, image, minutes, summary, vegetarian, kcal, costCents } = dish;
   return (
     <article className="relative flex h-full flex-col">
       <Photo
         image={image}
+        shape="dish"
         eager={eager}
         sizes="(min-width: 1280px) 20vw, (min-width: 640px) 30vw, 90vw"
         className="w-full rounded-lg"
@@ -50,6 +52,7 @@ export function DishCard({
       <p className="mt-0.5 text-[0.9375rem] text-ink-soft">{summary}</p>
       <p className="mt-1.5 mb-3 text-[0.9375rem] tabular-nums">
         {[`${minutes} min`, kcalText(kcal), vegetarian && 'vegetarian'].filter(Boolean).join(', ')}
+        {costCents !== null && <span className="block">About {formatMoney(costCents)} a plate</span>}
       </p>
       <div className="relative z-10 mt-auto w-fit">
         <DishButton dish={dish} />

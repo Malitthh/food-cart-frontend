@@ -367,6 +367,10 @@ export const recipeInList = z.object({
   contains: z.array(z.enum(ALLERGENS)),
   /** One person, normal portion. */
   kcal: nutrient,
+  /** The food on one plate at our prices. Null when nobody sells one of the foods. */
+  costCents: cents.nullable(),
+  /** What one plate of something close costs when somebody else cooks, and who says so. */
+  eatingOut: z.object({ cents, dish: z.string(), source: z.string(), url: z.url() }),
 });
 const ingredient = z.object({
   food: z.string(),
@@ -391,7 +395,12 @@ export const menuBasket = z.object({
   ),
   missing: z.array(z.object({ food: z.string(), name: z.string() })),
   atHome: z.array(ingredient.omit({ about: true })),
+  /** What the packs cost. */
   goodsCents: cents,
+  /** The part of it that ends up on the plates. Null when nobody sells one of the foods. */
+  costCents: cents.nullable(),
+  eatingOutCents: cents,
+  savedCents: cents.nullable(),
 });
 
 const sold = { goodsCents: cents };

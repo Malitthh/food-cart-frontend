@@ -11,6 +11,7 @@ import { Button, IconButton } from '@/ui/button';
 import { Notice } from '@/ui/notice';
 import { NutritionTable } from '@/ui/nutrition-table';
 import { Photo } from '@/ui/photo';
+import { EatingOut } from './eating-out';
 import { putMenuInBasket } from './put-in-basket';
 import { type Menu, toggleDish } from './store';
 
@@ -157,6 +158,7 @@ export function MenuPanel({ menu, dishes, shelf }: Props) {
             )}
             {problem && <Notice>{problem}</Notice>}
             {needs && <Needs needs={needs} isOld={isOld} />}
+            {needs && !isOld && <EatingOut needs={needs} dishes={dishes} />}
           </div>
           <div className="mt-4 grid gap-3 border-t border-line pt-4 empty:hidden">
             {needs && needs.items.length > 0 && (

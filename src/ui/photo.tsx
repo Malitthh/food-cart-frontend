@@ -3,13 +3,25 @@ import { cx } from '@/lib/cx';
 import { hasPicture, pictureOf } from '@/lib/pictures';
 import { Icon } from './icon';
 
-type Props = { image: string; sizes: string; className?: string; eager?: boolean };
+const SHAPES = {
+  food: { width: 1000, height: 1000, className: 'aspect-square' },
+  dish: { width: 1200, height: 900, className: 'aspect-4/3' },
+};
 
-/** A square studio photo that fills its tile. The name stands beside it, so the picture itself stays silent. */
-export function Photo({ image, sizes, className, eager }: Props) {
+type Props = {
+  image: string;
+  sizes: string;
+  shape?: keyof typeof SHAPES;
+  className?: string;
+  eager?: boolean;
+};
+
+/** A studio photo that fills its tile. The name stands beside it, so the picture itself stays silent. */
+export function Photo({ image, sizes, shape = 'food', className, eager }: Props) {
+  const { width, height, className: ratio } = SHAPES[shape];
   if (!hasPicture(image)) {
     return (
-      <span className={cx('grid aspect-square place-items-center bg-tile text-on-tile', className)}>
+      <span className={cx('grid place-items-center bg-tile text-on-tile', ratio, className)}>
         <Icon name="no-photo" size={28} />
       </span>
     );
@@ -18,11 +30,11 @@ export function Photo({ image, sizes, className, eager }: Props) {
     <Image
       src={pictureOf(image)}
       alt=""
-      width={1000}
-      height={1000}
+      width={width}
+      height={height}
       sizes={sizes}
       loading={eager ? 'eager' : 'lazy'}
-      className={cx('aspect-square object-cover', className)}
+      className={cx('bg-tile object-cover', ratio, className)}
     />
   );
 }

@@ -2,7 +2,7 @@
 :root {
   --brand: light-dark(#8a1148, #79003d);
   --on-brand: #ffffff;
-  --tile: light-dark(#f4f6fb, #e6e8ec);
+  --tile: #f5f3ef;
   --on-tile: light-dark(#5d5e62, #5d5e62);
   --heart: light-dark(#8a1148, #8a1148);
   --orange: light-dark(#f57c14, #f57c14);

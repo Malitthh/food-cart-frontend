@@ -35,6 +35,7 @@ const wholeNumber = (max: number) =>
     .pipe(z.number().max(max, `Enter at most ${max.toLocaleString('en-US')}`));
 
 const MAX_STOCK = 100_000;
+const MAX_PACK = 50_000;
 export const REASON_LENGTH = { min: 3, max: 200 };
 
 export const signInForm = z.object({ email, password: z.string().min(1, 'Enter your password') });
@@ -147,7 +148,7 @@ export const productForm = z
     ),
     bulkCents: orEmpty(money),
     food: orEmpty(z.string()),
-    packAmount: orEmpty(wholeNumber(MAX_STOCK).pipe(z.number().min(1, 'Enter at least 1'))),
+    packAmount: orEmpty(wholeNumber(MAX_PACK).pipe(z.number().min(1, 'Enter at least 1'))),
   })
   .superRefine(({ bulkFrom, bulkCents, food, packAmount }, context) => {
     needBoth(

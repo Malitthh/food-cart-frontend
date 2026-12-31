@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { cache } from 'react';
 import { PORTIONS, type Recipe } from '@/api/schemas';
 import { getApi, orNotFound } from '@/api/server';
+import { getShelf } from '@/features/area/server';
 import { DishButton } from '@/features/menus/dish-card';
+import { EatingOut } from '@/features/menus/eating-out';
 import { PrintButton } from '@/features/menus/print-button';
 import { RecipeServings } from '@/features/menus/recipe-servings';
 import { aboutText, amountText, containsText, MAX_PEOPLE, MEAL_NAMES, peopleText } from '@/lib/amounts';
@@ -46,6 +48,9 @@ function Amounts({ rows }: { rows: Recipe['ingredients'] }) {
 
 export default async function RecipePage(props: Props) {
   const recipe = await recipeOf(props);
+  const [api, shelf] = await Promise.all([getApi(), getShelf()]);
+  const { id: recipeId, people: eaters, portion: size } = recipe;
+  const needs = await api.menuBasket([{ recipeId, people: eaters, portion: size }], shelf?.id ?? null);
   const { name, meal, minutes, summary, image, contains, people, portion } = recipe;
   return (
     <div className="wrap max-w-6xl pt-6">
@@ -57,6 +62,7 @@ export default async function RecipePage(props: Props) {
       <div className="mt-4 grid gap-x-14 gap-y-6 md:grid-cols-[1fr_1.3fr]">
         <Photo
           image={image}
+          shape="dish"
           eager
           sizes="(min-width: 768px) 28rem, 90vw"
           className="max-h-[44svh] w-full rounded-lg md:max-h-none print:hidden"
@@ -93,6 +99,7 @@ export default async function RecipePage(props: Props) {
               <Amounts rows={recipe.atHome} />
             </section>
           )}
+          <EatingOut needs={needs} dishes={[recipe]} />
         </div>
         <div className="grid gap-10">
           <section aria-labelledby="steps">

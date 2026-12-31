@@ -7,6 +7,7 @@ import { colourAt } from './colour.mjs';
 
 const BEET = '#8a1148';
 const ORANGE = '#f57c14';
+const BACKDROP = '#f5f3ef';
 
 const SEEDS = {
   beet: { hue: 0, chroma: 0.16 },
@@ -53,8 +54,8 @@ export function themeCss() {
     ':root {',
     role('brand', BEET, tone('beet', 25)),
     '  --on-brand: #ffffff;',
-    // Under every product photograph. Pale in the dark theme too, or a dark eggplant would disappear.
-    role('tile', tone('neutral', 97), tone('neutral', 92)),
+    // The backdrop of the photographs, so a tile without one looks like its neighbours in both themes.
+    `  --tile: ${BACKDROP};`,
     role('on-tile', tone('neutral', 40), tone('neutral', 40)),
     // On that tile, so the same in both themes.
     role('heart', BEET, BEET),
