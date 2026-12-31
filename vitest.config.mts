@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
+import { pictureNames } from './scripts/picture-names.mjs';
 
 const path = (name: string) => fileURLToPath(new URL(name, import.meta.url));
 
@@ -8,6 +9,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: { alias: { '@': path('src') } },
   test: {
+    env: pictureNames,
     restoreMocks: true,
     unstubGlobals: true,
     projects: [

@@ -1,51 +1,35 @@
-/** The photographs of food in public/pictures. The keys are those of the back end. */
-export const PICTURES = [
-  'apple',
-  'avocado',
-  'banana',
-  'beef-steak',
-  'blueberry',
-  'bread',
-  'broccoli',
-  'brown-rice',
-  'butter',
-  'capsicum',
-  'carrot',
-  'cheese',
-  'coconut',
-  'cucumber',
-  'eggplant',
-  'eggs',
-  'garlic',
-  'grapes',
-  'kale',
-  'kiwi',
-  'lemon',
-  'mango',
-  'milk',
-  'mushroom',
-  'onion',
-  'orange',
-  'peach',
-  'pear',
-  'pineapple',
-  'potato',
-  'salmon-fillet',
-  'strawberry',
-  'sweet-corn',
-  'sweet-potato',
-  'tomato',
-  'watermelon',
-];
+import type { Category } from '@/api/schemas';
 
-/** The photographs of dishes. Their keys are the ids of the recipes, and they are wider than high. */
-export const DISHES: string[] = [];
+const listOf = (names: string | undefined) => (names ?? '').split(',').filter(Boolean);
 
-/** What the back end stores for a product without a photograph. It shows as an icon. */
+/** The photographs of food in public/pictures. Their names are the keys of the back end. */
+export const PICTURES = listOf(process.env.PICTURES);
+
+/** The photographs of dishes in public/pictures/dishes. Their names are the ids of the recipes. */
+export const DISHES = listOf(process.env.DISHES);
+
+/** What the back end stores for a product without a photograph. */
 export const NO_PICTURE = 'basket';
 
+export const pictureOf = (key: string) => `/pictures/${DISHES.includes(key) ? 'dishes/' : ''}${key}.webp`;
 export const hasPicture = (key: string) => PICTURES.includes(key) || DISHES.includes(key);
-export const pictureOf = (key: string) => `/pictures/${key}.webp`;
+
+/** A line of an order knows its picture and not its category. This helps until the photo is there. */
+const CATEGORIES_OF: Record<string, Category> = {
+  'brown-rice': 'grains-flour',
+  'wholemeal-flour': 'grains-flour',
+  prawns: 'fish',
+  'white-fish-fillet': 'fish',
+  'lamb-chops': 'meat',
+  'beef-mince': 'meat',
+  turmeric: 'spices',
+  paprika: 'spices',
+  cumin: 'spices',
+  'curry-powder': 'spices',
+};
+
+export const signFor = (key: string, category?: Category): Category | typeof NO_PICTURE =>
+  category ?? CATEGORIES_OF[key] ?? NO_PICTURE;
 
 /** "sweet-corn" -> "Sweet corn". */
 export const pictureName = (key: string) =>

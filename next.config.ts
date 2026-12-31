@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { pictureNames } from './scripts/picture-names.mjs';
 
 const TWO_YEARS_S = 2 * 365 * 24 * 60 * 60;
 
@@ -17,6 +18,7 @@ const isProduction = process.env.NODE_ENV === 'production';
 const config: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
+  env: pictureNames,
   experimental: { agentUpgrade: false, authInterrupts: true },
   headers: async () => [
     { source: '/(.*)', headers: isProduction ? [...securityHeaders, onlyHttps] : securityHeaders },

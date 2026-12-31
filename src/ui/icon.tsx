@@ -28,7 +28,6 @@ export type IconName =
   | 'edit'
   | 'lock'
   | 'all'
-  | 'no-photo'
   | 'home'
   | 'heart'
   | 'heart-full'
@@ -53,7 +52,7 @@ export type IconName =
  * Phosphor, bold weight, for the whole product.
  * Decoration only: the words next to it, or the button's label, say what it means.
  */
-export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
+export function Icon({ name, size = 22 }: { name: IconName; size?: number | string }) {
   return (
     <svg width={size} height={size} fill="currentColor" aria-hidden="true" className="shrink-0">
       <use href={`/icons.svg#${name}`} />

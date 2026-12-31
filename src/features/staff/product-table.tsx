@@ -46,7 +46,12 @@ export function ProductTable({ products, caption, withFarm, actions }: Props) {
           <tr key={product.id}>
             <th scope="row">
               <span className="flex items-center gap-3">
-                <Photo image={product.image} sizes="44px" className="size-11 rounded-sm" />
+                <Photo
+                  image={product.image}
+                  category={product.category}
+                  sizes="44px"
+                  className="size-11 rounded-sm"
+                />
                 <span>
                   {product.name}
                   <span className="block text-[0.875rem] font-normal text-ink-soft">{product.unit}</span>

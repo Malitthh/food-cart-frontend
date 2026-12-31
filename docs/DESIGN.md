@@ -31,9 +31,10 @@ Beetroot leads, orange points. Both come from the stall too.
 
 ## Pictures and signs
 
-- A photo shows a real product or a dish. It is square, on the `tile` colour, and fills its tile. Dishes are 4 to 3.
+- A photo shows a real product or a dish. It is square, on the `tile` colour, and never cut off, at no size. Dishes are 4 to 3.
 - Categories and buttons have a drawn sign, all from one set: [Phosphor](https://phosphoricons.com), bold.
-- No photo yet? A quiet tile with a sign, never a picture of something else.
+- No photo yet? A quiet tile with the sign of the category, never a picture of something else.
+- A new photo gets the name of the key in the back end: `public/pictures/prawns.webp`, or `public/pictures/dishes/pumpkin-soup.webp`. The next build finds it.
 - Each photo has its source and licence in [the credits](../public/pictures/CREDITS.md). A test fails without one.
 
 ## Movement

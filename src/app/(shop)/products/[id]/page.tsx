@@ -85,9 +85,10 @@ export default async function ProductPage({ params, searchParams }: Props) {
           <SharedPhoto
             id={product.id}
             image={product.image}
+            category={product.category}
             eager
             sizes="(min-width: 1024px) 34rem, 90vw"
-            className="mx-auto max-h-[44svh] w-full rounded-lg object-cover sm:max-h-[60svh] lg:max-h-none"
+            className="mx-auto max-h-[44svh] w-full rounded-lg sm:max-h-[60svh] lg:max-h-none"
           />
           {buyer && <Heart product={product} className="absolute top-2 right-2" />}
         </div>
