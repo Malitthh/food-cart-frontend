@@ -800,7 +800,7 @@
       padding-block: 1rem;
       border-bottom: 1px solid var(--outline-soft);
     }
-    .stack-table :is(tbody th, td) {
+    .stack-table :is(tbody th, td, .num) {
       padding: 0;
       border: 0;
       text-align: left;
