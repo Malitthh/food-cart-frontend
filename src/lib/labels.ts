@@ -50,6 +50,8 @@ export const PRODUCT_NAMES: Record<ProductStatus, string> = {
   draft: 'Waiting',
   approved: 'In the shop',
   rejected: 'Not accepted',
+  offered: 'Pipcart asks',
+  declined: 'Declined',
 };
 
 export const TRANSFER_NAMES: Record<TransferStatus, string> = {

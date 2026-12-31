@@ -80,7 +80,7 @@ const COLUMNS: Record<Column, Cell> = {
     cell: ({ status, rejectionReason }) => (
       <>
         <ProductTag status={status} />
-        {status === 'rejected' && rejectionReason && (
+        {(status === 'rejected' || status === 'declined') && rejectionReason && (
           <span className="under max-w-52">{rejectionReason}</span>
         )}
       </>

@@ -52,6 +52,7 @@ describe('R8 an unknown value never looks like zero', () => {
 
   it('says what is in the food, and never that something is not in it', () => {
     expect(containsText(['egg', 'gluten', 'milk'])).toBe('Contains egg, gluten and milk');
+    expect(containsText(['mollusc'])).toBe('Contains molluscs');
     expect(containsText([])).toBeNull();
     expect(containsText(null)).toBeNull();
   });

@@ -14,14 +14,15 @@ export const CATEGORIES = [
   'spices',
 ] as const;
 export const ORDER_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'] as const;
-export const PRODUCT_STATUSES = ['draft', 'approved', 'rejected'] as const;
+/** The last two are about food that Pipcart asks a farm for: nobody has answered yet, or the farmer said no. */
+export const PRODUCT_STATUSES = ['draft', 'approved', 'rejected', 'offered', 'declined'] as const;
 export const VEHICLE_TYPES = ['bike', 'van', 'lorry'] as const;
 export const VEHICLE_STATUSES = ['free', 'on-delivery', 'off-road'] as const;
 export const WINDOWS = ['08-11', '11-14', '14-17', '17-20'] as const;
 export const MEALS = ['breakfast', 'lunch', 'dinner'] as const;
 export const PORTIONS = ['small', 'normal', 'large'] as const;
 export const FOOD_UNITS = ['g', 'ml', 'piece'] as const;
-export const ALLERGENS = ['egg', 'fish', 'gluten', 'milk', 'shellfish', 'soy'] as const;
+export const ALLERGENS = ['egg', 'fish', 'gluten', 'milk', 'mollusc', 'shellfish', 'soy'] as const;
 export const WAY_KINDS = ['near', 'next', 'transfer'] as const;
 export const TRANSFER_STATUSES = ['planned', 'on-the-way', 'received', 'cancelled'] as const;
 export const RUN_STATUSES = ['planned', 'driving', 'done'] as const;

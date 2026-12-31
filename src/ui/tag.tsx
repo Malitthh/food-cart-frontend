@@ -36,7 +36,13 @@ const ORDER_TONES: Record<OrderStatus, Tone> = {
   delivered: 'good',
   cancelled: 'quiet',
 };
-const PRODUCT_TONES: Record<ProductStatus, Tone> = { draft: 'waiting', approved: 'good', rejected: 'bad' };
+const PRODUCT_TONES: Record<ProductStatus, Tone> = {
+  draft: 'waiting',
+  approved: 'good',
+  rejected: 'bad',
+  offered: 'waiting',
+  declined: 'quiet',
+};
 const VEHICLE_TONES: Record<VehicleStatus, Tone> = {
   free: 'good',
   'on-delivery': 'moving',

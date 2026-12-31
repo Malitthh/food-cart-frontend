@@ -12,7 +12,7 @@ import { leave } from './leave';
 export function CloseAccount() {
   const [isOpen, setOpen] = useState(false);
   return (
-    <section aria-labelledby="close" className="max-w-prose border-t border-line pt-8">
+    <section aria-labelledby="close">
       <h2 id="close" className="text-heading">
         Close my account
       </h2>

@@ -52,7 +52,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   });
   const now = new Date();
   return (
-    <div className="wrap max-w-5xl pt-8">
+    <div className="wrap [--measure:72rem] pt-8">
       <h1 className="mb-3 text-title">My orders</h1>
       {data.length === 0 ? (
         <Empty

@@ -53,7 +53,7 @@ export default async function RecipePage(props: Props) {
   const needs = await api.menuBasket([{ recipeId, people: eaters, portion: size }], shelf?.id ?? null);
   const { name, meal, minutes, summary, image, contains, people, portion } = recipe;
   return (
-    <div className="wrap max-w-6xl pt-6">
+    <div className="wrap [--measure:72rem] pt-6">
       <p className="print:hidden">
         <Link href="/menus" className="font-semibold text-primary hover:underline">
           Menus

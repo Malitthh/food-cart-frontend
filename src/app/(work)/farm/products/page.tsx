@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { toQuery } from '@/api/client';
-import { PRODUCT_STATUSES } from '@/api/schemas';
+import { PRODUCT_STATUSES, type ProductStatus } from '@/api/schemas';
 import { getApi } from '@/api/server';
 import { ProductTable } from '@/features/staff/product-table';
 import { PRODUCT_NAMES } from '@/lib/labels';
@@ -15,6 +15,7 @@ import { Tabs } from '@/ui/tabs';
 export const metadata: Metadata = { title: 'My products' };
 
 const PATH = '/farm/products';
+const TABS: ProductStatus[] = ['draft', 'approved', 'rejected'];
 
 export default async function OwnProductsPage({ searchParams }: { searchParams: Promise<RawParams> }) {
   const params = await searchParams;
@@ -42,7 +43,7 @@ export default async function OwnProductsPage({ searchParams }: { searchParams: 
           label="State"
           entries={[
             { label: 'All', href: hrefOf({ status: undefined }), isActive: !status },
-            ...PRODUCT_STATUSES.map((entry) => ({
+            ...TABS.map((entry) => ({
               label: PRODUCT_NAMES[entry],
               href: hrefOf({ status: entry }),
               isActive: status === entry,
@@ -59,16 +60,19 @@ export default async function OwnProductsPage({ searchParams }: { searchParams: 
           products={result.data}
           caption="My products"
           columns={['yours', 'stock', 'sold', 'state']}
-          actions={(product) => (
-            <ButtonLink
-              href={`/farm/products/${product.id}`}
-              look="line"
-              small
-              aria-label={`Edit ${product.name}`}
-            >
-              Edit
-            </ButtonLink>
-          )}
+          actions={(product) =>
+            product.status !== 'offered' &&
+            product.status !== 'declined' && (
+              <ButtonLink
+                href={`/farm/products/${product.id}`}
+                look="line"
+                small
+                aria-label={`Edit ${product.name}`}
+              >
+                Edit
+              </ButtonLink>
+            )
+          }
         />
       )}
       <Pager {...result} hrefOf={(page) => hrefOf({ page })} />

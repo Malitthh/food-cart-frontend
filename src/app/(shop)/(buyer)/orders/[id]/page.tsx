@@ -22,7 +22,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const isNew = (await searchParams).placed === 'yes' && order.status === 'pending';
 
   return (
-    <div className="wrap max-w-6xl pt-8">
+    <div className="wrap [--measure:72rem] pt-8">
       <p>
         <Link href="/orders" className="font-semibold text-primary hover:underline">
           My orders

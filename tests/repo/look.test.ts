@@ -55,9 +55,8 @@ describe('the photographs', () => {
     expect(new Set(prints).size).toBe(all.length);
   });
 
-  it('are there for all food and dishes of the demo, apart from those we know about', () => {
-    const missing = [...demo.products, ...demo.recipes].filter((key) => !hasPicture(key));
-    expect(missing.filter((key) => !demo.withoutPicture.includes(key))).toEqual([]);
+  it('are there for all food and dishes of the demo', () => {
+    expect([...demo.products, ...demo.recipes].filter((key) => !hasPicture(key))).toEqual([]);
   });
 });
 
