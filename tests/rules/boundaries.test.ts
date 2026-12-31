@@ -330,7 +330,7 @@ const FORMS: Record<string, Row> = {
   },
   vehicleForm: {
     form: forms.vehicleForm,
-    good: { warehouseId: 'w1', plate: 'BC-09', make: 'Ford', model: 'T', type: 'van' },
+    good: { warehouseId: 'w1', plate: 'HD-09', make: 'Ford', model: 'T', type: 'van' },
     fields: {
       warehouseId: chosen('Choose a warehouse'),
       plate: text(4, 12),
