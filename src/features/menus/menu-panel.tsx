@@ -1,17 +1,19 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { messageOf } from '@/api/client';
 import type { MenuBasket, RecipeInList } from '@/api/schemas';
 import { useBasket } from '@/features/basket/store';
-import { amountText, energyText, kcalText, peopleText } from '@/lib/amounts';
+import { amountText, energyText, kcalText, leftText, peopleText } from '@/lib/amounts';
 import { formatMoney } from '@/lib/money';
-import { Button, IconButton } from '@/ui/button';
+import { Button, ButtonLink, IconButton } from '@/ui/button';
+import { Icon } from '@/ui/icon';
 import { Notice } from '@/ui/notice';
 import { NutritionTable } from '@/ui/nutrition-table';
 import { Photo } from '@/ui/photo';
-import { type Choice, foodsOf, totalOf } from './choice';
+import { type Choice, foodsOf, isInBasket, totalOf } from './choice';
 import { EatingOut } from './eating-out';
 import { putMenuInBasket } from './put-in-basket';
 import { bring, type Menu, toggleDish } from './store';
@@ -22,7 +24,9 @@ const productsText = (count: number) => `${count} ${count === 1 ? 'product' : 'p
 type ProductProps = { choice: Choice; onChange: (isIn: boolean) => void };
 
 /** Ticked, it comes along. The whole row is the label, so there is one large target. */
-function Product({ choice: { product, quantity, left, unit, isIn }, onChange }: ProductProps) {
+function Product({ choice, onChange }: ProductProps) {
+  const { product, quantity, needed, left, unit: measure, isIn } = choice;
+  const rest = isIn ? leftText({ unit: product.unit, quantity, needed, left, measure }) : null;
   return (
     <li>
       <label className="menu-product">
@@ -39,9 +43,7 @@ function Product({ choice: { product, quantity, left, unit, isIn }, onChange }: 
             {quantity} × {product.name}
           </span>
           , <span className="whitespace-nowrap">{product.unit}</span>
-          {left > 0 && isIn && (
-            <span className="block text-[0.9375rem] text-ink-soft">{amountText(left, unit)} left over</span>
-          )}
+          {rest && <span className="block text-[0.9375rem] text-ink-soft">{rest}</span>}
         </span>
         <span className="font-semibold tabular-nums">{formatMoney(product.priceCents * quantity)}</span>
       </label>
@@ -104,20 +106,23 @@ export function MenuPanel({ menu, dishes, shelf, found, choices }: Props) {
   const [isSending, setSending] = useState(false);
   const { people, portion } = menu;
   const wanted = choices.filter(({ isIn }) => isIn).length;
-  const isPut = inBasket.meals.some(({ recipeId }) => menu.recipeIds.includes(recipeId));
+  const meals = recipes.map((recipe) => {
+    const { id: recipeId, name } = recipe;
+    return { recipeId, name, people, portion, foods: foodsOf(recipe, choices) };
+  });
+  const isPut = wanted > 0 && isInBasket(meals, choices, inBasket);
+  const onward = useRef<HTMLAnchorElement>(null);
 
   const put = async () => {
     setSending(true);
-    const meals = recipes.map((recipe) => {
-      const { id: recipeId, name } = recipe;
-      return { recipeId, name, people, portion, foods: foodsOf(recipe, choices) };
-    });
     const text = await putMenuInBasket(meals, shelf).then(
       (done) => ({ text: done, isBad: false }),
       (error: unknown) => ({ text: messageOf(error), isBad: true }),
     );
     setNews(text);
-    setSending(false);
+    flushSync(() => setSending(false));
+    // The button is gone now, and the keyboard goes on at what took its place.
+    onward.current?.focus();
   };
 
   return (
@@ -150,7 +155,7 @@ export function MenuPanel({ menu, dishes, shelf, found, choices }: Props) {
                   </li>
                 ))}
               </ul>
-              {!isPut && (
+              {!isPut && !isOld && (
                 <p className="-mt-2 text-[0.9375rem] text-ink-soft">
                   {inBasket.lines.length === 0
                     ? 'Nothing is in your basket yet.'
@@ -180,20 +185,25 @@ export function MenuPanel({ menu, dishes, shelf, found, choices }: Props) {
                     <span>Food for {peopleText(people)}</span>
                     <span>{formatMoney(totalOf(choices))}</span>
                   </p>
-                  <Button busy={isSending} disabled={isOld || wanted === 0} onClick={put}>
-                    {wanted === 0 ? 'Choose a product' : `Add ${productsText(wanted)} to the basket`}
-                  </Button>
+                  {isPut ? (
+                    <>
+                      <p className="flex items-center gap-2 font-semibold text-leaf">
+                        <Icon name="check" size={20} />
+                        In your basket
+                      </p>
+                      <ButtonLink ref={onward} href="/basket" look="soft">
+                        See the basket
+                      </ButtonLink>
+                    </>
+                  ) : (
+                    <Button busy={isSending} disabled={isOld || wanted === 0} onClick={put}>
+                      {wanted === 0 ? 'Choose a product' : `Add ${productsText(wanted)} to the basket`}
+                    </Button>
+                  )}
                 </>
               )}
               <div role="status">
-                {news && !news.isBad && (
-                  <p className="text-[0.9375rem]">
-                    {news.text}{' '}
-                    <Link href="/basket" className="font-semibold text-primary underline">
-                      See the basket
-                    </Link>
-                  </p>
-                )}
+                {isPut && news && !news.isBad && <p className="text-[0.9375rem]">{news.text}</p>}
               </div>
               {news?.isBad && <Notice>{news.text}</Notice>}
             </div>

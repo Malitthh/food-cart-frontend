@@ -111,7 +111,7 @@ export function ProductForm({ product, terms, foods, farm = product?.farm.name, 
           defaultValue={product?.description}
           error={errors.description}
         />
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="field-row">
           <Select
             name="category"
             label="Category"
@@ -156,8 +156,8 @@ export function ProductForm({ product, terms, foods, farm = product?.farm.name, 
             error={errors.lowStockAt}
           />
         </div>
-        <fieldset className="grid gap-5 border-t border-line pt-5 sm:grid-cols-2">
-          <legend className="float-left font-head text-heading font-bold sm:col-span-2">
+        <fieldset className="field-row border-t border-line pt-5">
+          <legend className="float-left mb-3.5 font-head text-heading font-bold sm:col-span-2">
             Offer for restaurants
           </legend>
           <Field
@@ -181,8 +181,8 @@ export function ProductForm({ product, terms, foods, farm = product?.farm.name, 
             error={errors.bulkCents}
           />
         </fieldset>
-        <fieldset className="grid gap-5 border-t border-line pt-5 sm:grid-cols-2">
-          <legend className="float-left font-head text-heading font-bold sm:col-span-2">
+        <fieldset className="field-row border-t border-line pt-5">
+          <legend className="float-left mb-3.5 font-head text-heading font-bold sm:col-span-2">
             For our recipes
           </legend>
           <Select
@@ -206,7 +206,7 @@ export function ProductForm({ product, terms, foods, farm = product?.farm.name, 
             label={`How much is in it${food ? `, in ${PIECE[food.unit]}` : ''}`}
             optional
             inputMode="numeric"
-            hint="A bag of 1 kg has 1000 grams."
+            hint={`A bag of 1 kg has 1,000 grams. Up to ${shown(NUMBERS.pack.max)}.`}
             maxLength={digitsFor(NUMBERS.pack)}
             defaultValue={product?.packAmount ?? undefined}
             error={errors.packAmount}

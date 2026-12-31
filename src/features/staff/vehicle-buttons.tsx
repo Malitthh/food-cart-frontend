@@ -3,7 +3,7 @@
 import { api } from '@/api/browser';
 import { VEHICLE_TYPES, type Vehicle, type Warehouse } from '@/api/schemas';
 import { type FieldErrors, vehicleForm } from '@/lib/forms';
-import { LENGTHS } from '@/lib/limits';
+import { LENGTHS, lengthHint } from '@/lib/limits';
 import { AskButton } from '@/ui/ask-button';
 import { Button } from '@/ui/button';
 import { Confirm } from '@/ui/confirm';
@@ -17,7 +17,7 @@ type FieldsProps = { vehicle?: Vehicle; warehouses: Warehouses; errors: FieldErr
 
 function VehicleFields({ vehicle, warehouses, errors }: FieldsProps) {
   return (
-    <div className="grid gap-5 sm:grid-cols-2">
+    <div className="field-row">
       <Select
         name="warehouseId"
         label="Warehouse"
@@ -33,6 +33,7 @@ function VehicleFields({ vehicle, warehouses, errors }: FieldsProps) {
       <Field
         name="plate"
         label="Number plate"
+        hint={lengthHint(LENGTHS.plate)}
         maxLength={LENGTHS.plate.max}
         defaultValue={vehicle?.plate}
         error={errors.plate}

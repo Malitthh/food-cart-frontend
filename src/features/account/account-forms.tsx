@@ -5,7 +5,7 @@ import { useRef } from 'react';
 import { api } from '@/api/browser';
 import type { User } from '@/api/schemas';
 import { AddressFields } from '@/features/checkout/address-fields';
-import { addressForm, PASSWORD_HINT, passwordForm, profileForm } from '@/lib/forms';
+import { addressForm, PASSWORD_HINT, PHONE_HINT, passwordForm, profileForm } from '@/lib/forms';
 import { LENGTHS } from '@/lib/limits';
 import { Field, PasswordField } from '@/ui/field';
 import { Notice } from '@/ui/notice';
@@ -36,6 +36,7 @@ export function ProfileForm({ user }: { user: Pick<User, 'name' | 'phone' | 'ema
         name="phone"
         label="Mobile"
         type="tel"
+        hint={PHONE_HINT}
         optional
         autoComplete="tel"
         defaultValue={user.phone}

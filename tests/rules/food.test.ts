@@ -8,6 +8,7 @@ import {
   containsText,
   energyText,
   kcalText,
+  leftText,
   nutrientText,
   sumOf,
 } from '@/lib/amounts';
@@ -56,6 +57,24 @@ describe('R8 an unknown value never looks like zero', () => {
     expect(containsText([])).toBeNull();
     expect(containsText(null)).toBeNull();
   });
+});
+
+describe('R8 what is left over is said as people count it', () => {
+  it.each([
+    ['250 g', 1, 40, 210, 'g', '210 g left over'],
+    ['2 l', 1, 30, 1970, 'ml', '1.97 L left over'],
+    ['12 pack', 1, 100, 500, 'g', 'about 10 of 12 left over'],
+    ['12 pack', 2, 700, 500, 'g', 'about 10 of 24 left over'],
+    ['4 pack', 1, 32, 368, 'g', 'about 3¾ of 4 left over'],
+    ['1 piece', 1, 200, 250, 'g', 'about ½ left over'],
+    ['1 bunch', 1, 60, 190, 'g', 'about ¾ left over'],
+    ['2 pack', 1, 3, 97, 'g', 'nearly all left over'],
+    ['1 head', 1, 890, 10, 'g', null],
+    ['12 pack', 1, 600, 0, 'g', null],
+    ['1 tray', 1, 100, 100, 'g', null],
+  ] as const)('%s × %d, %d used', (unit, quantity, needed, left, measure, text) =>
+    expect(leftText({ unit, quantity, needed, left, measure })).toBe(text),
+  );
 });
 
 describe('R8 cooking is compared with eating out only when every price is known', () => {

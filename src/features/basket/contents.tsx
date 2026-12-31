@@ -131,8 +131,14 @@ function AreaQuestion() {
   );
 }
 
+type Props = {
+  onLeave?: () => void;
+  /** With room for two columns. The sheet scrolls its list between the title and the sum. */
+  isPage?: boolean;
+};
+
 /** The basket itself, the same in the side sheet and on its own page. */
-export function BasketContents({ onLeave }: { onLeave?: () => void }) {
+export function BasketContents({ onLeave, isPage = false }: Props) {
   const { count, checked, isChecking, problem, checkAgain, chooseWay, limit } = useBasketState();
 
   if (count === 0) {
@@ -174,41 +180,70 @@ export function BasketContents({ onLeave }: { onLeave?: () => void }) {
   const { quote, lines, way } = checked;
   const isStopped = lines.some((line) => stopsTheOrder(line.trouble));
   const isNear = quote.warehouse !== null && quote.warehouse.km <= quote.freeKm;
+  const list = (
+    <ul
+      className={cx('divide-y divide-line', isPage ? '*:first:pt-0' : 'pl-6')}
+      aria-label="Products in your basket"
+    >
+      {lines.map((line) => (
+        <Line key={line.productId} line={line} limit={limit} withOffers={limit > HOME_LIMIT} />
+      ))}
+    </ul>
+  );
+  const ways = <Ways quote={quote} chosen={way} onChoose={chooseWay} />;
+  const free = isNear && <FreeDelivery {...quote} />;
+  const sum = (
+    <>
+      {way ? (
+        <Totals
+          amounts={{ ...way, goodsCents: quote.goodsCents, plusCents: quote.plusCents }}
+          isOld={isChecking}
+        />
+      ) : (
+        <p className="flex justify-between text-heading font-bold tabular-nums">
+          <span>Goods</span> {formatMoney(quote.goodsCents)}
+        </p>
+      )}
+      {isStopped ? (
+        <p className="font-medium text-error" role="status">
+          Fix the marked lines before you check out.
+        </p>
+      ) : (
+        <ButtonLink href="/checkout" onClick={onLeave}>
+          Go to checkout
+        </ButtonLink>
+      )}
+    </>
+  );
+
+  if (isPage)
+    return (
+      <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[1.6fr_1fr]">
+        <div className="grid min-w-0 content-start gap-6">
+          {quote.missing.length > 0 && ways}
+          {list}
+        </div>
+        <section
+          aria-label="What it costs"
+          className="below-head grid content-start gap-5 self-start rounded-lg bg-surface-low p-5 sm:p-6"
+        >
+          <AreaQuestion />
+          {free}
+          {sum}
+        </section>
+      </div>
+    );
   return (
     <>
       <div className="scroll-box flex-1 [--box-pad:1.5rem]">
-        <ul className="divide-y divide-line pl-6" aria-label="Products in your basket">
-          {lines.map((line) => (
-            <Line key={line.productId} line={line} limit={limit} withOffers={limit > HOME_LIMIT} />
-          ))}
-        </ul>
+        {list}
         <div className="grid gap-6 border-t border-line py-5 pl-6 empty:hidden">
           <AreaQuestion />
-          <Ways quote={quote} chosen={way} onChoose={chooseWay} />
-          {isNear && <FreeDelivery {...quote} />}
+          {ways}
+          {free}
         </div>
       </div>
-      <div className="grid gap-4 border-t border-line bg-surface-low p-6">
-        {way ? (
-          <Totals
-            amounts={{ ...way, goodsCents: quote.goodsCents, plusCents: quote.plusCents }}
-            isOld={isChecking}
-          />
-        ) : (
-          <p className="flex justify-between text-heading font-bold tabular-nums">
-            <span>Goods</span> {formatMoney(quote.goodsCents)}
-          </p>
-        )}
-        {isStopped ? (
-          <p className="font-medium text-error" role="status">
-            Fix the lines marked above before you check out.
-          </p>
-        ) : (
-          <ButtonLink href="/checkout" onClick={onLeave}>
-            Go to checkout
-          </ButtonLink>
-        )}
-      </div>
+      <div className="grid gap-4 border-t border-line bg-surface-low p-6">{sum}</div>
     </>
   );
 }

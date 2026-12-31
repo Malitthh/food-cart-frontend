@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/api/browser';
@@ -94,16 +94,57 @@ describe('R8 from a menu to the basket', () => {
     expect(panel().queryByText('Nothing is in your basket yet.')).toBeNull();
   });
 
-  it('adds up what two dishes share, and does not double it when it is added twice', async () => {
+  it('adds up what two dishes share', async () => {
     show();
     await add('soup');
     await add('curry');
     // 300 g for each dish: one pack alone, two packs for both.
     await put('Add 3 products to the basket');
     await waitFor(() => expect(inBasket()).toEqual({ onion: 2, carrot: 1, rice: 1 }));
-    await put('Add 3 products to the basket');
-    expect(await panel().findByText(/Your basket already has everything/)).toBeInTheDocument();
-    expect(inBasket()).toEqual({ onion: 2, carrot: 1, rice: 1 });
+    expect(panel().getByRole('link', { name: 'See the basket' })).toHaveFocus();
+  });
+
+  it('adds it once for a double click, and then shows the way to the basket', async () => {
+    show();
+    await add('soup');
+    const button = await panel().findByRole('button', { name: 'Add 2 products to the basket' });
+    await waitFor(() => expect(button).toBeEnabled());
+    await userEvent.dblClick(button);
+    expect(await panel().findByText('In your basket')).toBeInTheDocument();
+    expect(inBasket()).toEqual({ onion: 1, carrot: 1 });
+    expect(panel().queryByRole('button', { name: /to the basket$/ })).toBeNull();
+  });
+
+  it.each([
+    ['another dish', () => add('curry'), { onion: 2, carrot: 1, rice: 1 }],
+    [
+      'more people',
+      () => userEvent.click(screen.getByRole('button', { name: 'One person more' })),
+      { onion: 2, carrot: 1 },
+    ],
+    [
+      'a larger portion',
+      () => userEvent.click(screen.getByRole('radio', { name: 'Large' })),
+      { onion: 1, carrot: 1 },
+    ],
+    ['a tick', () => tick('carrot'), { onion: 1, carrot: 1 }],
+    [
+      'food taken out of the basket',
+      async () => act(() => basket.set('p-carrot', 0, 450)),
+      { onion: 1, carrot: 1 },
+    ],
+  ])('offers it again after %s, and adds only what is missing', async (_, change, packs) => {
+    show();
+    await add('soup');
+    await put('Add 2 products to the basket');
+    expect(await panel().findByText('In your basket')).toBeInTheDocument();
+    await change();
+    const again = await panel().findByRole('button', { name: /^Add \d products? to the basket$/ });
+    expect(panel().queryByText('In your basket')).toBeNull();
+    await waitFor(() => expect(again).toBeEnabled());
+    await userEvent.click(again);
+    expect(await panel().findByText('In your basket')).toBeInTheDocument();
+    expect(inBasket()).toEqual(packs);
   });
 
   it('leaves out what somebody has at home, in the number, the sum and the basket', async () => {

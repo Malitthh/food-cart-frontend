@@ -2,11 +2,11 @@
 
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
-import { z } from 'zod';
 import { api } from '@/api/browser';
 import type { Order, Vehicle } from '@/api/schemas';
 import { cx } from '@/lib/cx';
 import { timeName } from '@/lib/delivery';
+import { runForm } from '@/lib/forms';
 import { placesOf } from '@/lib/runs';
 import { Select } from '@/ui/field';
 import { Notice } from '@/ui/notice';
@@ -16,11 +16,6 @@ import { useSubmit } from '@/ui/use-submit';
 
 type Driver = { id: string; name: string };
 type Props = { orders: Order[]; drivers: Driver[]; vehicles: Vehicle[]; now: Date };
-
-const runForm = z.object({
-  driverId: z.string().min(1, 'Choose a driver'),
-  vehicleId: z.string().min(1, 'Choose a vehicle'),
-});
 
 /** The orders of one warehouse and one delivery time. The line about places warns before the back end refuses. */
 export function PlanRun({ orders, drivers, vehicles, now }: Props) {
@@ -46,7 +41,8 @@ export function PlanRun({ orders, drivers, vehicles, now }: Props) {
   return (
     <section aria-labelledby={id} className="border-t border-line pt-5">
       <h2 id={id} className="text-heading">
-        {timeName(first.delivery, now)}, from {first.warehouse.name}
+        <span className="whitespace-nowrap">{timeName(first.delivery, now)},</span>{' '}
+        <span className="whitespace-nowrap">from {first.warehouse.name}</span>
       </h2>
       <form {...form} className="mt-3 grid gap-x-12 gap-y-5 lg:grid-cols-[1.5fr_1fr]">
         <ul className="grid content-start gap-2">

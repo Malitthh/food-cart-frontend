@@ -49,15 +49,13 @@ export function ProductTile({ product, buyer, place, eager, isTwin }: Props) {
         <Rating rating={rating} />
         <StockNote product={product} place={place} />
       </div>
-      <div className="tile-price">
-        <p className="leading-tight tabular-nums">
-          <span className="text-lg font-bold">{formatMoney(priceCents)}</span>
-          {bulk && buyer === 'restaurant' && (
-            <span className="block text-[0.875rem] font-medium text-leaf">
-              {formatMoney(bulk.priceCents)} from {bulk.from}
-            </span>
-          )}
+      {bulk && buyer === 'restaurant' && (
+        <p className="text-[0.875rem] font-medium text-leaf tabular-nums">
+          {formatMoney(bulk.priceCents)} from {bulk.from}
         </p>
+      )}
+      <div className="tile-price">
+        <p className="text-lg leading-tight font-bold tabular-nums">{formatMoney(priceCents)}</p>
         {buyer && <AddToBasket product={product} className="z-10" />}
       </div>
       {buyer && <Heart product={product} className="absolute top-0.5 right-0.5 z-10" />}

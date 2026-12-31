@@ -5,11 +5,9 @@ export const metadata: Metadata = { title: 'Your basket' };
 
 export default function BasketPage() {
   return (
-    <div className="wrap [--measure:48rem] pt-10">
+    <div className="wrap [--measure:72rem] pt-8">
       <h1 className="mb-4 text-title">Your basket</h1>
-      <div className="overflow-hidden rounded-lg border border-line">
-        <BasketContents />
-      </div>
+      <BasketContents isPage />
     </div>
   );
 }

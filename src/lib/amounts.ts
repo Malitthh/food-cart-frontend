@@ -18,9 +18,34 @@ const pluralOf = (name: string) => {
 
 /** { count: 1.5, name: "onion" } -> "about 1½ onions". */
 export function aboutText({ count, name }: { count: number; name: string }): string {
+  return `about ${countText(count)} ${count > 1 ? pluralOf(name) : name}`;
+}
+function countText(count: number): string {
   const whole = Math.floor(count);
   const part = QUARTERS[Math.round((count - whole) * 4)] ?? '';
-  return `about ${whole || (part ? '' : 0)}${part} ${count > 1 ? pluralOf(name) : name}`;
+  return `${whole || (part ? '' : 0)}${part}`;
+}
+
+const WEIGHED = /^[\d.]+\s*(kg|g|l|ml)$/i;
+const PIECES = /^(\d+)\s*(?:pack|piece|head|bunch)$/i;
+const quarters = (count: number) => Math.round(count * 4) / 4;
+
+type Rest = { unit: string; quantity: number; needed: number; left: number; measure: Unit };
+
+/**
+ * What stays in the kitchen, counted as the pack is sold: grams of cheese, but eggs of a box of twelve.
+ * Null when it is too little to speak of, or when the pack cannot be counted.
+ */
+export function leftText({ unit, quantity, needed, left, measure }: Rest): string | null {
+  if (left <= 0) return null;
+  if (WEIGHED.test(unit.trim())) return `${amountText(left, measure)} left over`;
+  const inPack = Number(PIECES.exec(unit.trim())?.[1]);
+  if (!inPack) return null;
+  const all = inPack * quantity;
+  const rest = quarters((left / (needed + left)) * all);
+  if (rest === 0) return null;
+  if (rest === all) return 'nearly all left over';
+  return `about ${countText(rest)}${all > 1 ? ` of ${all}` : ''} left over`;
 }
 
 export const MEAL_NAMES: Record<MealTime, string> = {

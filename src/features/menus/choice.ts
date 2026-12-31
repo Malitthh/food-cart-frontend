@@ -1,4 +1,5 @@
 import type { MenuBasket, Recipe } from '@/api/schemas';
+import type { Basket, PlannedMeal } from '@/features/basket/store';
 import type { Menu } from './store';
 
 type Item = MenuBasket['items'][number];
@@ -25,3 +26,24 @@ export const foodsOf = (dish: Dish, choices: Choice[]) =>
   dish.ingredients
     .map(({ food }) => food)
     .filter((food) => !choices.some((choice) => choice.food === food && !choice.isIn));
+
+/** The basket holds this very menu: the same people, portion and ticks, and nothing was taken out since. */
+export function isInBasket(
+  meals: PlannedMeal[],
+  choices: Choice[],
+  { lines, meals: before }: Basket,
+): boolean {
+  const isSame = (meal: PlannedMeal) => {
+    const old = before.find(({ recipeId }) => recipeId === meal.recipeId);
+    const foods = new Set(old?.foods);
+    return (
+      old?.people === meal.people &&
+      old.portion === meal.portion &&
+      foods.size === meal.foods?.length &&
+      meal.foods.every((food) => foods.has(food))
+    );
+  };
+  const isThere = ({ product, quantity }: Choice) =>
+    lines.some((line) => line.productId === product.id && line.quantity >= quantity);
+  return meals.length > 0 && meals.every(isSame) && choices.every((one) => !one.isIn || isThere(one));
+}

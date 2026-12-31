@@ -73,7 +73,9 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                   {user.partner && <span className="under">{user.partner.name}</span>}
                 </th>
                 <td data-label="Role">{ROLE_NAMES[user.role]}</td>
-                <td data-label="Since">{formatDay(user.createdAt)}</td>
+                <td data-label="Since" className="whitespace-nowrap">
+                  {formatDay(user.createdAt)}
+                </td>
                 <td className="at-end">
                   <Tag tone={user.active ? 'good' : 'quiet'}>{user.active ? 'On' : 'Switched off'}</Tag>
                 </td>

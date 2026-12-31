@@ -45,10 +45,33 @@ At work everybody has a colour of their own, so one look tells whose screen this
 ## Pictures and signs
 
 - A photo shows a real product or a dish. It is square, on the `tile` colour, and never cut off, at no size. Dishes are 4 to 3.
+- A photo of a farm shows a place, so it may fill its frame: 16 to 9 for the first one, 3 to 2 for the rest. The farmer cuts it before it goes up, and chooses the order.
+- A farmer may give a product a photo of its own. They cut it square, and it wins over ours everywhere: tile, basket, order. Customers see it when the office has approved it.
 - Categories and buttons have a drawn sign, all from one set: [Phosphor](https://phosphoricons.com), bold.
 - No photo yet? A quiet tile with the sign of the category, never a picture of something else.
 - A new photo gets the name of the key in the back end: `public/pictures/prawns.webp`, or `public/pictures/dishes/pumpkin-soup.webp`. The next build finds it.
-- Each photo has its source and licence in [the credits](../public/pictures/CREDITS.md). A test fails without one.
+- Each photo has its source and licence in the credits, [food](../public/pictures/CREDITS.md) or [farms](../public/pictures/CREDITS-FARMS.md). A test fails without one.
+
+## In line
+
+A crooked row looks broken, even when everything in it works.
+
+- Fields side by side share three rows: label, field, hint. A long hint on the left never pushes the field on the right. `<div className="field-row">` around the fields does it.
+- A field and its button have one height and stand in one line.
+- The prices of a row of products share a line. What only some of them have, such as a bulk price, stands above it.
+- An order number, a time, a date and an amount never break in the middle.
+- The last column of a table holds its buttons, and they end at the right edge.
+- What a person decides with stays in view: the sum stands beside a long basket and beside the checkout.
+
+## Calendar
+
+Everybody who works with dates has one: buyers, farmers, drivers, the office and the admin.
+
+- It opens on the month. A driver starts with the week, because that is what they plan.
+- A day shows the first two things and says how many more there are. A click on the day lists all of them.
+- On a phone a day shows one dot for each kind, and the words stand in the list below.
+- A kind has a sign and a word, so nobody needs its colour.
+- A list stays the first view where it was one. "List" and "Calendar" show the same orders.
 
 ## Movement
 

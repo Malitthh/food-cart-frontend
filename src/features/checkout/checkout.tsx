@@ -6,14 +6,14 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '@/api/browser';
 import { ApiError } from '@/api/client';
 import type { User } from '@/api/schemas';
-import { stopsTheOrder } from '@/features/basket/check';
+import { type CheckedLine, stopsTheOrder } from '@/features/basket/check';
 import { useBasketState } from '@/features/basket/provider';
 import { basket } from '@/features/basket/store';
 import { Totals } from '@/features/basket/totals';
 import { DeliveryTimes } from '@/features/delivery/delivery-times';
 import { Ways } from '@/features/delivery/ways';
 import { checkoutForm } from '@/lib/forms';
-import { LENGTHS } from '@/lib/limits';
+import { LENGTHS, lengthHint } from '@/lib/limits';
 import { formatMoney } from '@/lib/money';
 import { wayId } from '@/lib/ways';
 import { Button, ButtonLink } from '@/ui/button';
@@ -143,7 +143,7 @@ export function Checkout({ customer, now }: Props) {
             name="reference"
             label="Your reference"
             optional
-            hint="It is on the order, so your office finds it again."
+            hint={`It is on the order, so your office finds it again. ${lengthHint(LENGTHS.reference)}`}
             maxLength={LENGTHS.reference.max}
             error={errors.reference}
           />
@@ -158,16 +158,7 @@ export function Checkout({ customer, now }: Props) {
         </h2>
         {checked && quote && (
           <>
-            <ul className="grid gap-2">
-              {checked.lines.map(({ productId, product, quantity }) => (
-                <li key={productId} className="flex justify-between gap-4 tabular-nums">
-                  <span className="wrap-anywhere">
-                    {quantity} × {product?.name ?? 'No longer sold'}
-                  </span>
-                  {product && <span>{formatMoney(product.lineCents)}</span>}
-                </li>
-              ))}
-            </ul>
+            <OrderLines lines={checked.lines} />
             {way && (
               <div className="border-t border-line pt-4">
                 <Totals amounts={{ ...way, ...sumsOf(quote) }} isOld={isChecking} />
@@ -201,3 +192,29 @@ const sumsOf = ({ goodsCents, plusCents }: { goodsCents: number; plusCents: numb
   goodsCents,
   plusCents,
 });
+
+const SHOWN = 8;
+
+/** A long basket folds up, so the sum and the button stay in view beside the form. */
+function OrderLines({ lines }: { lines: CheckedLine[] }) {
+  const cut = lines.length > SHOWN + 1 ? SHOWN : lines.length;
+  const rows = lines.map(({ productId, product, quantity }) => (
+    <li key={productId} className="flex justify-between gap-4 tabular-nums">
+      <span className="wrap-anywhere">
+        {quantity} × {product?.name ?? 'No longer sold'}
+      </span>
+      {product && <span>{formatMoney(product.lineCents)}</span>}
+    </li>
+  ));
+  return (
+    <div>
+      <ul className="grid gap-2">{rows.slice(0, cut)}</ul>
+      {cut < lines.length && (
+        <details className="mt-2">
+          <summary className="font-semibold text-primary">and {lines.length - cut} more</summary>
+          <ul className="mt-2 grid gap-2">{rows.slice(cut)}</ul>
+        </details>
+      )}
+    </div>
+  );
+}

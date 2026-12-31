@@ -12,7 +12,7 @@ export function BasketButton() {
       type="button"
       onClick={() => setOpen(true)}
       aria-label={spoken}
-      className="head-link state -mr-2.5 gap-3 max-md:hidden"
+      className="head-link state -mr-2.5 gap-4 max-md:hidden"
     >
       <BasketIcon count={count} />
       {/* As wide as most sums, so the header stands still when the first product comes in. */}

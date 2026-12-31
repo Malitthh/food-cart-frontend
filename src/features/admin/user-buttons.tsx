@@ -2,7 +2,7 @@
 
 import { api } from '@/api/browser';
 import { ROLES, type User } from '@/api/schemas';
-import { FIRST_PASSWORD_HINT, roleForm, userForm } from '@/lib/forms';
+import { FIRST_PASSWORD_HINT, PHONE_HINT, roleForm, userForm } from '@/lib/forms';
 import { ROLE_NAMES } from '@/lib/labels';
 import { LENGTHS } from '@/lib/limits';
 import { AskButton } from '@/ui/ask-button';
@@ -45,7 +45,15 @@ export function AddUser() {
             error={errors.name}
           />
           <Field name="email" label="Email" type="email" autoComplete="off" error={errors.email} />
-          <Field name="phone" label="Mobile" type="tel" optional autoComplete="off" error={errors.phone} />
+          <Field
+            name="phone"
+            label="Mobile"
+            type="tel"
+            hint={PHONE_HINT}
+            optional
+            autoComplete="off"
+            error={errors.phone}
+          />
           <RoleSelect error={errors.role} />
           <Field
             name="password"

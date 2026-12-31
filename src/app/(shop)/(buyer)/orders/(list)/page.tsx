@@ -32,10 +32,12 @@ function OrderRow({ order, now }: { order: Order; now: Date }) {
           </Link>
         </h2>
         <p className="text-ink-soft tabular-nums">
-          {order.number}, {formatMoney(order.totalCents)},{' '}
-          {isOpen
-            ? `comes ${timeInSentence(order.delivery, now)}`
-            : `ordered on ${formatDay(order.createdAt)}`}
+          <span className="whitespace-nowrap">{order.number},</span> {formatMoney(order.totalCents)},{' '}
+          <span className="whitespace-nowrap">
+            {isOpen
+              ? `comes ${timeInSentence(order.delivery, now)}`
+              : `ordered on ${formatDay(order.createdAt)}`}
+          </span>
         </p>
         <p className="truncate text-[0.9375rem] text-ink-soft">{names}</p>
       </div>

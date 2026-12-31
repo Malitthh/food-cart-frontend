@@ -3,7 +3,7 @@
 import { api } from '@/api/browser';
 import type { WatchedWarehouse } from '@/api/schemas';
 import { PlaceField } from '@/features/area/place-field';
-import { type FieldErrors, newWarehouseForm, warehouseForm } from '@/lib/forms';
+import { type FieldErrors, newWarehouseForm, PHONE_HINT, warehouseForm } from '@/lib/forms';
 import { LENGTHS } from '@/lib/limits';
 import { AskButton } from '@/ui/ask-button';
 import { Field, Select } from '@/ui/field';
@@ -27,7 +27,14 @@ function BuildingFields({ warehouse, errors }: FieldsProps) {
         defaultValue={warehouse?.line1}
         error={errors.line1}
       />
-      <Field name="phone" label="Phone" type="tel" defaultValue={warehouse?.phone} error={errors.phone} />
+      <Field
+        name="phone"
+        label="Phone"
+        type="tel"
+        hint={PHONE_HINT}
+        defaultValue={warehouse?.phone}
+        error={errors.phone}
+      />
     </>
   );
 }

@@ -7,6 +7,7 @@ import { BasketIcon, useBasketWords } from '@/features/basket/basket-icon';
 import { BasketProvider, useBasketState } from '@/features/basket/provider';
 import { basket } from '@/features/basket/store';
 import { StockNote } from '@/features/shop/stock-note';
+import { ToastProvider } from '@/ui/toast';
 import { makeProduct, makeQuote } from '../support/make';
 
 function Header() {
@@ -22,10 +23,12 @@ function Header() {
 
 function open(product = makeProduct(), isBusiness = false) {
   render(
-    <BasketProvider area={null} isBusiness={isBusiness}>
-      <Header />
-      <AddToBasket product={product} />
-    </BasketProvider>,
+    <ToastProvider>
+      <BasketProvider area={null} isBusiness={isBusiness}>
+        <Header />
+        <AddToBasket product={product} />
+      </BasketProvider>
+    </ToastProvider>,
   );
   return userEvent.setup();
 }
@@ -67,13 +70,29 @@ describe('R1 adding food to the basket', () => {
     expect(basket.read().lines[0]?.quantity).toBe(2);
   });
 
-  it('lets a restaurant type a large number, up to the limit', async () => {
+  it.each([
+    ['1', 1],
+    ['500', 500],
+    [' 20 ', 20],
+    ['501', null],
+    ['0', null],
+    ['-3', null],
+    ['2.5', null],
+    ['1e2', null],
+    ['ten', null],
+    ['', null],
+  ])('lets a restaurant type "%s" or says what is allowed, up to the limit', async (typed, saved) => {
     const user = open(makeProduct({ stock: 10 }), true);
     await user.click(add());
-    const field = screen.getByRole('textbox', { name: 'Quantity of Navel Orange' });
-    await user.clear(field);
-    await user.type(field, '999{Enter}');
-    expect(basket.read().lines[0]?.quantity).toBe(500);
+    await user.click(stepper().getByRole('button', { name: 'One more' }));
+    const field = () => screen.getByRole('textbox', { name: 'Quantity of Navel Orange' });
+    await user.clear(field());
+    if (typed) await user.type(field(), typed);
+    await user.keyboard('{Enter}');
+    expect(basket.read().lines[0]?.quantity).toBe(saved ?? 2);
+    expect(field()).toHaveValue(String(saved ?? 2));
+    const help = screen.queryByText('Enter a whole number from 1 to 500');
+    expect(help !== null).toBe(saved === null);
   });
 
   it('asks the back end once for the price after three quick clicks', async () => {

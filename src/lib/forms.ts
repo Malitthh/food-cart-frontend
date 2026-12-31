@@ -9,6 +9,7 @@ import { parseMoney } from './money';
 
 const PHONE = /^\+?\d(?:[ -]?\d){8,14}$/;
 const PHONE_HELP = 'Enter a phone number with 9 to 15 digits';
+export const PHONE_HINT = '9 to 15 digits, such as 0491 570 006.';
 
 const trimmed = (range: Range) =>
   z.string().trim().min(range.min, lengthError(range)).max(range.max, lengthError(range));
@@ -296,6 +297,11 @@ export const bringForm = (today: string) => {
 };
 /** The last day on which a farm can say today that it comes. */
 export const lastDay = (today: string) => plainDay(new Date(`${today}T00:00:00Z`), DAYS_AHEAD);
+
+export const runForm = z.object({
+  driverId: z.string().min(1, 'Choose a driver'),
+  vehicleId: z.string().min(1, 'Choose a vehicle'),
+});
 
 export const vehicleForm = z.object({
   warehouseId: warehouse,

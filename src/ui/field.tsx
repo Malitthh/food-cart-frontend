@@ -24,18 +24,20 @@ export function ErrorText({ id, children }: { id: string; children?: string }) {
 /** The label, hint and error of a control, tied together so a screen reader hears all three. */
 export function Frame({ id, label, hint, error, optional, children }: Base & { children: ReactNode }) {
   return (
-    <div className="grid content-start gap-1.5">
+    <div className="field">
       <label htmlFor={id} className="font-semibold">
         {label}
         {optional && <span className="font-normal text-ink-soft"> (optional)</span>}
       </label>
       {children}
-      {hint && (
-        <p id={`${id}-hint`} className="text-[0.9375rem] text-ink-soft">
-          {hint}
-        </p>
-      )}
-      <ErrorText id={`${id}-error`}>{error}</ErrorText>
+      <div className="grid content-start gap-1.5 empty:hidden">
+        {hint && (
+          <p id={`${id}-hint`} className="text-[0.9375rem] text-ink-soft">
+            {hint}
+          </p>
+        )}
+        <ErrorText id={`${id}-error`}>{error}</ErrorText>
+      </div>
     </div>
   );
 }

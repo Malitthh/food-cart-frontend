@@ -54,7 +54,7 @@ export function BringForm({ products, warehouses, foods, today, day = today }: P
   return (
     <form {...form} className="grid max-w-3xl gap-6">
       {problem && <Notice>{problem}</Notice>}
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="field-row">
         <Select name="warehouseId" label="To which warehouse?" defaultValue="" error={errors.warehouseId}>
           <option value="">Choose one</option>
           {warehouses.map(({ id, name, town }) => (

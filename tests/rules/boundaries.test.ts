@@ -322,6 +322,11 @@ const FORMS: Record<string, Row> = {
       'count-p1': whole(1, 2000, PACKS, null),
     },
   },
+  runForm: {
+    form: forms.runForm,
+    good: { driverId: 'u1', vehicleId: 'v1' },
+    fields: { driverId: chosen('Choose a driver'), vehicleId: chosen('Choose a vehicle') },
+  },
   vehicleForm: {
     form: forms.vehicleForm,
     good: { warehouseId: 'w1', plate: 'PC-09', make: 'Ford', model: 'T', type: 'van' },

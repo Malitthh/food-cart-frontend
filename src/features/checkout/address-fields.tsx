@@ -2,7 +2,7 @@ import type { Destination } from '@/api/endpoints';
 import type { User } from '@/api/schemas';
 import type { Area } from '@/features/area/place';
 import { PlaceField } from '@/features/area/place-field';
-import type { FieldErrors } from '@/lib/forms';
+import { type FieldErrors, PHONE_HINT } from '@/lib/forms';
 import { LENGTHS } from '@/lib/limits';
 import { Field } from '@/ui/field';
 
@@ -24,7 +24,7 @@ export function AddressFields({ customer, area, errors, onPlace }: Props) {
         </h2>
         <p className="mt-1 text-ink-soft">The driver calls your mobile if nobody opens the door.</p>
       </div>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="field-row">
         <Field
           name="name"
           label="Name"
@@ -37,6 +37,7 @@ export function AddressFields({ customer, area, errors, onPlace }: Props) {
           name="phone"
           label="Mobile"
           type="tel"
+          hint={PHONE_HINT}
           autoComplete="tel"
           defaultValue={known?.phone ?? customer.phone}
           error={errors.phone}

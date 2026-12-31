@@ -1,7 +1,9 @@
 'use client';
 
+import { digitsFor, numberError } from '@/lib/limits';
 import { Icon } from '@/ui/icon';
 import { RollingNumber } from '@/ui/rolling-number';
+import { useToast } from '@/ui/toast';
 import { maxPerLine } from './store';
 
 const HOME_LIMIT = maxPerLine(false);
@@ -10,9 +12,15 @@ type Props = { name: string; quantity: number; max: number; onChange: (quantity:
 
 /** Nobody presses "plus" two hundred times. The number counts when the field is left, or with Enter. */
 function TypedQuantity({ name, quantity, max, onChange }: Props) {
-  const save = (text: string) => {
-    const typed = Number.parseInt(text, 10);
-    if (typed > 0 && typed !== quantity) onChange(Math.min(typed, max));
+  const toast = useToast();
+  const save = (field: HTMLInputElement) => {
+    const text = field.value.trim();
+    const typed = /^\d+$/.test(text) ? Number(text) : 0;
+    if (typed === quantity) return;
+    if (typed >= 1 && typed <= max) return onChange(typed);
+    // The old number comes back, so what stands there is always what will be ordered.
+    field.value = String(quantity);
+    toast(numberError({ min: 1, max }), true);
   };
   return (
     <input
@@ -20,10 +28,10 @@ function TypedQuantity({ name, quantity, max, onChange }: Props) {
       inputMode="numeric"
       aria-label={`Quantity of ${name}`}
       defaultValue={quantity}
-      maxLength={3}
+      maxLength={digitsFor({ min: 1, max })}
       className="h-9 w-13 rounded-sm border border-outline bg-surface text-center font-bold text-ink tabular-nums"
-      onBlur={(event) => save(event.target.value)}
-      onKeyDown={(event) => event.key === 'Enter' && save(event.currentTarget.value)}
+      onBlur={(event) => save(event.currentTarget)}
+      onKeyDown={(event) => event.key === 'Enter' && save(event.currentTarget)}
     />
   );
 }
