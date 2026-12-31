@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CATEGORIES } from '@/api/schemas';
-import { DISHES, hasPicture, PICTURES, pictureOf } from '@/lib/pictures';
+import { DISHES, hasPicture, PICTURES, photosFirst, pictureOf } from '@/lib/pictures';
 import shapes from '@/ui/cart-shapes.json';
 import { contrast } from '../../scripts/colour.mjs';
 import { readTheme, themeCss } from '../../scripts/make-theme.mjs';
@@ -34,6 +34,11 @@ describe('the photographs', () => {
   it('have no file that nobody uses', () => {
     const used = new Set([...demo.products, ...demo.recipes]);
     expect(all.filter((key) => !used.has(key))).toEqual([]);
+  });
+
+  it('come first on the first page, and nothing else changes its place', () => {
+    const foods = ['nothing', 'pear', 'nobody', 'apple'].map((image) => ({ image }));
+    expect(photosFirst(foods).map(({ image }) => image)).toEqual(['pear', 'apple', 'nothing', 'nobody']);
   });
 
   it('are different for every food', () => {

@@ -14,6 +14,10 @@ export const NO_PICTURE = 'basket';
 export const pictureOf = (key: string) => `/pictures/${DISHES.includes(key) ? 'dishes/' : ''}${key}.webp`;
 export const hasPicture = (key: string) => PICTURES.includes(key) || DISHES.includes(key);
 
+/** For the first page, where people look before they read. The order stays the same apart from that. */
+export const photosFirst = <T extends { image: string }>(products: T[]): T[] =>
+  products.toSorted((a, b) => Number(hasPicture(b.image)) - Number(hasPicture(a.image)));
+
 /** A line of an order knows its picture and not its category. This helps until the photo is there. */
 const CATEGORIES_OF: Record<string, Category> = {
   'brown-rice': 'grains-flour',

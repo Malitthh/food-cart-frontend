@@ -4,15 +4,18 @@ import { buyerOf } from '@/features/layout/menu';
 import { DishCard } from '@/features/menus/dish-card';
 import { Hero } from '@/features/shop/hero';
 import { ProductGrid } from '@/features/shop/product-grid';
+import { photosFirst } from '@/lib/pictures';
 import { ButtonLink } from '@/ui/button';
 
 const POPULAR = 12;
+/** Asks for more than it shows, because some popular food has no photo yet. */
+const TO_CHOOSE_FROM = 2 * POPULAR;
 const DISHES = 4;
 
 export default async function HomePage() {
   const [api, visitor, shelf] = await Promise.all([getApi(), getVisitor(), getShelf()]);
   const [{ data, total }, dishes] = await Promise.all([
-    api.products({ sort: 'popular', pageSize: POPULAR, at: shelf?.id }),
+    api.products({ sort: 'popular', pageSize: TO_CHOOSE_FROM, at: shelf?.id }),
     api.recipes({ meal: 'dinner' }),
   ]);
 
@@ -23,7 +26,12 @@ export default async function HomePage() {
         <h2 id="popular" className="mb-4 text-title">
           Most popular
         </h2>
-        <ProductGrid products={data} buyer={buyerOf(visitor)} place={shelf?.name} isFirst />
+        <ProductGrid
+          products={photosFirst(data).slice(0, POPULAR)}
+          buyer={buyerOf(visitor)}
+          place={shelf?.name}
+          isFirst
+        />
         <p className="mt-10">
           <ButtonLink href="/products" look="line">
             See all {total} products
