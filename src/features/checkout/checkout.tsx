@@ -1,0 +1,152 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { api } from '@/api/browser';
+import { ApiError } from '@/api/client';
+import type { User } from '@/api/schemas';
+import { stopsTheOrder } from '@/features/basket/check';
+import { useBasketState } from '@/features/basket/provider';
+import { basket, useBasket } from '@/features/basket/store';
+import { Totals } from '@/features/basket/totals';
+import { addressForm } from '@/lib/forms';
+import { formatMoney } from '@/lib/money';
+import { Button, ButtonLink } from '@/ui/button';
+import { Empty } from '@/ui/empty';
+import { Field } from '@/ui/field';
+import { Notice } from '@/ui/notice';
+import { useSubmit } from '@/ui/use-submit';
+
+/** Errors that mean "look at your basket again" and not "try again". */
+const BASKET_CODES = ['OUT_OF_STOCK', 'NOT_FOR_SALE'];
+
+export function Checkout({ customer }: { customer: Pick<User, 'name' | 'phone' | 'address'> }) {
+  const { checked, count, isChecking, checkAgain } = useBasketState();
+  const { lines, orderKey } = useBasket();
+  const [isDone, setDone] = useState(false);
+  const router = useRouter();
+  const { errors, problem, isBusy, form } = useSubmit(addressForm, async (address) => {
+    const items = lines.map(({ productId, quantity }) => ({ productId, quantity }));
+    try {
+      const order = await api.placeOrder(items, address, orderKey);
+      setDone(true);
+      basket.empty();
+      router.replace(`/orders/${order.id}?placed=yes`);
+    } catch (error) {
+      if (error instanceof ApiError && BASKET_CODES.includes(error.details.code)) checkAgain();
+      throw error;
+    }
+  });
+
+  if (isDone) return <p role="status">Opening your order…</p>;
+  if (count === 0) {
+    return (
+      <Empty
+        icon="basket"
+        title="Your basket is empty"
+        action={<ButtonLink href="/products">Find some food</ButtonLink>}
+      >
+        There is nothing to check out yet.
+      </Empty>
+    );
+  }
+
+  const isStopped = checked?.lines.some((line) => stopsTheOrder(line.trouble)) ?? true;
+  const known = customer.address;
+  return (
+    <form {...form} className="grid gap-x-16 gap-y-10 lg:grid-cols-[1.3fr_1fr]">
+      <section aria-labelledby="where" className="grid content-start gap-5">
+        <h2 id="where" className="text-heading">
+          Where do we deliver?
+        </h2>
+        {problem && <Notice>{problem}</Notice>}
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field
+            name="name"
+            label="Name"
+            autoComplete="name"
+            defaultValue={known?.name ?? customer.name}
+            error={errors.name}
+          />
+          <Field
+            name="phone"
+            label="Mobile"
+            type="tel"
+            autoComplete="tel"
+            hint="For the driver, if nobody opens the door."
+            defaultValue={known?.phone ?? customer.phone}
+            error={errors.phone}
+          />
+        </div>
+        <Field
+          name="line1"
+          label="Street and number"
+          autoComplete="address-line1"
+          defaultValue={known?.line1}
+          error={errors.line1}
+        />
+        <Field
+          name="line2"
+          label="Unit or floor"
+          optional
+          autoComplete="address-line2"
+          defaultValue={known?.line2}
+          error={errors.line2}
+        />
+        <div className="grid gap-5 sm:grid-cols-[2fr_1fr]">
+          <Field
+            name="city"
+            label="Suburb"
+            autoComplete="address-level2"
+            defaultValue={known?.city}
+            error={errors.city}
+          />
+          <Field
+            name="postalCode"
+            label="Postcode"
+            inputMode="numeric"
+            autoComplete="postal-code"
+            defaultValue={known?.postalCode}
+            error={errors.postalCode}
+          />
+        </div>
+      </section>
+      <section aria-labelledby="sum" className="grid content-start gap-5 rounded-lg bg-surface-low p-6">
+        <h2 id="sum" className="text-heading">
+          Your order
+        </h2>
+        {checked && (
+          <>
+            <ul className="grid gap-2">
+              {checked.lines.map(({ productId, product, quantity }) => (
+                <li key={productId} className="flex justify-between gap-4 tabular-nums">
+                  <span>
+                    {quantity} × {product?.name ?? 'No longer sold'}
+                  </span>
+                  {product && <span>{formatMoney(product.lineCents)}</span>}
+                </li>
+              ))}
+            </ul>
+            <div className="border-t border-line pt-4">
+              <Totals amounts={checked.quote} isOld={isChecking} />
+            </div>
+          </>
+        )}
+        {checked && isStopped && (
+          <Notice>
+            Something in your basket cannot be delivered any more.{' '}
+            <a href="/basket" className="underline">
+              Look at the basket
+            </a>
+          </Notice>
+        )}
+        <Button type="submit" busy={isBusy} disabled={isStopped || isChecking}>
+          {checked ? `Order for ${formatMoney(checked.quote.totalCents)}` : 'Order'}
+        </Button>
+        <p className="text-[0.9375rem] text-ink-soft">
+          You pay in cash at the door. You can cancel until we start packing.
+        </p>
+      </section>
+    </form>
+  );
+}
