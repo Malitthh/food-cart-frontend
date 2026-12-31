@@ -61,6 +61,20 @@ The first time takes a few minutes, because it installs both. You need no databa
 
 Open http://localhost:3000. The data is new at every start, and only your own computer can open the demo.
 
+**Next time, or on other ports.** From the folder that holds both repos, in PowerShell:
+
+```powershell
+cd food-cart-frontend; $env:PORT=3090; $env:API_PORT=5090; npm run demo
+```
+
+On a Mac or on Linux:
+
+```bash
+cd food-cart-frontend && PORT=3090 API_PORT=5090 npm run demo
+```
+
+Now the shop is at http://localhost:3090. PowerShell keeps the ports until you close its window.
+
 ## Demo accounts
 
 Open **Sign in** and click a person. Or type the email, with the password `Practice-123`. At work every role has its own colour, so one look tells whose screen it is.
