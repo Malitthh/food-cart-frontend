@@ -6,7 +6,7 @@ type Props = { kind?: 'bad' | 'info' | 'good'; children: ReactNode; className?: 
 
 const LOOK = {
   bad: { box: 'bg-error-soft text-on-error-soft', icon: 'warning' },
-  info: { box: 'bg-turmeric-soft text-on-turmeric-soft', icon: 'info' },
+  info: { box: 'bg-orange-soft text-on-orange-soft', icon: 'info' },
   good: { box: 'bg-leaf-soft text-on-leaf-soft', icon: 'check' },
 } as const;
 

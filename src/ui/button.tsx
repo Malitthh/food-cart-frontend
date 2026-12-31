@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ComponentProps } from 'react';
 import { cx } from '@/lib/cx';
+import { TurningWheel } from './cart';
 import { Icon, type IconName } from './icon';
 
 type Look = 'filled' | 'soft' | 'line' | 'danger' | 'accent' | 'text';
@@ -29,7 +30,7 @@ export function Button({
       aria-busy={busy || undefined}
       className={classes(look, small, className)}
     >
-      {icon && <Icon name={icon} size={20} />}
+      {busy ? <TurningWheel size={20} /> : icon && <Icon name={icon} size={20} />}
       {busy ? 'Please wait…' : children}
     </button>
   );

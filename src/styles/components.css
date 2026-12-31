@@ -45,6 +45,21 @@
     color: var(--on-surface-soft);
     cursor: not-allowed;
   }
+  /* A button that waits keeps its colour, so it still looks like the one that was pressed. */
+  .btn-filled[aria-busy="true"] {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .btn-danger[aria-busy="true"] {
+    background: var(--error);
+    color: var(--on-error);
+  }
+  .btn[aria-busy="true"] {
+    cursor: progress;
+  }
+  :is(.btn-filled, .btn-danger) .turning {
+    --logo-wheel: light-dark(#ff9a3d, currentColor);
+  }
   .btn-filled {
     background: var(--primary);
     color: var(--on-primary);
@@ -65,8 +80,8 @@
     color: var(--on-error);
   }
   .btn-accent {
-    background: var(--turmeric);
-    color: var(--on-turmeric);
+    background: var(--orange);
+    color: var(--on-orange);
   }
   .btn-small {
     min-height: 2.25rem;
@@ -193,6 +208,14 @@
   .logo {
     --logo-cart: light-dark(#8a1148, #fff);
     --logo-hole: light-dark(#fff, #8a1148);
+    --logo-wheel: light-dark(#f57c14, #ff9a3d);
+    --logo-word: light-dark(#d9540b, #ffb066);
+  }
+  /* On beetroot, in both themes. */
+  .on-beetroot .logo {
+    --logo-cart: #fff;
+    --logo-hole: var(--brand);
+    --logo-wheel: #ff9a3d;
   }
 
   /* Two rows. Scrolling down on a small screen leaves only the search, and scrolling up brings the rest back. */
@@ -274,7 +297,7 @@
     border-bottom-color: rgb(255 255 255 / 0.5);
   }
   .head-tabs a[aria-current] {
-    border-bottom-color: var(--turmeric);
+    border-bottom-color: var(--orange);
   }
   .head-links :focus-visible {
     outline-color: #fff;
@@ -353,7 +376,7 @@
     width: 2.75rem;
     height: 2.75rem;
     border-radius: var(--radius-md);
-    color: var(--turmeric);
+    color: var(--orange);
   }
   .star-choice input {
     position: absolute;
@@ -370,8 +393,6 @@
 
   /* The way of an order: a line, four stops, and the cart of the logo standing on it. */
   .track {
-    --logo-cart: var(--primary);
-    --logo-hole: var(--surface-low);
     position: relative;
     height: 3.5rem;
     margin-top: 1rem;
@@ -393,10 +414,45 @@
     margin-left: -6px;
     border-radius: 50%;
   }
+  .track-cart .logo,
+  .arrival .logo {
+    --logo-cart: var(--primary);
+    --logo-hole: var(--surface-low);
+  }
   .track-cart {
     position: absolute;
     bottom: 0;
-    overflow: visible;
+  }
+
+  /* The button that places an order, while it is the road of the cart. */
+  .road {
+    display: block;
+    height: 3.25rem;
+    padding-top: 0.6rem;
+    border-bottom: 3px solid rgb(255 255 255 / 0.35);
+  }
+  .road-word {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  /* The food, the cart and the number of a new order. */
+  .arrival {
+    position: relative;
+    height: 12.5rem;
+    width: 11.5rem;
+    overflow: clip;
+    border-bottom: 4px solid var(--outline-soft);
+  }
+  .arrival-food {
+    position: absolute;
+    width: 5rem;
+    background: none;
+  }
+  .arrival-cart {
+    position: absolute;
+    bottom: 0;
+    left: 0;
   }
 
   /* Work tables. Under 64rem every row turns into a block with its own labels, so nothing scrolls sideways. */

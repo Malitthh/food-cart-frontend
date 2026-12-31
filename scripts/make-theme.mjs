@@ -6,14 +6,14 @@ import { fileURLToPath } from 'node:url';
 import { colourAt } from './colour.mjs';
 
 const BEET = '#8a1148';
-const ORANGE = '#f2a900';
+const ORANGE = '#f57c14';
 
 const SEEDS = {
   beet: { hue: 0, chroma: 0.16 },
   blush: { hue: 0, chroma: 0.035 },
   leaf: { hue: 145, chroma: 0.12 },
   sage: { hue: 145, chroma: 0.04 },
-  turmeric: { hue: 82, chroma: 0.15 },
+  orange: { hue: 55, chroma: 0.15 },
   error: { hue: 28, chroma: 0.19 },
   neutral: { hue: 265, chroma: 0.006 },
 };
@@ -29,8 +29,8 @@ const ROLES = {
   leaf: ['leaf', 42, 74],
   'leaf-soft': ['sage', 94, 22],
   'on-leaf-soft': ['leaf', 28, 88],
-  'turmeric-soft': ['turmeric', 93, 24],
-  'on-turmeric-soft': ['turmeric', 30, 90],
+  'orange-soft': ['orange', 93, 24],
+  'on-orange-soft': ['orange', 30, 90],
   error: ['error', 43, 76],
   'on-error': ['error', 100, 14],
   'error-soft': ['error', 94, 22],
@@ -58,8 +58,8 @@ export function themeCss() {
     role('on-tile', tone('neutral', 40), tone('neutral', 40)),
     // On that tile, so the same in both themes.
     role('heart', BEET, BEET),
-    role('turmeric', ORANGE, ORANGE),
-    '  --on-turmeric: #1a1417;',
+    role('orange', ORANGE, ORANGE),
+    '  --on-orange: #1a1417;',
     role('field', '#f4f1f2', tone('neutral', 20)),
     ...Object.entries(ROLES).map(([name, [seed, light, dark]]) =>
       role(name, tone(seed, light), tone(seed, dark)),

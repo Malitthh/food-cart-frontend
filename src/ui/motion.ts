@@ -1,5 +1,5 @@
-type Time = 'tap' | 'small' | 'move' | 'cart';
-type Curve = 'out' | 'throw' | 'roll';
+type Time = 'tap' | 'small' | 'move' | 'throw' | 'cart';
+type Curve = 'out' | 'up' | 'down' | 'roll';
 
 const readStyle = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
@@ -13,6 +13,8 @@ export function timeOf(time: Time): number {
   return Number.parseFloat(text) * (text.endsWith('ms') ? 1 : 1000);
 }
 
+export const curveOf = (curve: Curve) => readStyle(`--curve-${curve}`);
+
 /** Moves an element once. It never waits and never blocks: the page has already changed underneath. */
 export function play(
   element: Element | null | undefined,
@@ -23,7 +25,7 @@ export function play(
   if (!element || isCalm()) return Promise.resolve();
   const animation = element.animate(frames, {
     duration: timeOf(time),
-    easing: readStyle(`--curve-${curve}`),
+    easing: curveOf(curve),
   });
   return animation.finished.catch(() => undefined);
 }

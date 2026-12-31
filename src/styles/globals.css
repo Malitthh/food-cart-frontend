@@ -46,10 +46,10 @@
   --color-on-tile: var(--on-tile);
   --color-heart: var(--heart);
   --color-field: var(--field);
-  --color-turmeric: var(--turmeric);
-  --color-on-turmeric: var(--on-turmeric);
-  --color-turmeric-soft: var(--turmeric-soft);
-  --color-on-turmeric-soft: var(--on-turmeric-soft);
+  --color-orange: var(--orange);
+  --color-on-orange: var(--on-orange);
+  --color-orange-soft: var(--orange-soft);
+  --color-on-orange-soft: var(--on-orange-soft);
   --color-error: var(--error);
   --color-on-error: var(--on-error);
   --color-error-soft: var(--error-soft);

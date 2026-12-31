@@ -4,7 +4,7 @@ import { cx } from '@/lib/cx';
 import { ORDER_NAMES, PRODUCT_NAMES, VEHICLE_NAMES } from '@/lib/labels';
 
 const TONES = {
-  waiting: 'bg-turmeric-soft text-on-turmeric-soft',
+  waiting: 'bg-orange-soft text-on-orange-soft',
   moving: 'bg-primary-soft text-on-primary-soft',
   good: 'bg-leaf-soft text-on-leaf-soft',
   bad: 'bg-error-soft text-on-error-soft',

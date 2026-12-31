@@ -13,8 +13,7 @@ const FEW_LEFT = 10;
 
 export function StockNote({ stock }: { stock: number }) {
   if (stock === 0) return <span className="font-semibold text-error">Sold out</span>;
-  if (stock <= FEW_LEFT)
-    return <span className="font-semibold text-on-turmeric-soft">Only {stock} left</span>;
+  if (stock <= FEW_LEFT) return <span className="font-semibold text-on-orange-soft">Only {stock} left</span>;
   return null;
 }
 
