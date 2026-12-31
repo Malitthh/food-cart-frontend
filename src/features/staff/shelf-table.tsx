@@ -11,7 +11,7 @@ type Props = {
 
 function toneOf({ quantity, lowStockAt }: Shelf) {
   if (quantity === 0) return 'num font-bold text-error';
-  return quantity <= lowStockAt ? 'num font-bold text-on-orange-soft' : 'num';
+  return quantity <= lowStockAt ? 'num font-bold text-on-honey-soft' : 'num';
 }
 
 /** Products on the shelves of the warehouses, the emptiest first. */

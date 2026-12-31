@@ -55,7 +55,7 @@ export function WarehouseTable({ warehouses, actions }: Props) {
             <td data-label="Units" className="num">
               {warehouse.units.toLocaleString('en-AU')}
             </td>
-            <td data-label="Low" className={alarm(warehouse.low, 'text-on-orange-soft')}>
+            <td data-label="Low" className={alarm(warehouse.low, 'text-on-honey-soft')}>
               {warehouse.low}
             </td>
             <td data-label="Empty" className={alarm(warehouse.empty, 'text-error')}>

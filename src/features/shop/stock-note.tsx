@@ -7,7 +7,7 @@ type Props = { product: Pick<Product, 'stock' | 'here'>; place: string | undefin
 export function StockNote({ product: { stock, here }, place }: Props) {
   const count = here ?? stock;
   if (stock === 0) return <span className="font-semibold text-error">Sold out</span>;
-  if (count === 0) return <span className="font-semibold text-on-orange-soft">Not in {place} today</span>;
+  if (count === 0) return <span className="font-semibold text-on-honey-soft">Not in {place} today</span>;
   if (isMany(count)) return <span className="text-ink-soft">In stock</span>;
-  return <span className="font-semibold text-on-orange-soft">Only {count} left</span>;
+  return <span className="font-semibold text-on-honey-soft">Only {count} left</span>;
 }

@@ -12,7 +12,7 @@ export function Rating({ rating, long }: { rating: Product['rating']; long?: boo
   if (average === null) return null;
   return (
     <span className="flex items-center gap-1 whitespace-nowrap tabular-nums">
-      <span className="text-orange">
+      <span className="text-honey-sign">
         <Icon name="star-full" size={long ? 20 : 16} />
       </span>
       <span className="font-semibold">{average.toFixed(1)}</span>
@@ -29,7 +29,7 @@ export function Stars({ stars }: Pick<Review, 'stars'>) {
   return (
     <span role="img" aria-label={`${stars} of 5 stars`} className="flex gap-0.5">
       {FIVE.map((value) => (
-        <span key={value} className={cx(value <= stars ? 'text-orange' : 'text-outline')}>
+        <span key={value} className={cx(value <= stars ? 'text-honey-sign' : 'text-outline')}>
           <Icon name={value <= stars ? 'star-full' : 'star'} size={18} />
         </span>
       ))}

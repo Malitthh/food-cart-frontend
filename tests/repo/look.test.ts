@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { CATEGORIES } from '@/api/schemas';
 import { readCredits } from '@/lib/credits';
 import { DISHES, hasPicture, PICTURES, photosFirst, pictureOf } from '@/lib/pictures';
-import { hopsOver } from '@/ui/cow';
-import { cow, letters } from '@/ui/logo-shapes.json';
+import { flightOver } from '@/ui/bee';
+import { bee, letters, trail } from '@/ui/logo-shapes.json';
 import { contrast } from '../../scripts/colour.mjs';
 import { readTheme, themeCss } from '../../scripts/make-theme.mjs';
 import demo from './demo-pictures.json';
@@ -82,9 +82,9 @@ describe('the colours', () => {
     ['on-primary-soft', 'primary-soft'],
     ['leaf', 'surface'],
     ['on-leaf-soft', 'leaf-soft'],
-    ['on-orange-soft', 'orange-soft'],
-    ['on-orange-soft', 'surface'],
-    ['on-orange', 'orange'],
+    ['on-honey-soft', 'honey-soft'],
+    ['on-honey-soft', 'surface'],
+    ['on-honey', 'honey'],
     ['on-brand', 'brand'],
     ['error', 'surface'],
     ['on-error', 'error'],
@@ -139,12 +139,12 @@ describe('large amounts', () => {
 describe('the drawings', () => {
   it('the logo files are the logo of the page', () => {
     for (const file of filesLike('public/brand/*.svg'))
-      for (const shape of [...Object.values(cow), ...letters.map(({ d }) => d)])
+      for (const shape of [...Object.values(bee), trail, ...letters.map(({ d }) => d)])
         expect(read(file), file).toContain(`"${shape}"`);
   });
 
-  it('the tab has the same cow', () => {
-    for (const shape of Object.values(cow)) expect(read('src/app/icon.svg')).toContain(`"${shape}"`);
+  it('the tab has the same bee', () => {
+    for (const shape of Object.values(bee)) expect(read('src/app/icon.svg')).toContain(`"${shape}"`);
   });
 
   it('the logo files stand still for people who asked for less movement', () => {
@@ -153,14 +153,16 @@ describe('the drawings', () => {
   });
 
   it.each([
-    [5, 1],
-    [112, 2],
-    [-112, 2],
-    [560, 10],
-  ])('the cow goes %i pixels in %i hops, and lands on the line', (distance, hops) => {
-    const heights = hopsOver(distance).map(({ transform }) => transform);
-    expect(heights.filter((height) => height !== 'translateY(0px)')).toHaveLength(hops);
-    expect([heights.at(0), heights.at(-1)]).toEqual(['translateY(0px)', 'translateY(0px)']);
+    [5, 30],
+    [100, 30],
+    [101, 30.3],
+    [-200, 60],
+    [300, 90],
+    [2000, 90],
+  ])('the bee flies %i pixels at most %i high, and lands where she stands', (distance, height) => {
+    const heights = flightOver(distance).map(({ transform }) => Number.parseFloat(`${transform}`.slice(11)));
+    expect(Math.min(...heights)).toBeCloseTo(-height);
+    expect([heights.at(0), heights.at(-1)].map(Math.abs as (value?: number) => number)).toEqual([0, 0]);
   });
 
   it('every icon is in the sprite', () => {

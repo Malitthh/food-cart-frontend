@@ -169,7 +169,7 @@
     background: var(--primary);
   }
   .day-dots > [data-alarm] {
-    background: var(--orange);
+    background: var(--honey);
   }
   [aria-selected="true"] .day-dots > span {
     background: var(--on-primary);
@@ -199,7 +199,7 @@
     position: relative;
     display: inline-block;
     padding-block: 0.35rem;
-    color: var(--on-orange-soft);
+    color: var(--on-honey-soft);
     font-size: 0.9375rem;
     font-weight: 600;
     text-decoration: underline;
@@ -261,7 +261,7 @@
       color: var(--on-primary);
       font-weight: 700;
     }
-    /* Quieter by its colour: with less opacity the orange words would be too pale to read. */
+    /* Quieter by its colour: with less opacity the honey words would be too pale to read. */
     [data-view="month"] .is-outside:not([aria-selected="true"]) .day-lines {
       color: var(--on-surface-soft);
     }
@@ -277,7 +277,7 @@
       white-space: nowrap;
     }
     .day-lines > [data-alarm] {
-      color: var(--on-orange-soft);
+      color: var(--on-honey-soft);
       font-weight: 600;
     }
     .day-list {
@@ -375,8 +375,8 @@
       overflow-wrap: anywhere;
     }
     .week-entry[data-alarm] {
-      background: var(--orange-soft);
-      color: var(--on-orange-soft);
+      background: var(--honey-soft);
+      color: var(--on-honey-soft);
     }
     .week-more {
       display: block;

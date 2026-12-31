@@ -1,18 +1,23 @@
 import type { CSSProperties } from 'react';
 import { cx } from '@/lib/cx';
-import { CowShapes } from './cow';
-import { letters } from './logo-shapes.json';
+import { BeeShapes, LeafShapes } from './bee';
+import { letters, trail } from './logo-shapes.json';
 
 /** "butter" has one colour and "cup" the other. */
 const FIRST_PART = 6;
 const BASELINE = 140;
 
-function Letters({ from, to, className }: { from: number; to?: number; className: string }) {
+function Name() {
   return (
-    <g className={className}>
-      {letters.slice(from, to).map(({ x, d, bar }, index) => (
-        <g key={x} transform={`translate(${x} ${BASELINE})`}>
-          <g className="logo-letter" style={{ '--n': from + index } as CSSProperties}>
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {letters.map(({ x, d, bar }, index) => (
+        <g
+          key={x}
+          transform={`translate(${x} ${BASELINE})`}
+          className={index < FIRST_PART ? 'stroke-(--logo-first)' : 'stroke-(--logo-second)'}
+        >
+          {/* She comes from the right, so the last letter is the first one she passes. */}
+          <g className="logo-letter" style={{ '--n': letters.length - 1 - index } as CSSProperties}>
             <path d={d} strokeWidth="16" />
             {bar && <path d={bar} strokeWidth="11" />}
           </g>
@@ -22,15 +27,21 @@ function Letters({ from, to, className }: { from: number; to?: number; className
   );
 }
 
-/** Cow and name. The link around it carries the spoken name. */
+/** The bee on her leaf, the way she came, and the name. The link around it carries the spoken name. */
 export function Logo({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 7 746 183" aria-hidden="true" className={cx('logo overflow-visible', className)}>
-      <CowShapes />
-      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <Letters from={0} to={FIRST_PART} className="stroke-(--logo-first)" />
-        <Letters from={FIRST_PART} className="stroke-(--logo-second)" />
-      </g>
+    <svg viewBox="-6 -5 758 201" aria-hidden="true" className={cx('logo overflow-visible', className)}>
+      <path
+        d={trail}
+        fill="none"
+        strokeWidth="7.5"
+        strokeLinecap="round"
+        strokeDasharray="0.1 14.5"
+        className="logo-trail stroke-(--logo-trail)"
+      />
+      <Name />
+      <LeafShapes />
+      <BeeShapes />
     </svg>
   );
 }

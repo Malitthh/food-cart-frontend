@@ -1,4 +1,4 @@
-type Time = 'tap' | 'small' | 'move' | 'cow';
+type Time = 'tap' | 'small' | 'move' | 'bee';
 type Curve = 'out' | 'glide';
 
 const readStyle = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();

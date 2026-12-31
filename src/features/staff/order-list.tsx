@@ -53,7 +53,7 @@ function OrderRow({ order, now, withWarehouse, isOpen }: Shown & { order: Order 
             </Link>
           </h3>
           {isLate && (
-            <p className="flex shrink-0 items-center gap-1 text-[0.9375rem] font-semibold text-on-orange-soft">
+            <p className="flex shrink-0 items-center gap-1 text-[0.9375rem] font-semibold text-on-honey-soft">
               <Icon name="clock" size={16} />
               waiting {formatWait(createdAt, now)}
             </p>

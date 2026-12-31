@@ -20,8 +20,8 @@
   --radius-lg: 16px;
   --radius-full: 999px;
 
-  --shadow-raised: 0 1px 2px rgb(20 10 15 / 0.12), 0 6px 20px rgb(20 10 15 / 0.1);
-  --shadow-floating: 0 2px 6px rgb(20 10 15 / 0.16), 0 16px 48px rgb(20 10 15 / 0.2);
+  --shadow-raised: 0 1px 2px rgb(10 18 26 / 0.12), 0 6px 20px rgb(10 18 26 / 0.1);
+  --shadow-floating: 0 2px 6px rgb(10 18 26 / 0.16), 0 16px 48px rgb(10 18 26 / 0.2);
 
   --text-display: clamp(2.35rem, 1.9rem + 2.9vw, 3.875rem);
   --text-display--line-height: 1.02;
@@ -53,10 +53,11 @@
   --color-on-tile: var(--on-tile);
   --color-heart: var(--heart);
   --color-field: var(--field);
-  --color-orange: var(--orange);
-  --color-on-orange: var(--on-orange);
-  --color-orange-soft: var(--orange-soft);
-  --color-on-orange-soft: var(--on-orange-soft);
+  --color-honey: var(--honey);
+  --color-honey-sign: var(--honey-sign);
+  --color-on-honey: var(--on-honey);
+  --color-honey-soft: var(--honey-soft);
+  --color-on-honey-soft: var(--on-honey-soft);
   --color-error: var(--error);
   --color-on-error: var(--on-error);
   --color-error-soft: var(--error-soft);
@@ -127,7 +128,7 @@
     overflow: hidden;
     scrollbar-gutter: stable;
     /* No window reaches into the free strip of the bar, so it takes the colour of the dimmed page itself. */
-    background: color-mix(in srgb, var(--surface), rgb(20 10 15));
+    background: color-mix(in srgb, var(--surface), rgb(10 18 26));
   }
 
   body {
@@ -155,7 +156,7 @@
     text-wrap: pretty;
   }
 
-  /* Two rings, so the focus shows on white, on beetroot and on a photograph. */
+  /* Two rings, so the focus shows on white, on the blue band and on a photograph. */
   :focus-visible {
     outline: 3px solid var(--primary);
     outline-offset: 2px;

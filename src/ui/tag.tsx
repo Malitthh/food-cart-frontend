@@ -12,7 +12,7 @@ import { RUN_NAMES } from '@/lib/runs';
 import { Icon, type IconName } from './icon';
 
 const TONES = {
-  waiting: { icon: 'clock', colour: 'bg-orange-soft text-on-orange-soft' },
+  waiting: { icon: 'clock', colour: 'bg-honey-soft text-on-honey-soft' },
   moving: { icon: 'wheel', colour: 'bg-moving-soft text-on-moving-soft' },
   good: { icon: 'check', colour: 'bg-leaf-soft text-on-leaf-soft' },
   bad: { icon: 'warning', colour: 'bg-error-soft text-on-error-soft' },

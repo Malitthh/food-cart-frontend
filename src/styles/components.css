@@ -67,7 +67,7 @@
     justify-content: center;
     gap: 0.5rem;
   }
-  /* Waiting, inside a button. A whole page that waits has the cow of the loader. */
+  /* Waiting, inside a button. A whole page that waits has the bee of the loader. */
   .ring {
     width: 1.1em;
     height: 1.1em;
@@ -84,8 +84,8 @@
     min-width: 1.2rem;
     padding-inline: 0.25rem;
     border-radius: 99px;
-    background: var(--orange);
-    color: var(--on-orange);
+    background: var(--honey);
+    color: var(--on-honey);
     font-size: 0.75rem;
     font-weight: 700;
     line-height: 1.2rem;
@@ -112,8 +112,8 @@
     color: var(--on-error);
   }
   .btn-accent {
-    background: var(--orange);
-    color: var(--on-orange);
+    background: var(--honey);
+    color: var(--on-honey);
   }
   /* On a photograph, beside the accent button. */
   .btn-photo {
@@ -125,7 +125,7 @@
   }
   @media (hover: hover) {
     .btn-accent:hover {
-      background: var(--orange-hover);
+      background: var(--honey-hover);
     }
     .btn-accent.state:hover::before {
       opacity: 0;
@@ -172,10 +172,10 @@
     background: #fff;
   }
   .heart:hover > span {
-    background: #f3ecef;
+    background: #e8f1f6;
   }
   .heart.text-heart {
-    color: #8a1148;
+    color: var(--heart);
   }
 
   .control {
@@ -355,7 +355,7 @@
   }
   .sheet::backdrop,
   .dialog::backdrop {
-    background: rgb(20 10 15 / 0.5);
+    background: rgb(10 18 26 / 0.5);
   }
   @media (max-width: 40rem) {
     .sheet {
@@ -376,23 +376,28 @@
 
   /* The colours of the two logo files, for light and for dark places. */
   .logo {
-    --logo-first: light-dark(#8a1148, #fff);
-    --logo-second: light-dark(#d9540b, #ffb066);
-    /* The cow herself looks the same everywhere. In the dark she gets a white edge. */
-    --cow-coat: #f57c14;
-    --cow-ear: #ffdcc5;
-    --cow-nose: #ffe6d7;
-    --cow-horn: #ffd9e3;
-    --cow-berry: #8a1148;
-    --cow-pupil: #1a1417;
-    --cow-edge: light-dark(transparent, #fff);
+    --logo-first: light-dark(#0b6fae, #9bdcfb);
+    --logo-second: light-dark(#2aa3e6, #3fb4f2);
+    --logo-trail: light-dark(#8cc21c, #b4e03c);
+    /* The bee and her leaf look the same everywhere. */
+    --bee-coat: #ffc527;
+    --bee-dark: #2b1b17;
+    --bee-wing: #cfe6ee;
+    --bee-wing-inside: #eef8fb;
+    --bee-cheek: #ff9f7a;
+    --leaf-lime: #a8d62f;
+    --leaf-vein: #7fb01a;
+  }
+  /* Her dots stand outside the drawing. */
+  .flying-bee {
+    --logo-trail: light-dark(#8cc21c, #b4e03c);
   }
 
   /* White on the photograph, and dark around it, so the focus shows on every part of it. */
   .on-photo :focus-visible {
     outline-color: #fff;
     outline-offset: 3px;
-    box-shadow: 0 0 0 3px #1a0e14;
+    box-shadow: 0 0 0 3px #091926;
   }
   .hero-actions {
     display: flex;
@@ -424,8 +429,8 @@
   /* Dark only behind the words. On a phone they stand at the bottom, on a wide screen on the left. */
   .hero-shade {
     background:
-      linear-gradient(0deg, rgb(26 14 20 / 0.84), rgb(26 14 20 / 0.66) 50%, rgb(26 14 20 / 0) 88%),
-      linear-gradient(90deg, rgb(26 14 20 / 0.72), rgb(26 14 20 / 0.6) 60%, rgb(26 14 20 / 0) 92%);
+      linear-gradient(0deg, rgb(9 25 38 / 0.84), rgb(9 25 38 / 0.66) 50%, rgb(9 25 38 / 0) 88%),
+      linear-gradient(90deg, rgb(9 25 38 / 0.72), rgb(9 25 38 / 0.6) 60%, rgb(9 25 38 / 0) 92%);
   }
   /* The photo starts a little to the right, so the leaves stay away from the title. The shade hides its edge. */
   @media (min-width: 48rem) {
@@ -435,10 +440,10 @@
     .hero-shade {
       background: linear-gradient(
         90deg,
-        #1a0e14 14%,
-        rgb(26 14 20 / 0.72) 30%,
-        rgb(26 14 20 / 0.5) 44%,
-        rgb(26 14 20 / 0) 62%
+        #091926 14%,
+        rgb(9 25 38 / 0.72) 30%,
+        rgb(9 25 38 / 0.5) 44%,
+        rgb(9 25 38 / 0) 62%
       );
     }
   }
@@ -544,7 +549,7 @@
     width: 2.75rem;
     height: 2.75rem;
     border-radius: var(--radius-md);
-    color: var(--orange);
+    color: var(--honey-sign);
   }
   .star-choice input {
     position: absolute;
@@ -559,7 +564,7 @@
     color: var(--outline);
   }
 
-  /* The way of an order: a line, four stops, and the cow of the logo standing on it. */
+  /* The way of an order: a line, four stops, and the bee of the logo standing on it. */
   .track {
     position: relative;
     height: 3.5rem;
@@ -582,8 +587,8 @@
     margin-left: -6px;
     border-radius: 50%;
   }
-  .track-cow .logo,
-  .track-cow {
+  .track-bee .logo,
+  .track-bee {
     position: absolute;
     bottom: 0;
   }
@@ -603,14 +608,14 @@
     height: 2.1rem;
     border: 2px solid #fff;
     border-radius: 50%;
-    background: #8a1148;
+    background: #0b6fae;
     color: #fff;
     font-weight: 700;
     box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
   }
   .map-pin-farm {
-    background: #f57c14;
-    color: #1a1417;
+    background: #ffc527;
+    color: #2b1b17;
   }
 
   /* A list of goods: photo, name and pack, and the number at the right. On a phone the number stands below. */

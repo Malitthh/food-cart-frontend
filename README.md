@@ -67,10 +67,10 @@ Open **Sign in** and click a person. Or type the email, with the password `Pract
 
 | Email                         | Who                        | Colour   | Try this first                                              |
 | ----------------------------- | -------------------------- | -------- | ----------------------------------------------------------- |
-| `customer@foodcart.example`   | Emma buys food for a home  | Beetroot | **Menus**: cook two dishes for four people, and save them   |
-| `restaurant@foodcart.example` | Lucy buys for a restaurant | Beetroot | Raise _Brown Onion_ to 25, and watch the price              |
+| `customer@foodcart.example`   | Emma buys food for a home  | Sky blue | **Menus**: cook two dishes for four people, and save them   |
+| `restaurant@foodcart.example` | Lucy buys for a restaurant | Sky blue | Raise _Brown Onion_ to 25, and watch the price              |
 | `farmer@foodcart.example`     | Ruby sells from a farm     | Green    | **My farm**: move a photo, then look at the page as a guest |
-| `driver@foodcart.example`     | Noah brings the food       | Blue     | Finish the first stop of today                              |
+| `driver@foodcart.example`     | Noah brings the food       | Apricot  | Finish the first stop of today                              |
 | `employee@foodcart.example`   | Liam works in the office   | Violet   | **Products**: approve one, and find it in the shop          |
 | `admin@foodcart.example`      | Olivia runs the business   | Teal     | **Warehouses**: which one runs low?                         |
 
@@ -173,7 +173,7 @@ Question: _does the shop say when a customer looks at the last piece?_ It says "
 3. In `src/features/shop/stock-note.tsx`, add this above the line with `FEW_LEFT) return`:
 
    ```tsx
-   if (count === 1) return <span className="font-semibold text-on-orange-soft">The last one</span>;
+   if (count === 1) return <span className="font-semibold text-on-honey-soft">The last one</span>;
    ```
 
 4. Run the test again: green.

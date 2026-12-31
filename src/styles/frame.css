@@ -161,7 +161,7 @@
     border-bottom-color: rgb(255 255 255 / 0.5);
   }
   .head-tabs a[aria-current] {
-    border-bottom-color: var(--orange);
+    border-bottom-color: var(--honey);
   }
   .head-links :focus-visible {
     outline-color: #fff;
