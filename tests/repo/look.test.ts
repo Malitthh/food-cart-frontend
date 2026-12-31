@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CATEGORIES } from '@/api/schemas';
+import { readCredits } from '@/lib/credits';
 import { DISHES, hasPicture, PICTURES, photosFirst, pictureOf } from '@/lib/pictures';
 import shapes from '@/ui/cart-shapes.json';
 import { contrast } from '../../scripts/colour.mjs';
@@ -10,7 +11,7 @@ import demo from './demo-pictures.json';
 import { filesLike, read } from './files';
 
 describe('the photographs', () => {
-  const credits = read('public/pictures/CREDITS.md');
+  const credits = readCredits(read('public/pictures/CREDITS.md'));
   const all = [...PICTURES, ...DISHES];
   const bytes = (key: string) => readFileSync(`public${pictureOf(key)}`);
 
@@ -23,11 +24,19 @@ describe('the photographs', () => {
   }
 
   it('have a file, the right shape and a credit', () => {
+    const files = credits.map(({ file }) => file);
     for (const key of all) {
       const [width, height] = sizeOf(bytes(key));
       const ratio = DISHES.includes(key) ? 4 / 3 : 1;
       expect(width / height, key).toBeCloseTo(ratio, 1);
-      expect(credits, key).toContain(`| ${pictureOf(key).slice('/pictures/'.length)} |`);
+      expect(files, key).toContain(pictureOf(key).slice('/pictures/'.length));
+    }
+  });
+
+  it('name the original, the person and the licence on the page of credits', () => {
+    for (const { file, original, by, licence, changes } of credits) {
+      for (const { href } of [original, licence]) expect(href, file).toMatch(/^https:\/\/\S+$/);
+      expect([original.text, by, licence.text, changes], file).not.toContain('');
     }
   });
 

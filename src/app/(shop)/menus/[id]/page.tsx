@@ -65,7 +65,7 @@ export default async function RecipePage(props: Props) {
           shape="dish"
           eager
           sizes="(min-width: 768px) 28rem, 90vw"
-          className="max-h-[44svh] w-full rounded-lg md:max-h-none print:hidden"
+          className="w-[min(100%,58svh)] rounded-lg md:w-full print:hidden"
         />
         <div className="self-center">
           <h1 className="text-title sm:text-[3rem] sm:leading-tight">{name}</h1>

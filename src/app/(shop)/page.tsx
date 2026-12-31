@@ -46,11 +46,13 @@ export default async function HomePage() {
           Choose a dish and say who eats. We put the right food in your basket.
         </p>
         <ul className="grid gap-x-5 gap-y-9 min-[26rem]:grid-cols-2 lg:grid-cols-4">
-          {dishes.slice(0, DISHES).map((dish) => (
-            <li key={dish.id}>
-              <DishCard dish={dish} />
-            </li>
-          ))}
+          {photosFirst(dishes)
+            .slice(0, DISHES)
+            .map((dish) => (
+              <li key={dish.id}>
+                <DishCard dish={dish} />
+              </li>
+            ))}
         </ul>
         <p className="mt-10">
           <ButtonLink href="/menus" look="line" icon="pot">

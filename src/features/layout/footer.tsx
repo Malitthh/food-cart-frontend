@@ -30,6 +30,9 @@ export async function Footer() {
               <Link href="/how-it-works">How {BRAND} works</Link>
             </li>
             <li>
+              <Link href="/photo-credits">Photo credits</Link>
+            </li>
+            <li>
               <a href="https://github.com/Malitthh/food-cart-frontend">Source code</a>
             </li>
           </ul>

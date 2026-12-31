@@ -26,10 +26,6 @@ const CATEGORIES_OF: Record<string, Category> = {
   'white-fish-fillet': 'fish',
   'lamb-chops': 'meat',
   'beef-mince': 'meat',
-  turmeric: 'spices',
-  paprika: 'spices',
-  cumin: 'spices',
-  'curry-powder': 'spices',
 };
 
 export const signFor = (key: string, category?: Category): Category | typeof NO_PICTURE =>

@@ -19,6 +19,7 @@ export const PAGES: Record<Who, (actor: Actor) => Promise<string[]>> = {
       '/farms',
       `/farms/${farm?.id}`,
       '/how-it-works',
+      '/photo-credits',
       '/basket',
       '/sign-in',
       '/sign-up',

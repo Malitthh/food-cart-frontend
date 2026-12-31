@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { Prices } from '@/api/schemas';
 import { getApi } from '@/api/server';
@@ -114,12 +115,9 @@ export default async function HowItWorksPage() {
             read it on GitHub
           </a>
           . The photographs have free licences.{' '}
-          <a
-            href={`${REPO}/blob/main/public/pictures/CREDITS.md`}
-            className="font-semibold text-primary underline"
-          >
+          <Link href="/photo-credits" className="font-semibold text-primary underline">
             Who took them
-          </a>
+          </Link>
           . Names of places come from GeoNames, and the food values from USDA FoodData Central.
         </p>
       </section>
