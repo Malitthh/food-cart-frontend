@@ -71,13 +71,5 @@
     "pumpkin-soup",
     "steak-sweet-potato"
   ],
-  "withoutPicture": [
-    "beef-mince",
-    "brown-rice",
-    "eggplant-curry",
-    "lamb-chops",
-    "prawns",
-    "white-fish-fillet",
-    "wholemeal-flour"
-  ]
+  "withoutPicture": ["wholemeal-flour"]
 }
