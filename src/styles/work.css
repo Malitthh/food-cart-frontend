@@ -1,0 +1,347 @@
+/* The work areas: office, admin, farm and drive. */
+@layer components {
+  .work-side {
+    position: sticky;
+    top: 3.75rem;
+    flex-shrink: 0;
+    width: 15rem;
+    height: calc(100dvh - 3.75rem);
+    padding: 1rem 0.75rem;
+    overflow-y: auto;
+    border-right: 1px solid var(--outline-soft);
+    background: var(--surface-low);
+  }
+
+  /* The title of a page, with a search or a button at the other end of the line. */
+  .page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+  .page-tools {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+  .list-search {
+    flex: 1 1 14rem;
+    max-width: 22rem;
+  }
+  .search-box {
+    position: relative;
+  }
+  .search-box .control {
+    padding-inline: 2.75rem;
+  }
+  .search-box .icon-btn {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    left: 0;
+    color: var(--on-surface-soft);
+  }
+  .search-box .control ~ .icon-btn {
+    right: 0;
+    left: auto;
+  }
+  /* Our own cross also works from the keyboard. */
+  .search-box ::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  /* The parts of a list on the left, small filters on the right, and one line under both. */
+  .list-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 1rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--outline-soft);
+  }
+  .tabs {
+    position: relative;
+    display: flex;
+    gap: 1.4rem;
+    margin-bottom: -1px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs a {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    border-block: 3px solid transparent;
+    color: var(--on-surface-soft);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tabs a:hover {
+    color: var(--on-surface);
+  }
+  .tabs a[aria-current] {
+    border-bottom-color: var(--primary);
+    color: var(--primary);
+  }
+  .tabs a:focus-visible {
+    outline-offset: -3px;
+  }
+  .filter-selects {
+    display: flex;
+    gap: 0.25rem;
+    padding-block: 0.375rem;
+  }
+  .filter-selects .control {
+    /* As wide as the chosen words. Without this property as wide as the longest ones. */
+    width: auto;
+    field-sizing: content;
+    padding: 0.5rem 1.5rem 0.5rem 0.5rem;
+    border-color: transparent;
+    background-position:
+      right 0.7rem center,
+      right 0.35rem center;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .filter-selects .control:hover {
+    background-color: var(--surface-low);
+  }
+
+  /* On a phone every group has a line of its own, and its parts share the width. */
+  @container work (max-width: 39.99rem) {
+    .control-row,
+    .control-row > * {
+      width: 100%;
+    }
+    .control-row .control-group > :not([type="submit"]) {
+      flex: 1;
+      min-width: 0;
+    }
+    .control-row .control-group > [type="submit"] {
+      width: 100%;
+    }
+  }
+
+  /* A list of work: who, what, how much, and one button. All rows of all groups use the same columns. */
+  .work-group + .work-group {
+    margin-top: 2rem;
+  }
+  .work-rows {
+    margin-top: 0.5rem;
+    border-block: 1px solid var(--outline-soft);
+  }
+  .work-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.4rem 1rem;
+    padding-block: 0.9rem;
+  }
+  /* The tint of a row has air around the words, and the words stay on the edge of the page. */
+  .work-row::before {
+    inset-inline: -0.75rem;
+    border-radius: var(--radius-md);
+  }
+  .work-row + .work-row {
+    border-top: 1px solid var(--outline-soft);
+  }
+  .work-row > :nth-child(-n + 2) {
+    grid-column: 1 / -1;
+  }
+  /* On a phone one line, where a long place is cut and the number never is. Beside the goods two lines. */
+  .work-row-where {
+    display: flex;
+    gap: 0.75rem;
+    color: var(--on-surface-soft);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+  .work-row-sum {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .work-row-step {
+    position: relative;
+    z-index: 1;
+    justify-self: end;
+    text-align: right;
+  }
+  @container work (min-width: 40rem) {
+    .work-row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 5.5rem 7.5rem;
+      column-gap: 1.5rem;
+    }
+    .without-steps .work-row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 5.5rem;
+    }
+    .work-row > :nth-child(-n + 2) {
+      grid-column: auto;
+    }
+    .work-row-where {
+      display: grid;
+      row-gap: 0;
+    }
+    .work-row-sum {
+      text-align: right;
+    }
+  }
+  /* On a phone the tabs run under both edges of the screen, which shows that there are more. */
+  @container work (max-width: 39.99rem) {
+    .tabs {
+      margin-inline: calc(-1 * var(--work-gutter));
+      padding-inline: var(--work-gutter);
+    }
+    .list-filters {
+      display: grid;
+      border-bottom: 0;
+    }
+    .list-filters > nav {
+      min-width: 0;
+      border-bottom: 1px solid var(--outline-soft);
+    }
+    .filter-selects .control {
+      min-width: 0;
+      padding-left: 0;
+    }
+  }
+
+  /* Work tables. Without the room a row turns into a small grid with its own labels. */
+  .stack-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .stack-table thead th {
+    padding: 0.6rem 0.9rem 0.6rem 0;
+    border-bottom: 1.5px solid var(--outline);
+    color: var(--on-surface-soft);
+    font-size: 0.875rem;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .stack-table tbody th {
+    min-width: 9rem;
+    font-weight: 650;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .stack-table :is(tbody th, td) {
+    padding: 0.7rem 0.9rem 0.7rem 0;
+    border-bottom: 1px solid var(--outline-soft);
+  }
+  .align-rows :is(tbody th, td) {
+    vertical-align: top;
+  }
+  .stack-table .num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .stack-table tr > :last-child {
+    padding-right: 0;
+  }
+  .row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+  }
+  @container work (min-width: 58rem) {
+    .row-actions {
+      justify-content: flex-end;
+    }
+  }
+  @container work (max-width: 57.99rem) {
+    .stack-table,
+    .stack-table :is(tbody, tbody th, td) {
+      display: block;
+    }
+    .stack-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .stack-table tr {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
+      gap: 0.6rem 1.5rem;
+      padding-block: 1rem;
+      border-bottom: 1px solid var(--outline-soft);
+    }
+    .stack-table :is(tbody th, td, .num) {
+      padding: 0;
+      border: 0;
+      text-align: left;
+    }
+    .stack-table tr > :is(th:first-child, td:not([data-label])) {
+      grid-column: 1 / -1;
+    }
+    .stack-table td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      color: var(--on-surface-soft);
+      font-size: 0.875rem;
+    }
+    .stack-table td:empty {
+      display: none;
+    }
+  }
+
+  /* The frame of the work areas. */
+  .work-top {
+    position: relative;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.75rem;
+    padding: 0 max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
+    border-bottom: 1px solid var(--outline-soft);
+    background: var(--surface);
+  }
+  @media (min-width: 64rem) {
+    .work-top {
+      position: sticky;
+      top: 0;
+      padding-inline: 1.5rem;
+    }
+  }
+  .work-page {
+    flex: 1;
+    min-width: 0;
+    --work-gutter: clamp(1rem, 3vw, 2.75rem);
+    padding: clamp(1.25rem, 2.5vw, 2.25rem) var(--work-gutter) 4rem;
+  }
+  .work-content {
+    max-width: 84rem;
+    container: work / inline-size;
+  }
+  .work-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.6rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-md);
+    text-align: left;
+  }
+  .work-link[aria-current] {
+    background: var(--primary-soft);
+    color: var(--on-primary-soft);
+    font-weight: 650;
+  }
+  @media (pointer: coarse) {
+    .work-link {
+      min-height: 2.75rem;
+    }
+  }
+}

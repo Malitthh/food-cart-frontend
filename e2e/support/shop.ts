@@ -45,9 +45,9 @@ export async function anyProduct(api: Api): Promise<Product> {
 
 /**
  * A delivery time has few places. Each worker has a day of its own, or one test takes the last place of another.
- * Never today: its times close while the tests run.
+ * It counts from the end, because all lists have the same last day, and far homes have a later first one.
  */
-const ownDay = (days: number) => 1 + (test.info().parallelIndex % (days - 1));
+const ownDay = (days: number) => days - 1 - (test.info().parallelIndex % (days - 1));
 
 function freeTime(days: DeliveryDay[]) {
   const own = days[ownDay(days.length)];

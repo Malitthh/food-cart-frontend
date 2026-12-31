@@ -102,10 +102,12 @@ test.describe('R6 everybody can use every page', () => {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(path);
         const add = card(full).getByRole('button', { name: /^Add / });
-        const soldOut = card(empty).getByText('Sold out');
-        await expect(soldOut).toHaveCount(1);
+        const soldOut = card(empty).getByRole('button', { name: `Add ${empty.name}, sold out` });
+        await expect(card(empty).getByText('Sold out')).toHaveCount(1);
         const where = `${path} at ${width} px`;
         expect(await placeOf(soldOut), where).toEqual(await placeOf(add));
+        await soldOut.click({ force: true });
+        await expect(page.getByRole('group', { name: /^Quantity of/ })).toHaveCount(0);
         const priceOf = (food: typeof full) => placeOf(card(food).getByText(/^\$[\d.]+$/));
         expect(await priceOf(empty), where).toEqual(await priceOf(full));
       }

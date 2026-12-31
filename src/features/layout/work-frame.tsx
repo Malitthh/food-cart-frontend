@@ -5,39 +5,40 @@ import { BRAND } from '@/lib/brand';
 import { Logo } from '@/ui/logo';
 import { AccountMenu } from './account-menu';
 import { AREAS } from './menu';
+import { ThemeButton } from './theme';
 import { SideMenu, WorkBar } from './work-menu';
 
 /** Work looks different from the shop: a menu at the side, no pictures, and the room goes to the tables. */
 export function WorkFrame({ visitor, children }: { visitor: User | null; children: ReactNode }) {
   const area = visitor ? AREAS[visitor.role] : undefined;
-  const person = visitor && { name: visitor.name, role: visitor.role };
-  const hasMenu = area !== undefined && area.groups.length > 0;
-  const title = (
-    <Link
-      href={area?.home ?? '/'}
-      aria-label={`${BRAND} ${area?.name ?? ''}, home`}
-      className="flex w-fit items-center gap-2.5 rounded-sm"
-    >
-      <Logo className="h-8 w-auto" />
-      {area && <span className="border-l border-line pl-2.5 font-semibold text-ink-soft">{area.name}</span>}
-    </Link>
-  );
+  const hasMenu = visitor !== null && area !== undefined && area.groups.length > 0;
   return (
-    <div className={hasMenu ? 'flex flex-1 flex-col lg:flex-row' : 'flex flex-1 flex-col'}>
-      {hasMenu && person && (
-        <aside className="work-side max-lg:hidden">
-          <div className="px-3">{title}</div>
-          <SideMenu person={person} />
-        </aside>
-      )}
-      <header className={hasMenu ? 'work-top lg:hidden' : 'work-top'}>
-        {title}
-        {person && <AccountMenu user={person} />}
+    <>
+      <header className="work-top">
+        <Link
+          href={area?.home ?? '/'}
+          aria-label={`${BRAND} ${area?.name ?? ''}, home`}
+          className="flex w-fit items-center gap-2.5 rounded-sm"
+        >
+          <Logo className="h-8 w-auto" />
+          {area && (
+            <span className="border-l border-line pl-2.5 font-semibold text-ink-soft max-[22.5rem]:hidden">
+              {area.name}
+            </span>
+          )}
+        </Link>
+        <div className="flex items-center md:gap-1">
+          <ThemeButton />
+          {visitor && <AccountMenu user={{ name: visitor.name, role: visitor.role }} isAtWork />}
+        </div>
       </header>
-      <main id="content" className="work-page">
-        <div className="work-content">{children}</div>
-      </main>
-      {person && <WorkBar person={person} />}
-    </div>
+      <div className="flex flex-1">
+        {hasMenu && <SideMenu role={visitor.role} />}
+        <main id="content" className="work-page">
+          <div className="work-content">{children}</div>
+        </main>
+      </div>
+      {hasMenu && <WorkBar role={visitor.role} />}
+    </>
   );
 }

@@ -37,11 +37,15 @@ export function AddToBasket({ product, large, className }: Props) {
     say(next === 0 ? `${product.name} is out of the basket` : `${next} × ${product.name} in the basket`);
   };
 
-  if (product.stock === 0) {
-    // On a card this keeps the place of the button, so the price stays in line with the other cards.
-    return large ? null : <p className={cx('sold-out', className)}>Sold out</p>;
-  }
-  if (product.here === 0 && !isIn && !large) {
+  const isSoldOut = product.stock === 0;
+  // It stays in its place and can get the focus, so everybody finds out why nothing happens.
+  const forAdding = {
+    'data-next-focus': true,
+    'aria-disabled': isSoldOut || undefined,
+    onClick: isSoldOut ? undefined : () => setQuantity(1),
+  };
+
+  if (product.here === 0 && !isSoldOut && !isIn && !large) {
     return (
       <ButtonLink href={`/products/${product.id}`} look="soft" small className={className}>
         See your options
@@ -50,7 +54,7 @@ export function AddToBasket({ product, large, className }: Props) {
   }
   return (
     <div ref={ref} className={cx(large && 'w-fit', className)}>
-      {isIn ? (
+      {isIn && !isSoldOut ? (
         <Stepper
           name={product.name}
           quantity={quantity}
@@ -58,15 +62,14 @@ export function AddToBasket({ product, large, className }: Props) {
           onChange={setQuantity}
         />
       ) : large ? (
-        <Button icon="add" data-next-focus onClick={() => setQuantity(1)}>
+        <Button icon="add" aria-label={isSoldOut ? 'Add to basket, sold out' : undefined} {...forAdding}>
           Add to basket
         </Button>
       ) : (
         <button
           type="button"
-          data-next-focus
-          aria-label={`Add ${product.name} to basket`}
-          onClick={() => setQuantity(1)}
+          aria-label={`Add ${product.name}${isSoldOut ? ', sold out' : ' to basket'}`}
+          {...forAdding}
           className="btn btn-filled state w-full px-2.5 @min-[12rem]:w-11"
         >
           <Icon name="add" size={24} />

@@ -20,7 +20,7 @@
   .state:active::before {
     opacity: 0.14;
   }
-  .state:disabled::before {
+  .state:is(:disabled, [aria-disabled="true"])::before {
     opacity: 0;
   }
 
@@ -29,7 +29,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 2.75rem;
+    min-height: var(--control-height);
     padding: 0.5rem 1.15rem;
     border-radius: var(--radius-md);
     font-weight: 650;
@@ -37,10 +37,10 @@
     text-align: center;
     transition: scale var(--time-tap) var(--curve-out);
   }
-  .btn:active {
+  .btn:where(:not([aria-disabled="true"])):active {
     scale: 0.98;
   }
-  .btn:disabled {
+  .btn:is(:disabled, [aria-disabled="true"]) {
     background: var(--surface-high);
     color: var(--on-surface-soft);
     cursor: not-allowed;
@@ -78,16 +78,16 @@
   }
   .basket-count {
     position: absolute;
-    top: -0.4rem;
-    left: 1.3rem;
-    min-width: 1.25rem;
+    top: -0.45rem;
+    left: 0.85rem;
+    min-width: 1.2rem;
     padding-inline: 0.25rem;
     border-radius: 99px;
     background: var(--orange);
     color: var(--on-orange);
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    line-height: 1.25rem;
+    line-height: 1.2rem;
     text-align: center;
     font-variant-numeric: tabular-nums;
   }
@@ -114,8 +114,27 @@
     background: var(--orange);
     color: var(--on-orange);
   }
+  /* On a photograph, beside the accent button. */
+  .btn-photo {
+    box-shadow: inset 0 0 0 1.5px #fff;
+    color: #fff;
+  }
+  .icon-after {
+    transition: translate var(--time-small) var(--curve-out);
+  }
+  @media (hover: hover) {
+    .btn-accent:hover {
+      background: var(--orange-hover);
+    }
+    .btn-accent.state:hover::before {
+      opacity: 0;
+    }
+    .btn:hover > .icon-after {
+      translate: 3px;
+    }
+  }
   .btn-small {
-    min-height: 2.25rem;
+    min-height: 2.5rem;
     padding: 0.3rem 0.8rem;
     font-size: 0.9375rem;
   }
@@ -160,8 +179,8 @@
 
   .control {
     width: 100%;
-    min-height: 2.9rem;
-    padding: 0.6rem 0.85rem;
+    min-height: var(--control-height);
+    padding: 0.5rem 0.85rem;
     border: 1.5px solid var(--outline);
     border-radius: var(--radius-md);
     background: var(--surface);
@@ -186,6 +205,78 @@
       right 0.85rem center;
     background-size: 0.38rem 0.38rem;
     background-repeat: no-repeat;
+  }
+
+  /* Controls of different kinds in one line. They have one height, and a wider gap stands between the groups. */
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+  }
+  .control-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .control-row .chips {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+  .chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: var(--control-height);
+    padding-inline: 0.9rem;
+    border: 1.5px solid var(--outline);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .chip[aria-current] {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--on-primary-soft);
+  }
+
+  .date-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: auto;
+    min-width: 10.75rem;
+    white-space: nowrap;
+  }
+  .date-label {
+    color: var(--on-surface-soft);
+  }
+  .date-read {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  /* The field of the browser lies over the date, and takes its place while somebody types. */
+  .date-field {
+    position: absolute;
+    inset: 0;
+    padding-inline: 3.4rem 0.6rem;
+    border-radius: inherit;
+    opacity: 0;
+  }
+  .date-box:focus-within .date-field {
+    opacity: 1;
+  }
+  .date-box:focus-within .date-read {
+    visibility: hidden;
   }
 
   /* The crossing link covers the whole tile, so the picture is clickable and the reader hears one link. */
@@ -265,123 +356,58 @@
     --logo-wheel: light-dark(#f57c14, #ff9a3d);
     --logo-word: light-dark(#d9540b, #ffb066);
   }
-  /* On beetroot, in both themes. */
-  .on-beetroot .logo {
-    --logo-cart: #fff;
-    --logo-hole: var(--brand);
-    --logo-wheel: #ff9a3d;
-  }
 
-  /* Two rows. Scrolling down on a small screen leaves only the search, and scrolling up brings the rest back. */
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    pointer-events: none;
-    view-transition-name: header;
-    transition: transform var(--time-move) var(--curve-out);
-  }
-  .head-top,
-  .head-links {
-    pointer-events: auto;
-    transition: transform var(--time-move) var(--curve-out);
-  }
-  .head-top {
-    position: relative;
-    z-index: 1;
-    background: var(--surface);
-  }
-  /* Where we deliver to, on a small screen. */
-  .head-area {
-    pointer-events: auto;
-    border-top: 1px solid var(--outline-soft);
-    background: var(--surface);
-    transition: transform var(--time-move) var(--curve-out);
-  }
-  .head-links {
-    background: var(--brand);
-    color: var(--on-brand);
-  }
-  @media (max-width: 47.99rem), (max-height: 32rem) {
-    .site-header[data-folded]:not(:has([data-fold] :focus-visible)) {
-      :is(.head-area, .head-links) {
-        transform: translateY(-100%);
-        visibility: hidden;
-        transition:
-          transform var(--time-move) var(--curve-out),
-          visibility 0s var(--time-move);
-      }
-    }
-  }
-  @media (max-width: 47.99rem) {
-    /* As far as the first row is high. */
-    .site-header[data-folded]:not(:has([data-fold] :focus-visible)) {
-      transform: translateY(-3.75rem);
-    }
-  }
-
-  .head-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    min-height: 2.75rem;
-    padding: 0.3rem 0.6rem;
-    border-radius: var(--radius-md);
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  /* The links of the second row. On a narrow screen the row scrolls inside itself. */
-  .head-tabs {
-    display: flex;
-    gap: clamp(1.25rem, 2.4vw, 2.1rem);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  @media (max-width: 79.99rem) {
-    /* It runs under both edges of the screen, which shows that there is more. */
-    .head-tabs {
-      margin-inline: calc(-1 * var(--gutter));
-      padding-inline: var(--gutter);
-    }
-  }
-  .head-tabs a {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    height: 3.25rem;
-    border-block: 4px solid transparent;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  /* Between tablet and desktop all the words fit, but not with the icons. */
-  @media (min-width: 64rem) and (max-width: 79.99rem) {
-    .head-tabs svg {
-      display: none;
-    }
-  }
-  .head-tabs a:hover {
-    border-bottom-color: rgb(255 255 255 / 0.5);
-  }
-  .head-tabs a[aria-current] {
-    border-bottom-color: var(--orange);
-  }
-  .head-links :focus-visible {
+  /* White on the photograph, and dark around it, so the focus shows on every part of it. */
+  .on-photo :focus-visible {
     outline-color: #fff;
-    outline-offset: -3px;
-    box-shadow: none;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px #1a0e14;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    width: 100%;
+    margin-top: 1.75rem;
+  }
+  .hero-actions .btn {
+    flex: 1 1 auto;
+    min-height: 3.25rem;
+    padding-inline: 1.5rem;
+    font-size: 1.0625rem;
+  }
+  .hero-actions .btn-accent {
+    padding-right: 1.25rem;
+  }
+  @media (max-width: 29.99rem) {
+    .hero-actions .btn {
+      padding-inline: 0.9rem 0.75rem;
+    }
+  }
+  @media (min-width: 40rem) {
+    .hero-actions .btn {
+      flex: none;
+    }
   }
 
+  /* Dark only behind the words. On a phone they stand at the bottom, on a wide screen on the left. */
   .hero-shade {
-    background: linear-gradient(0deg, rgb(26 14 20 / 0.88), rgb(26 14 20 / 0.6) 62%, rgb(26 14 20 / 0) 92%);
+    background:
+      linear-gradient(0deg, rgb(26 14 20 / 0.84), rgb(26 14 20 / 0.66) 50%, rgb(26 14 20 / 0) 88%),
+      linear-gradient(90deg, rgb(26 14 20 / 0.72), rgb(26 14 20 / 0.6) 60%, rgb(26 14 20 / 0) 92%);
   }
+  /* The photo starts a little to the right, so the leaves stay away from the title. The shade hides its edge. */
   @media (min-width: 48rem) {
+    .hero-photo {
+      left: 14%;
+    }
     .hero-shade {
       background: linear-gradient(
         90deg,
-        rgb(26 14 20 / 0.8),
-        rgb(26 14 20 / 0.55) 38%,
-        rgb(26 14 20 / 0) 64%
+        #1a0e14 14%,
+        rgb(26 14 20 / 0.72) 30%,
+        rgb(26 14 20 / 0.5) 44%,
+        rgb(26 14 20 / 0) 62%
       );
     }
   }
@@ -389,16 +415,6 @@
   /* The browser draws this cross in its own blue. */
   ::-webkit-search-cancel-button {
     filter: grayscale(1);
-  }
-
-  .bottom-bar {
-    position: sticky;
-    bottom: 0;
-    z-index: 30;
-    margin-top: auto;
-    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    border-top: 1px solid var(--outline-soft);
-    background: var(--surface);
   }
 
   /* A radio button with its words in one large target. */
@@ -706,154 +722,7 @@
     }
   }
   /* As high as the add button beside it, or the prices of a row would not be in line. */
-  .tile-price .btn-small,
-  .sold-out {
+  .tile-price .btn-small {
     min-height: 2.75rem;
-  }
-  .sold-out {
-    display: grid;
-    place-items: center;
-    padding-inline: 0.7rem;
-    border-radius: var(--radius-md);
-    background: var(--surface-high);
-    color: var(--on-surface-soft);
-    font-size: 0.9375rem;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  .work-side {
-    position: sticky;
-    top: 0;
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-    gap: 1.25rem;
-    width: 15rem;
-    height: 100dvh;
-    padding: 1rem 0.75rem;
-    border-right: 1px solid var(--outline-soft);
-    background: var(--surface-low);
-  }
-
-  /* Work tables. Without the room a row turns into a small grid with its own labels. */
-  .stack-table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-  .stack-table thead th {
-    padding: 0.6rem 0.9rem 0.6rem 0;
-    border-bottom: 1.5px solid var(--outline);
-    color: var(--on-surface-soft);
-    font-size: 0.875rem;
-    text-align: left;
-    white-space: nowrap;
-  }
-  .stack-table tbody th {
-    min-width: 9rem;
-    font-weight: 650;
-    text-align: left;
-    overflow-wrap: anywhere;
-  }
-  .stack-table :is(tbody th, td) {
-    padding: 0.7rem 0.9rem 0.7rem 0;
-    border-bottom: 1px solid var(--outline-soft);
-  }
-  .align-rows :is(tbody th, td) {
-    vertical-align: top;
-  }
-  .stack-table .num {
-    font-variant-numeric: tabular-nums;
-    text-align: right;
-  }
-  .stack-table tr > :last-child {
-    padding-right: 0;
-  }
-  .row-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.25rem;
-  }
-  @container work (min-width: 58rem) {
-    .row-actions {
-      justify-content: flex-end;
-    }
-  }
-  @container work (max-width: 57.99rem) {
-    .stack-table,
-    .stack-table :is(tbody, tbody th, td) {
-      display: block;
-    }
-    .stack-table thead {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-    .stack-table tr {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
-      gap: 0.6rem 1.5rem;
-      padding-block: 1rem;
-      border-bottom: 1px solid var(--outline-soft);
-    }
-    .stack-table :is(tbody th, td, .num) {
-      padding: 0;
-      border: 0;
-      text-align: left;
-    }
-    .stack-table tr > :is(th:first-child, td:not([data-label])) {
-      grid-column: 1 / -1;
-    }
-    .stack-table td[data-label]::before {
-      content: attr(data-label);
-      display: block;
-      color: var(--on-surface-soft);
-      font-size: 0.875rem;
-    }
-    .stack-table td:empty {
-      display: none;
-    }
-  }
-
-  /* The frame of the work areas. */
-  .work-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 3.75rem;
-    padding: 0 max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
-    border-bottom: 1px solid var(--outline-soft);
-  }
-  .work-page {
-    flex: 1;
-    min-width: 0;
-    padding: clamp(1.25rem, 2.5vw, 2.25rem) clamp(1rem, 3vw, 2.75rem) 4rem;
-  }
-  .work-content {
-    max-width: 84rem;
-    container: work / inline-size;
-  }
-  .work-link {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 2.6rem;
-    padding: 0.35rem 0.75rem;
-    border-radius: var(--radius-md);
-    text-align: left;
-  }
-  .work-link[aria-current] {
-    background: var(--primary-soft);
-    color: var(--on-primary-soft);
-    font-weight: 650;
-  }
-  @media (pointer: coarse) {
-    .work-link {
-      min-height: 2.75rem;
-    }
   }
 }

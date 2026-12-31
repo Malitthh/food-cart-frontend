@@ -3,18 +3,19 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/api/browser';
 import { AddToBasket } from '@/features/basket/add-to-basket';
-import { BasketCount, spokenCount } from '@/features/basket/basket-count';
+import { BasketIcon, useBasketWords } from '@/features/basket/basket-icon';
 import { BasketProvider, useBasketState } from '@/features/basket/provider';
 import { basket } from '@/features/basket/store';
 import { StockNote } from '@/features/shop/stock-note';
 import { makeProduct, makeQuote } from '../support/make';
 
 function Header() {
-  const { count, checked, isChecking } = useBasketState();
+  const { isChecking } = useBasketState();
+  const { count, sum, spoken } = useBasketWords();
   return (
-    <a href="/basket" aria-label={spokenCount(count)}>
-      <BasketCount count={count} cartWidth={30} />
-      {isChecking ? 'counting' : checked?.quote.goodsCents}
+    <a href="/basket" aria-label={spoken}>
+      <BasketIcon count={count} />
+      {isChecking ? 'counting' : sum}
     </a>
   );
 }
@@ -80,7 +81,7 @@ describe('R1 adding food to the basket', () => {
     await user.click(add());
     await user.click(stepper().getByRole('button', { name: 'One more' }));
     await user.click(stepper().getByRole('button', { name: 'One more' }));
-    expect(await screen.findByText('900')).toBeInTheDocument();
+    expect(await screen.findByText('$9.00')).toBeInTheDocument();
     expect(api.quote).toHaveBeenCalledTimes(1);
     expect(api.quote).toHaveBeenCalledWith([{ productId: 'p1', quantity: 3 }], undefined);
   });
@@ -117,9 +118,16 @@ describe('R3 the shelf', () => {
 });
 
 describe('R2 food that is not here is not sold as if it were', () => {
-  it('shows no button when nobody has it', () => {
-    open(makeProduct({ stock: 0, here: 0 }));
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  it('keeps the button when nobody has it, says why, and does nothing', async () => {
+    const user = open(makeProduct({ stock: 0, here: 0 }));
+    const button = screen.getByRole('button', { name: 'Add Navel Orange, sold out' });
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    await user.tab();
+    await user.tab();
+    expect(button).toHaveFocus();
+    await user.keyboard('{Enter}');
+    await user.click(button);
+    expect(basket.read().lines).toEqual([]);
   });
 
   it('shows the way to the choices when only another warehouse has it', () => {

@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "./theme.css";
 @import "./components.css";
+@import "./frame.css";
+@import "./work.css";
 @import "./motion.css";
 
 /* Only our own roles exist as classes: `bg-primary` works, `bg-blue-500` does not. */
@@ -67,6 +69,8 @@
 
 @layer base {
   :root {
+    /* A field and the button beside it have the same height. */
+    --control-height: 2.75rem;
     color-scheme: light dark;
   }
   :root[data-theme="light"] {

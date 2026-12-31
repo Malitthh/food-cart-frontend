@@ -1,43 +1,50 @@
 import Form from 'next/form';
-import type { ReactNode } from 'react';
-import { Button } from './button';
+import Link from 'next/link';
+import { toQuery } from '@/api/client';
+import { Icon } from './icon';
 
-type Keep = Record<string, string | undefined>;
-export type SearchProps = { label: string; value: string; keep?: Keep };
+export type Keep = Record<string, string | undefined>;
+export type SearchProps = { action: string; label: string; value: string; keep?: Keep };
 
-export const SEARCH_LOOK = 'flex w-full max-w-sm items-end gap-2';
+/** Carries the other filters along, or a search would silently drop them. */
+export function HiddenFields({ keep }: { keep: Keep }) {
+  return Object.entries(keep).map(
+    ([name, kept]) => kept && <input key={name} type="hidden" name={name} value={kept} />,
+  );
+}
 
-/** `keep` carries the other filters along, or a search would silently drop them. */
-export function SearchFields({ label, value, keep = {} }: SearchProps): ReactNode {
+/** One field. The glass is the button, and the cross shows the whole list again. */
+export function SearchBox({ action, label, value, keep = {} }: SearchProps) {
   return (
-    <>
-      {Object.entries(keep).map(
-        ([name, kept]) => kept && <input key={name} type="hidden" name={name} value={kept} />,
+    <div className="search-box">
+      <HiddenFields keep={keep} />
+      <button type="submit" aria-label="Search" className="icon-btn state">
+        <Icon name="search" size={20} />
+      </button>
+      <input
+        key={value}
+        name="q"
+        type="search"
+        aria-label={label}
+        maxLength={60}
+        defaultValue={value}
+        placeholder={label}
+        className="control"
+      />
+      {value && (
+        <Link href={action + toQuery(keep)} aria-label="Clear the search" className="icon-btn state">
+          <Icon name="close" size={18} />
+        </Link>
       )}
-      <label className="flex-1">
-        <span className="sr-only">{label}</span>
-        <input
-          key={value}
-          name="q"
-          type="search"
-          maxLength={60}
-          defaultValue={value}
-          placeholder={label}
-          className="control"
-        />
-      </label>
-      <Button type="submit" look="line">
-        Search
-      </Button>
-    </>
+    </div>
   );
 }
 
 /** Searches products. The word is in the address, so the list can be shared and "back" works. */
-export function SearchForm({ action, ...fields }: SearchProps & { action: string }) {
+export function SearchForm(props: SearchProps) {
   return (
-    <Form action={action} role="search" className={SEARCH_LOOK}>
-      <SearchFields {...fields} />
+    <Form action={props.action} role="search" className="list-search">
+      <SearchBox {...props} />
     </Form>
   );
 }

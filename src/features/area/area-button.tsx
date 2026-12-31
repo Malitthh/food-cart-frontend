@@ -28,7 +28,9 @@ export function AreaButton({ area, className }: { area: Area | null; className?:
           <Icon name="pin" size={24} />
         </span>
         <span className="flex min-w-0 items-baseline gap-x-1.5 lg:block lg:leading-tight">
-          <span className="font-normal text-ink-soft lg:block lg:text-[0.875rem]">{above}</span>{' '}
+          <span className="font-normal text-ink-soft max-[22.5rem]:hidden lg:block lg:text-[0.875rem]">
+            {above}
+          </span>{' '}
           <span className="block truncate">{below}</span>
         </span>
       </button>

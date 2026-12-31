@@ -12,9 +12,10 @@ import { CATEGORY_NAMES } from '@/lib/labels';
 import { formatMoney } from '@/lib/money';
 import { dayParam, type RawParams } from '@/lib/params';
 import { Button } from '@/ui/button';
-import { Field } from '@/ui/field';
+import { DateBox } from '@/ui/date-box';
 import { FilterLinks } from '@/ui/filter-links';
 import { Notice } from '@/ui/notice';
+import { PageHead } from '@/ui/page-head';
 
 export const metadata: Metadata = { title: 'Revenue' };
 
@@ -34,11 +35,10 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-title">Revenue</h1>
+      <PageHead title="Revenue">
         {typeof answer !== 'string' && <DownloadReport report={answer} name={`revenue-${from}-to-${to}`} />}
-      </div>
-      <div className="mb-8 flex flex-wrap items-end gap-x-8 gap-y-4">
+      </PageHead>
+      <div className="control-row mb-8">
         <FilterLinks
           label="Period"
           entries={PERIODS.map((days) => ({
@@ -47,9 +47,9 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
             isActive: from === plainDay(now, 1 - days) && to === plainDay(now),
           }))}
         />
-        <Form action="/admin/revenue" className="flex flex-wrap items-end gap-3">
-          <Field name="from" label="From" type="date" defaultValue={from} key={`from-${from}`} />
-          <Field name="to" label="To" type="date" defaultValue={to} key={`to-${to}`} />
+        <Form action="/admin/revenue" className="control-group">
+          <DateBox name="from" label="From" value={from} key={`from-${from}`} />
+          <DateBox name="to" label="To" value={to} key={`to-${to}`} />
           <Button type="submit" look="line">
             Show
           </Button>

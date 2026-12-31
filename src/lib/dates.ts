@@ -3,6 +3,12 @@ const timeZone = 'Australia/Brisbane';
 
 const day = new Intl.DateTimeFormat('en-AU', { timeZone, day: 'numeric', month: 'long', year: 'numeric' });
 const shortDay = new Intl.DateTimeFormat('en-AU', { timeZone: 'UTC', day: 'numeric', month: 'short' });
+const shortDate = new Intl.DateTimeFormat('en-AU', {
+  timeZone: 'UTC',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
 const weekday = new Intl.DateTimeFormat('en-AU', {
   timeZone: 'UTC',
   weekday: 'short',
@@ -31,12 +37,19 @@ export const formatMoment = (iso: string) => moment.format(new Date(iso));
 /** "2026-01-31" -> "31 Jan". A plain day has no zone, so it is read and printed in UTC. */
 export const formatPlainDay = (plain: string) => shortDay.format(new Date(`${plain}T00:00:00Z`));
 
+/** "2026-12-02" -> "2 Dec 2026". */
+export const formatDate = (plain: string) => shortDate.format(new Date(`${plain}T00:00:00Z`));
+
 /** "2027-01-02" -> "Sat 2 Jan". */
 export const formatWeekday = (plain: string) =>
   weekday.format(new Date(`${plain}T00:00:00Z`)).replace(',', '');
 
 /** Today in Brisbane, moved by some days, as "2026-01-31". */
 export const plainDay = (now: Date, shift = 0) => isoDay.format(new Date(now.getTime() + shift * DAY_MS));
+
+const HOUR_MS = 3_600_000;
+
+export const hoursSince = (iso: string, now: Date) => (now.getTime() - new Date(iso).getTime()) / HOUR_MS;
 
 /** How long something has waited: "5 min", "3 h", "2 days". */
 export function formatWait(sinceIso: string, now: Date): string {

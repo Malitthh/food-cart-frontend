@@ -13,11 +13,12 @@ import { AccountMenu } from './account-menu';
 import { FoldingHeader } from './fold';
 import { CategoryTabs } from './head-tabs';
 import { canBuy } from './menu';
+import { ThemeButton } from './theme';
 
 function HomeLink() {
   return (
     <Link href="/" aria-label={`${BRAND}, home`} className="rounded-sm">
-      <Logo className="h-9.5 w-auto lg:h-12.5" />
+      <Logo className="h-8.5 w-auto min-[22.5rem]:h-9.5 lg:h-12.5" />
     </Link>
   );
 }
@@ -50,8 +51,9 @@ export function ShopHeader({ visitor, area }: { visitor: User | null; area: Area
               shelf={area?.delivers ? area.warehouse.id : undefined}
               className="max-md:absolute max-md:inset-x-4 max-md:top-15 md:max-w-130 md:flex-1"
             />
-            <div data-fold className="flex items-center gap-1 md:ml-auto lg:gap-3">
+            <div data-fold className="flex items-center md:ml-auto md:gap-1 lg:gap-3">
               {isShopper && <FavouritesLink />}
+              <ThemeButton />
               <Account visitor={visitor} />
             </div>
             {isShopper && <BasketButton />}

@@ -44,8 +44,7 @@ export function ProductTile({ product, buyer, place, eager }: Props) {
       )}
       <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[0.875rem]">
         <Rating rating={rating} />
-        {/* The place of the button says it already. */}
-        {!(buyer && stock === 0) && <StockNote product={product} place={place} />}
+        <StockNote product={product} place={place} />
       </div>
       <div className="tile-price">
         <p className="leading-tight tabular-nums">

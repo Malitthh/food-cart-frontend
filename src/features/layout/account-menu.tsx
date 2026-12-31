@@ -8,19 +8,22 @@ import { ROLE_NAMES } from '@/lib/labels';
 import { Icon } from '@/ui/icon';
 import { AREAS, type Entry, FAVOURITES, ORDERS } from './menu';
 import { SignOutButton } from './sign-out';
-import { ThemeButton } from './theme';
 
 const BUYER: Entry[] = [{ ...ORDERS, label: 'My orders' }, FAVOURITES];
 const BUSINESS: Entry = { href: '/business', label: 'Business details', icon: 'kitchen' };
 
-function linksOf(role: User['role']): Entry[] {
+/** Somebody at work goes to the shop from here, and back. */
+function linksOf(role: User['role'], isAtWork: boolean): Entry[] {
   const area = AREAS[role];
+  if (isAtWork) return [{ href: '/', label: 'See the shop', icon: 'store' }];
   if (area) return [{ href: area.home, label: `Go to ${area.name}`, icon: 'store' }];
   return role === 'restaurant' ? [...BUYER, BUSINESS] : BUYER;
 }
 
+type Props = { user: Pick<User, 'name' | 'role'>; isAtWork?: boolean };
+
 /** A button that opens a list of links. Not an ARIA menu: plain links keep Tab and "open in a new tab" working. */
-export function AccountMenu({ user }: { user: Pick<User, 'name' | 'role'> }) {
+export function AccountMenu({ user, isAtWork = false }: Props) {
   const [isOpen, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const path = usePathname();
@@ -54,7 +57,9 @@ export function AccountMenu({ user }: { user: Pick<User, 'name' | 'role'> }) {
         className="head-link state"
       >
         <Icon name="person" size={24} />
-        <span className="max-w-22 truncate sm:max-w-32">{user.name.split(' ')[0]}</span>
+        <span className="max-w-16 truncate min-[22.5rem]:max-w-22 sm:max-w-32">
+          {user.name.split(' ')[0]}
+        </span>
       </button>
       <div
         id="account-menu"
@@ -65,7 +70,7 @@ export function AccountMenu({ user }: { user: Pick<User, 'name' | 'role'> }) {
           {user.name}, {ROLE_NAMES[user.role].toLowerCase()}
         </p>
         <ul>
-          {linksOf(user.role).map(({ href, label, icon }) => (
+          {linksOf(user.role, isAtWork).map(({ href, label, icon }) => (
             <li key={href}>
               <Link href={href} className={row}>
                 <Icon name={icon} />
@@ -78,9 +83,6 @@ export function AccountMenu({ user }: { user: Pick<User, 'name' | 'role'> }) {
               <Icon name="person" />
               Profile and password
             </Link>
-          </li>
-          <li>
-            <ThemeButton className={`${row} w-full`} />
           </li>
           <li>
             <SignOutButton className={`${row} w-full`} />

@@ -3,8 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { Role } from '@/api/schemas';
-import { BasketCount, spokenCount } from '@/features/basket/basket-count';
-import { useBasketState } from '@/features/basket/provider';
+import { BasketIcon, useBasketWords } from '@/features/basket/basket-icon';
 import { SEARCH_FIELD } from '@/features/shop/search-box';
 import { Icon } from '@/ui/icon';
 import { Bar, barPlace, Place } from './bar';
@@ -13,15 +12,15 @@ import { activeEntry, BASKET, canBuy, type Entry, FAVOURITES, homeOf, ORDERS } f
 const HOME: Entry = { href: '/', label: 'Home', icon: 'home' };
 
 function BasketPlace({ isActive }: { isActive: boolean }) {
-  const { count } = useBasketState();
+  const { count, spoken } = useBasketWords();
   return (
     <Link
       href={BASKET.href}
-      aria-label={spokenCount(count)}
+      aria-label={spoken}
       aria-current={isActive ? 'page' : undefined}
       className={barPlace(isActive)}
     >
-      <BasketCount count={count} cartWidth={29} />
+      <BasketIcon count={count} />
       {BASKET.label}
     </Link>
   );

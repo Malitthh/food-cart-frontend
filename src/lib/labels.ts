@@ -30,9 +30,9 @@ export const CATEGORY_TABS: Record<Category, string> = {
 };
 
 export const ORDER_NAMES: Record<OrderStatus, string> = {
-  pending: 'Pending',
-  processing: 'Processing',
-  shipped: 'Shipped',
+  pending: 'New',
+  processing: 'Packing',
+  shipped: 'On the way',
   delivered: 'Delivered',
   cancelled: 'Cancelled',
 };
@@ -41,7 +41,7 @@ export const ORDER_NAMES: Record<OrderStatus, string> = {
 export const ORDER_NAMES_FOR_CUSTOMERS: Record<OrderStatus, string> = {
   pending: 'Order received',
   processing: 'Being packed',
-  shipped: 'On its way',
+  shipped: 'On the way',
   delivered: 'Delivered',
   cancelled: 'Cancelled',
 };

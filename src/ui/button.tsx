@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { cx } from '@/lib/cx';
 import { Icon, type IconName } from './icon';
 
-type Look = 'filled' | 'soft' | 'line' | 'danger' | 'accent' | 'text';
+type Look = 'filled' | 'soft' | 'line' | 'danger' | 'accent' | 'photo' | 'text';
 type Shared = { look?: Look; small?: boolean; icon?: IconName };
 
 const classes = (look: Look, small?: boolean, extra?: string) =>
@@ -53,13 +53,30 @@ export function Button({
   );
 }
 
-type LinkProps = ComponentProps<typeof Link> & Shared;
+type LinkProps = ComponentProps<typeof Link> &
+  Shared & {
+    /** Where the link goes: an arrow that moves a little under the mouse. */
+    iconAfter?: IconName;
+  };
 
-export function ButtonLink({ look = 'filled', small, icon, className, children, ...rest }: LinkProps) {
+export function ButtonLink({
+  look = 'filled',
+  small,
+  icon,
+  iconAfter,
+  className,
+  children,
+  ...rest
+}: LinkProps) {
   return (
     <Link {...rest} className={classes(look, small, className)}>
       {icon && <Icon name={icon} size={20} />}
       {children}
+      {iconAfter && (
+        <span className="icon-after">
+          <Icon name={iconAfter} size={20} />
+        </span>
+      )}
     </Link>
   );
 }

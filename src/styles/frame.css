@@ -1,0 +1,215 @@
+/* The frame of the shop: header, footer, and the bar of a phone. */
+@layer components {
+  /* Two rows. Scrolling down on a small screen leaves only the search, and scrolling up brings the rest back. */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    pointer-events: none;
+    view-transition-name: header;
+    transition: transform var(--time-move) var(--curve-out);
+  }
+  .head-top,
+  .head-links {
+    pointer-events: auto;
+    transition: transform var(--time-move) var(--curve-out);
+  }
+  .head-top {
+    position: relative;
+    z-index: 1;
+    background: var(--surface);
+  }
+  /* Where we deliver to, on a small screen. */
+  .head-area {
+    pointer-events: auto;
+    border-top: 1px solid var(--outline-soft);
+    background: var(--surface);
+    transition: transform var(--time-move) var(--curve-out);
+  }
+  .head-links {
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+  @media (max-width: 47.99rem), (max-height: 32rem) {
+    .site-header[data-folded]:not(:has([data-fold] :focus-visible)) {
+      :is(.head-area, .head-links) {
+        transform: translateY(-100%);
+        visibility: hidden;
+        transition:
+          transform var(--time-move) var(--curve-out),
+          visibility 0s var(--time-move);
+      }
+    }
+  }
+  @media (max-width: 47.99rem) {
+    /* As far as the first row is high. */
+    .site-header[data-folded]:not(:has([data-fold] :focus-visible)) {
+      transform: translateY(-3.75rem);
+    }
+  }
+
+  /* The same place and the same icon size as the other signs of the header. */
+  .theme-button {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+  }
+  .when-light,
+  .when-dark {
+    display: grid;
+    animation: appear var(--time-small);
+  }
+  .when-dark,
+  :root[data-theme="dark"] .when-light {
+    display: none;
+  }
+  :root[data-theme="dark"] .when-dark {
+    display: grid;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .when-light {
+      display: none;
+    }
+    :root:not([data-theme="light"]) .when-dark {
+      display: grid;
+    }
+  }
+  .tooltip {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    right: 0;
+    padding: 0.3rem 0.6rem;
+    border-radius: var(--radius-sm);
+    background: var(--inverse);
+    color: var(--on-inverse);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--time-tap);
+  }
+  :focus-visible > * > .tooltip {
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    :hover > * > .tooltip {
+      opacity: 1;
+      transition-delay: 400ms;
+    }
+  }
+
+  .head-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* The links of the second row. On a narrow screen the row scrolls inside itself. */
+  .head-tabs {
+    display: flex;
+    gap: clamp(1.25rem, 2.4vw, 2.1rem);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  @media (max-width: 79.99rem) {
+    /* It runs under both edges of the screen, which shows that there is more. */
+    .head-tabs {
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+    }
+  }
+  .head-tabs a {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    height: 3.25rem;
+    border-block: 4px solid transparent;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  /* Between tablet and desktop all the words fit, but not with the icons. */
+  @media (min-width: 64rem) and (max-width: 79.99rem) {
+    .head-tabs svg {
+      display: none;
+    }
+  }
+  .head-tabs a:hover {
+    border-bottom-color: rgb(255 255 255 / 0.5);
+  }
+  .head-tabs a[aria-current] {
+    border-bottom-color: var(--orange);
+  }
+  .head-links :focus-visible {
+    outline-color: #fff;
+    outline-offset: -3px;
+    box-shadow: none;
+  }
+
+  .bottom-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+    margin-top: auto;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border-top: 1px solid var(--outline-soft);
+    background: var(--surface);
+  }
+
+  .footer {
+    display: grid;
+    gap: 1rem 3rem;
+    padding-block: 2rem 2.5rem;
+    font-size: 0.9375rem;
+  }
+  .footer p {
+    color: var(--on-surface-soft);
+  }
+  .footer ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+    font-weight: 600;
+  }
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .footer-link:hover {
+    text-decoration: underline;
+  }
+  @media (min-width: 40rem) {
+    .footer ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 48rem) {
+    .footer ul {
+      display: flex;
+    }
+  }
+  @media (min-width: 64rem) {
+    .footer {
+      grid-template-columns: minmax(40ch, 1fr) auto;
+      align-items: baseline;
+    }
+    .footer p {
+      order: -1;
+      max-width: 65ch;
+    }
+    .footer ul {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      column-gap: 2.5rem;
+    }
+  }
+}

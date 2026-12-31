@@ -2,26 +2,18 @@
 
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useEffect, useRef } from 'react';
 import { CATEGORIES } from '@/api/schemas';
 import { hrefFor } from '@/features/shop/links';
 import { CATEGORY_TABS } from '@/lib/labels';
 import { readFilters } from '@/lib/params';
 import { Icon } from '@/ui/icon';
+import { useActiveInView } from '@/ui/use-active-in-view';
 import { type Entry, MENUS } from './menu';
 
 type Tab = Entry & { isActive: boolean };
 
 function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
-  const list = useRef<HTMLUListElement>(null);
-  const active = tabs.find((tab) => tab.isActive)?.href;
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: another tab is the reason to look again
-  useEffect(() => {
-    const row = list.current;
-    const current = row?.querySelector<HTMLElement>('[aria-current]');
-    if (row && current) row.scrollLeft = current.offsetLeft - (row.clientWidth - current.offsetWidth) / 2;
-  }, [active]);
+  const list = useActiveInView(tabs.find((tab) => tab.isActive)?.href);
 
   return (
     <nav aria-label={label} className="min-w-0">

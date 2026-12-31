@@ -7,6 +7,8 @@ import { colourAt } from './colour.mjs';
 
 const BEET = '#8a1148';
 const ORANGE = '#f57c14';
+/** Under the mouse, for the one orange button. Dark words stay readable on it. */
+const ORANGE_HOVER = '#e8700b';
 const BACKDROP = '#f5f3ef';
 
 const SEEDS = {
@@ -60,6 +62,7 @@ export function themeCss() {
     // On that tile, so the same in both themes.
     role('heart', BEET, BEET),
     role('orange', ORANGE, ORANGE),
+    role('orange-hover', ORANGE_HOVER, ORANGE_HOVER),
     '  --on-orange: #1a1417;',
     role('field', '#f4f1f2', tone('neutral', 20)),
     ...Object.entries(ROLES).map(([name, [seed, light, dark]]) =>

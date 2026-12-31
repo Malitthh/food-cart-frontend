@@ -3,16 +3,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import type { Role, User } from '@/api/schemas';
-import { ROLE_NAMES } from '@/lib/labels';
+import type { Role } from '@/api/schemas';
 import { Dialog } from '@/ui/dialog';
 import { Icon } from '@/ui/icon';
 import { Bar, barPlace, Place } from './bar';
 import { AREAS, activeEntry, type Entry } from './menu';
-import { SignOutButton } from './sign-out';
-import { ThemeButton } from './theme';
-
-type Person = Pick<User, 'name' | 'role'>;
 
 const entriesOf = (role: Role) => AREAS[role]?.groups.flatMap((group) => group.entries) ?? [];
 const useActive = (role: Role) => activeEntry(entriesOf(role), usePathname());
@@ -36,47 +31,23 @@ function Groups({ role }: { role: Role }) {
   ));
 }
 
-function Account({ person }: { person: Person }) {
-  return (
-    <div className="border-t border-line pt-3">
-      <p className="px-3 pb-1.5 leading-snug">
-        <span className="font-semibold">{person.name}</span>
-        <span className="block text-[0.875rem] text-ink-soft">{ROLE_NAMES[person.role]}</span>
-      </p>
-      <Link href="/account" className="work-link state">
-        <Icon name="person" />
-        Profile and password
-      </Link>
-      <Link href="/" className="work-link state">
-        <Icon name="store" />
-        See the shop
-      </Link>
-      <ThemeButton className="work-link state w-full" />
-      <SignOutButton className="work-link state w-full" />
-    </div>
-  );
-}
-
 /** The menu on a wide screen. It stands still while the page scrolls. */
-export function SideMenu({ person }: { person: Person }) {
+export function SideMenu({ role }: { role: Role }) {
   return (
-    <>
-      <nav aria-label="Work" className="min-h-0 flex-1 overflow-y-auto">
-        <Groups role={person.role} />
-      </nav>
-      <Account person={person} />
-    </>
+    <nav aria-label="Work" className="work-side max-lg:hidden">
+      <Groups role={role} />
+    </nav>
   );
 }
 
 /** The menu on a phone and a tablet: the places used most, and "More" with the whole menu. */
-export function WorkBar({ person }: { person: Person }) {
+export function WorkBar({ role }: { role: Role }) {
   const [isOpen, setOpen] = useState(false);
   const path = usePathname();
   const [seen, setSeen] = useState(path);
-  const active = useActive(person.role);
-  const entries = entriesOf(person.role);
-  const places = (AREAS[person.role]?.onPhone ?? [])
+  const active = useActive(role);
+  const entries = entriesOf(role);
+  const places = (AREAS[role]?.onPhone ?? [])
     .map((href) => entries.find((entry) => entry.href === href))
     .filter((entry): entry is Entry => entry !== undefined);
 
@@ -106,9 +77,8 @@ export function WorkBar({ person }: { person: Person }) {
       <Dialog open={isOpen} onClose={() => setOpen(false)} title="Menu" sheet>
         <div className="overflow-y-auto px-3 pb-5">
           <nav aria-label="Work">
-            <Groups role={person.role} />
+            <Groups role={role} />
           </nav>
-          <Account person={person} />
         </div>
       </Dialog>
     </>
