@@ -65,7 +65,11 @@ describe('the documents', () => {
         new URL(link, `file:///${file}`).pathname.slice(1),
       ),
     );
-    expect(links.filter((link) => filesLike(link).length === 0)).toEqual([]);
+    const files = filesLike();
+    const isThere = (link: string) =>
+      files.some((name) => name === link || name.startsWith(`${link.replace(/\/$/, '')}/`));
+    expect(links.length).toBeGreaterThan(5);
+    expect(links.filter((link) => !isThere(link))).toEqual([]);
   });
 
   it('name only commands that exist', () => {

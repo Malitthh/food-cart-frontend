@@ -29,12 +29,12 @@ function Name() {
   );
 }
 
-/** She always finishes her round, also when the mouse has left. Nothing starts while she is still flying in. */
-function takeOff({ currentTarget }: PointerEvent<SVGElement>) {
-  if (!('arrival' in document.documentElement.dataset)) currentTarget.dataset.flight = '';
+/** She always lands again, also when the mouse has left. Nothing starts while she is still flying in. */
+function jump({ currentTarget }: PointerEvent<SVGElement>) {
+  if (!('arrival' in document.documentElement.dataset)) currentTarget.dataset.bounce = '';
 }
 function land({ animationName, currentTarget }: AnimationEvent<SVGElement>) {
-  if (animationName === 'bee-round') delete currentTarget.dataset.flight;
+  if (animationName === 'hover') delete currentTarget.dataset.bounce;
 }
 
 /** The bee on her leaf, the way she came, and the name. The link around it carries the spoken name. */
@@ -43,7 +43,7 @@ export function Logo({ className }: { className?: string }) {
     <svg
       viewBox="-6 -5 792 201"
       aria-hidden="true"
-      onPointerEnter={takeOff}
+      onPointerEnter={jump}
       onAnimationEnd={land}
       className={cx('logo overflow-visible', className)}
     >
