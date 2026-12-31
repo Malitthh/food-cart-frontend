@@ -39,6 +39,8 @@ export const NUMBERS = {
 
 /** A farm can tell us today what it brings, and up to this many days ahead. */
 export const DAYS_AHEAD = 60;
+/** The longest report that an admin can ask for. */
+export const REPORT_DAYS = 366;
 
 /** What the back end takes as a photo, in the words of a browser and of a person. */
 export const PHOTO = { types: ['image/jpeg', 'image/png', 'image/webp'], megabytes: 8, onePage: 12 };

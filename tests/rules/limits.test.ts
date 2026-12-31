@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DAYS_AHEAD, digitsFor, LENGTHS, NUMBERS } from '@/lib/limits';
+import { DAYS_AHEAD, digitsFor, LENGTHS, NUMBERS, REPORT_DAYS } from '@/lib/limits';
 import { contractField, contractText, hasContract } from '../support/back-end';
 
 type Row = [keyof typeof LENGTHS | keyof typeof NUMBERS, string];
@@ -50,6 +50,10 @@ describe('R9 the forms and the back end have the same limits', () => {
 
   it.skipIf(!hasContract)('a farm can say as many days ahead that it comes', () =>
     expect(contractText('post', '/farm/deliveries')).toContain(`next ${DAYS_AHEAD} days`),
+  );
+
+  it.skipIf(!hasContract)('a report has as many days', () =>
+    expect(contractText('get', '/admin/reports/sales')).toContain(`at most ${REPORT_DAYS} days`),
   );
 
   it('each limit is compared', () =>

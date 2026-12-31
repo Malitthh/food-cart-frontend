@@ -1,0 +1,59 @@
+'use client';
+
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { addMonths, firstOfMonth, weeksOf } from '@/lib/calendar';
+import { formatMonth } from '@/lib/dates';
+import { IconButton } from './button';
+import { DayGrid } from './day-grid';
+
+type Props = {
+  id: string;
+  label: string;
+  /** Where the month opens and the keyboard starts. */
+  chosen: string | undefined;
+  today: string;
+  onChoose: (day: string) => void;
+  isOff?: (day: string) => boolean;
+  isInside?: (day: string) => boolean;
+  /** Quick choices, above or below the days. */
+  before?: ReactNode;
+  after?: ReactNode;
+};
+
+/** One small month that opens at a field. */
+export function DayPanel({ id, label, chosen, today, onChoose, isOff, isInside, before, after }: Props) {
+  const [month, setMonth] = useState(chosen ?? today);
+  const panel = useRef<HTMLDivElement>(null);
+  const title = formatMonth(month);
+
+  useEffect(() => {
+    panel.current?.querySelector<HTMLElement>('[data-day][tabindex="0"]')?.focus();
+  }, []);
+  // The focus of the keyboard stays on the button, so somebody can go on through the year.
+  const turn = (by: number) => setMonth(firstOfMonth(addMonths(month, by)));
+  return (
+    <div ref={panel} id={id} role="dialog" aria-label={label} className="day-panel">
+      {before}
+      <div className="day-panel-head">
+        <IconButton icon="back" label="Month before" onClick={() => turn(-1)} />
+        <p aria-live="polite" className="font-semibold">
+          {title}
+        </p>
+        <IconButton icon="next" label="Next month" onClick={() => turn(1)} />
+      </div>
+      <DayGrid
+        label={title}
+        weeks={weeksOf(month)}
+        month={month}
+        chosen={chosen}
+        start={month}
+        today={today}
+        onChoose={onChoose}
+        onLeave={setMonth}
+        isOff={isOff}
+        isInside={isInside}
+      />
+      {after}
+    </div>
+  );
+}

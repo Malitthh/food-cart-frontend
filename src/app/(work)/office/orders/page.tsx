@@ -9,7 +9,7 @@ import { PeopleSearch } from '@/features/staff/people-form';
 import { searchedPerson } from '@/features/staff/people-search';
 import { warehouseFilter, warehouseParam } from '@/features/staff/warehouse-filter';
 import { plainDay } from '@/lib/dates';
-import { compareTimes, dayName } from '@/lib/delivery';
+import { compareTimes } from '@/lib/delivery';
 import { ORDER_NAMES } from '@/lib/labels';
 import { dayParam, oneOf, pageParam, type RawParams } from '@/lib/params';
 import { Empty } from '@/ui/empty';
@@ -21,8 +21,6 @@ import { Tabs } from '@/ui/tabs';
 export const metadata: Metadata = { title: 'Orders' };
 
 const PATH = '/office/orders';
-/** Customers can order for the next five days. */
-const DAYS_AHEAD = 5;
 const OPEN = ['pending', 'processing', 'shipped'];
 
 /** Open orders fit on one list, and the one that is due first is the next job. The back end sorts by newest. */
@@ -53,7 +51,6 @@ export default async function StaffOrdersPage({ searchParams }: { searchParams: 
   const hrefOf = (change: Record<string, string | number | undefined>) =>
     PATH + toQuery({ status, day, warehouseId, found, ...change });
   const now = new Date();
-  const days = Array.from({ length: DAYS_AHEAD }, (_, index) => plainDay(now, index));
 
   return (
     <>
@@ -78,18 +75,8 @@ export default async function StaffOrdersPage({ searchParams }: { searchParams: 
         <FilterSelects
           action={PATH}
           keep={{ status, found }}
-          filters={[
-            warehouseFilter(warehouses, warehouseId),
-            {
-              name: 'day',
-              label: 'Day of delivery',
-              value: day,
-              options: [
-                ['', 'Any day'],
-                ...days.map((entry): [string, string] => [entry, dayName(entry, now)]),
-              ],
-            },
-          ]}
+          filters={[warehouseFilter(warehouses, warehouseId)]}
+          day={{ name: 'day', label: 'Day of delivery', value: day, today: plainDay(now), any: 'Any day' }}
         />
       </ListFilters>
       {orders.data.length === 0 ? (

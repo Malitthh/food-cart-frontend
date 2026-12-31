@@ -98,7 +98,7 @@
     gap: 0.25rem;
     padding-block: 0.375rem;
   }
-  .filter-selects .control {
+  .filter-selects :is(select, .select-look, [type="date"]) {
     /* As wide as the chosen words. Without this property as wide as the longest ones. */
     width: auto;
     field-sizing: content;
@@ -110,7 +110,7 @@
     font-size: 0.9375rem;
     font-weight: 600;
   }
-  .filter-selects .control:hover {
+  .filter-selects :is(select, .select-look, [type="date"]):hover {
     background-color: var(--surface-low);
   }
 
@@ -119,6 +119,12 @@
     .control-row,
     .control-row > * {
       width: 100%;
+    }
+    .control-row .chip {
+      padding-inline: 0.35rem;
+    }
+    .control-row .chips {
+      gap: 0.35rem;
     }
     .control-row .control-group > :not([type="submit"]) {
       flex: 1;
@@ -215,7 +221,7 @@
       min-width: 0;
       border-bottom: 1px solid var(--outline-soft);
     }
-    .filter-selects .control {
+    .filter-selects :is(select, .select-look, [type="date"]) {
       min-width: 0;
       padding-left: 0;
     }

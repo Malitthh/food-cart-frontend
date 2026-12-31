@@ -1,0 +1,74 @@
+'use client';
+
+import { useId, useRef, useState } from 'react';
+import { readDay } from '@/lib/calendar';
+import { formatDate } from '@/lib/dates';
+import { IconButton } from './button';
+import { DayPanel } from './day-panel';
+import { describe, Frame, type Texts } from './field';
+import { useDismiss } from './use-dismiss';
+import { useReady } from './use-ready';
+
+type Props = Texts & { value: string; today: string; min: string; max: string };
+
+/**
+ * A day of a form. It can be typed, "2 Dec 2026" or "2/12/2026", or chosen from a small calendar.
+ * Before the scripts run it is the date field of the browser.
+ */
+export function DateField({ name, label, hint, error, value, today, min, max }: Props) {
+  const base = { id: useId(), name, label, hint, error };
+  const [text, setText] = useState(formatDate(value));
+  const [isOpen, setOpen] = useState(false);
+  const isReady = useReady();
+  const box = useRef<HTMLSpanElement>(null);
+  const close = () => setOpen(false);
+  useDismiss(box, isOpen, close);
+
+  if (!isReady)
+    return (
+      <Frame {...base}>
+        <input {...describe(base)} type="date" min={min} max={max} defaultValue={value} className="control" />
+      </Frame>
+    );
+  const day = readDay(text);
+  const choose = (next: string) => {
+    setText(formatDate(next));
+    close();
+    box.current?.querySelector<HTMLElement>('[aria-expanded]')?.focus();
+  };
+  return (
+    <Frame {...base}>
+      <span ref={box} className="day-pick">
+        {/* What cannot be read goes along as it is, and the form then says what is wrong. */}
+        <input type="hidden" name={name} value={day ?? text} />
+        <input
+          {...describe(base)}
+          name={undefined}
+          value={text}
+          autoComplete="off"
+          onChange={(event) => setText(event.target.value)}
+          onBlur={() => day && setText(formatDate(day))}
+          className="control pr-12"
+        />
+        <IconButton
+          icon="calendar"
+          label="Choose a day"
+          aria-expanded={isOpen}
+          aria-controls={`${base.id}-days`}
+          onClick={() => setOpen(!isOpen)}
+          className="day-open"
+        />
+        {isOpen && (
+          <DayPanel
+            id={`${base.id}-days`}
+            label={label}
+            chosen={day ?? undefined}
+            today={today}
+            onChoose={choose}
+            isOff={(date) => date < min || date > max}
+          />
+        )}
+      </span>
+    </Frame>
+  );
+}

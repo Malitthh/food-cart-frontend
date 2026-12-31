@@ -32,9 +32,12 @@ export function WeekTable({ days, today, entries, viewer, warehouseId, hrefOf }:
           </th>
           {days.map((day) => (
             <th key={day} scope="col" aria-current={day === today ? 'date' : undefined}>
-              <Link href={hrefOf(day)} aria-label={formatLongDay(day)}>
-                {shortName(day)}
-                <span className="day-number">{Number(day.slice(8))}</span>
+              <Link href={hrefOf(day)}>
+                <span className="sr-only">{formatLongDay(day)}</span>
+                <span aria-hidden="true">
+                  {shortName(day)}
+                  <span className="day-number">{Number(day.slice(8))}</span>
+                </span>
               </Link>
             </th>
           ))}

@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { toQuery } from '@/api/client';
+import { type DayChoice, DayFilter } from './day-filter';
 import { HiddenFields, type Keep } from './search-form';
 
 export type Filter = {
@@ -17,13 +18,15 @@ type Props = {
   /** The other choices on this page, which stay. */
   keep: Keep;
   filters: Filter[];
+  day?: DayChoice;
 };
 
 /** Small choices beside the tabs. A choice counts at once; without scripts there is a button. */
-export function FilterSelects({ action, keep, filters }: Props) {
+export function FilterSelects({ action, keep, filters, day }: Props) {
   const router = useRouter();
   const choose = (name: string, value: string) => {
-    const now = Object.fromEntries(filters.map((filter) => [filter.name, filter.value]));
+    const all = day ? [...filters, day] : filters;
+    const now = Object.fromEntries(all.map((filter) => [filter.name, filter.value]));
     router.push(action + toQuery({ ...keep, ...now, [name]: value }));
   };
   return (
@@ -45,6 +48,7 @@ export function FilterSelects({ action, keep, filters }: Props) {
           ))}
         </select>
       ))}
+      {day && <DayFilter {...day} onChoose={(value) => choose(day.name, value)} />}
       <noscript>
         <button type="submit" className="btn btn-line">
           Show

@@ -4,7 +4,7 @@ import { type ComponentProps, type ReactNode, useId, useState } from 'react';
 import { cx } from '@/lib/cx';
 import { Icon } from './icon';
 
-type Texts = { name: string; label: string; hint?: string; error?: string; optional?: boolean };
+export type Texts = { name: string; label: string; hint?: string; error?: string; optional?: boolean };
 /** The id is made up, because one page may show the same form twice. */
 type Base = Texts & { id: string };
 
@@ -22,7 +22,7 @@ export function ErrorText({ id, children }: { id: string; children?: string }) {
 }
 
 /** The label, hint and error of a control, tied together so a screen reader hears all three. */
-function Frame({ id, label, hint, error, optional, children }: Base & { children: ReactNode }) {
+export function Frame({ id, label, hint, error, optional, children }: Base & { children: ReactNode }) {
   return (
     <div className="grid content-start gap-1.5">
       <label htmlFor={id} className="font-semibold">
@@ -40,7 +40,7 @@ function Frame({ id, label, hint, error, optional, children }: Base & { children
   );
 }
 
-const describe = ({ id, name, hint, error }: Base) => ({
+export const describe = ({ id, name, hint, error }: Base) => ({
   id,
   name,
   'aria-invalid': error ? true : undefined,

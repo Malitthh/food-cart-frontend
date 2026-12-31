@@ -1,17 +1,16 @@
 import type { Metadata } from 'next';
-import Form from 'next/form';
-import { ApiError } from '@/api/client';
+import { ApiError, toQuery } from '@/api/client';
 import { getApi } from '@/api/server';
 import { DayChart } from '@/features/admin/day-chart';
 import { DownloadReport } from '@/features/admin/download-button';
 import { Kept } from '@/features/admin/kept';
+import { usualRanges } from '@/features/admin/range';
+import { RangeFilter } from '@/features/admin/range-filter';
 import { ReportRings } from '@/features/admin/report-rings';
 import { ShareBars } from '@/features/admin/share-bars';
 import { BRAND } from '@/lib/brand';
 import { formatPlainDay, plainDay } from '@/lib/dates';
 import { dayParam, type RawParams } from '@/lib/params';
-import { Button } from '@/ui/button';
-import { DateBox } from '@/ui/date-box';
 import { Figures } from '@/ui/figures';
 import { FilterLinks } from '@/ui/filter-links';
 import { Notice } from '@/ui/notice';
@@ -19,17 +18,17 @@ import { PageHead } from '@/ui/page-head';
 
 export const metadata: Metadata = { title: 'Revenue' };
 
-const PERIODS = [7, 30, 90];
+const PATH = '/admin/revenue';
 const USUAL_DAYS = 30;
 
 export default async function ReportPage({ searchParams }: { searchParams: Promise<RawParams> }) {
   const params = await searchParams;
   const now = new Date();
-  const to = dayParam(params.to) ?? plainDay(now);
+  const today = plainDay(now);
+  const to = dayParam(params.to) ?? today;
   const from = dayParam(params.from) ?? plainDay(now, 1 - USUAL_DAYS);
-  const hrefFor = (days: number) => `/admin/revenue?from=${plainDay(now, 1 - days)}&to=${plainDay(now)}`;
   const answer = await (await getApi()).salesReport({ from, to }).catch((error: unknown) => {
-    if (error instanceof ApiError && error.status === 400) return error.message;
+    if (error instanceof ApiError && error.status === 400) return error.details.fields?.from ?? error.message;
     throw error;
   });
 
@@ -41,19 +40,13 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
       <div className="control-row mb-8">
         <FilterLinks
           label="Period"
-          entries={PERIODS.map((days) => ({
-            label: `${days} days`,
-            href: hrefFor(days),
-            isActive: from === plainDay(now, 1 - days) && to === plainDay(now),
+          entries={usualRanges(today).map(({ label, ...range }) => ({
+            label,
+            href: PATH + toQuery(range),
+            isActive: from === range.from && to === range.to,
           }))}
         />
-        <Form action="/admin/revenue" className="control-group">
-          <DateBox name="from" label="From" value={from} key={`from-${from}`} />
-          <DateBox name="to" label="To" value={to} key={`to-${to}`} />
-          <Button type="submit" look="line">
-            Show
-          </Button>
-        </Form>
+        <RangeFilter key={`${from} ${to}`} path={PATH} from={from} to={to} today={today} />
       </div>
       {typeof answer === 'string' ? (
         <Notice>{answer}</Notice>

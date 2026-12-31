@@ -194,7 +194,7 @@
     border-color: var(--error);
     border-width: 2px;
   }
-  select.control {
+  .control:is(select, .select-look) {
     appearance: none;
     padding-right: 2.4rem;
     background-image:

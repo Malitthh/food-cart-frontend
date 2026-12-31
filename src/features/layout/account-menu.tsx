@@ -7,6 +7,7 @@ import type { User } from '@/api/schemas';
 import { cx } from '@/lib/cx';
 import { ROLE_NAMES } from '@/lib/labels';
 import { Icon } from '@/ui/icon';
+import { useDismiss } from '@/ui/use-dismiss';
 import { AREAS, type Entry, FAVOURITES, ORDERS } from './menu';
 import { SignOutButton } from './sign-out';
 
@@ -35,20 +36,7 @@ export function AccountMenu({ user, isAtWork = false }: Props) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new page closes the list
   useEffect(() => setOpen(false), [path]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const close = (event: Event) => {
-      const isEscape = event instanceof KeyboardEvent && event.key === 'Escape';
-      const isOutside = !(event instanceof KeyboardEvent) && !ref.current?.contains(event.target as Node);
-      if (isEscape || isOutside) setOpen(false);
-      if (isEscape) ref.current?.querySelector('button')?.focus();
-    };
-    const events = ['keydown', 'pointerdown', 'focusin'];
-    for (const name of events) document.addEventListener(name, close);
-    return () => {
-      for (const name of events) document.removeEventListener(name, close);
-    };
-  }, [isOpen]);
+  useDismiss(ref, isOpen, () => setOpen(false));
 
   const row = 'state flex items-center gap-3 min-h-11 rounded-md px-3 py-2 text-left';
   return (

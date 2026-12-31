@@ -108,15 +108,18 @@ export function DayGrid(props: Props) {
               const shared = {
                 'data-day': day,
                 tabIndex: day === stop ? 0 : -1,
-                'aria-label': [formatLongDay(day), what].filter(Boolean).join(', '),
                 'aria-current': day === today ? ('date' as const) : undefined,
                 className: 'day',
                 onClick: choose(day),
               };
               const face = (
                 <>
-                  <span className="day-number">{Number(day.slice(8))}</span>
-                  {children?.(day)}
+                  <span className="sr-only">{[formatLongDay(day), what].filter(Boolean).join(', ')}</span>
+                  {/* The same in short, for the eye. */}
+                  <span aria-hidden="true" className="day-face">
+                    <span className="day-number">{Number(day.slice(8))}</span>
+                    {children?.(day)}
+                  </span>
                 </>
               );
               return (

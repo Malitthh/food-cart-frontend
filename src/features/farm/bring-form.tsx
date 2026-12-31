@@ -8,7 +8,8 @@ import { cx } from '@/lib/cx';
 import { bringForm, countName, lastDay } from '@/lib/forms';
 import { DAYS_AHEAD, digitsFor, NUMBERS, numberHint, shown } from '@/lib/limits';
 import { loadText, packAmount, packTimes, packWords } from '@/lib/packs';
-import { ErrorText, Field, Select } from '@/ui/field';
+import { DateField } from '@/ui/date-field';
+import { ErrorText, Select } from '@/ui/field';
 import { Notice } from '@/ui/notice';
 import { Photo } from '@/ui/photo';
 import { SubmitButton } from '@/ui/submit-button';
@@ -59,13 +60,13 @@ export function BringForm({ products, warehouses, foods, today, day = today }: P
             </option>
           ))}
         </Select>
-        <Field
+        <DateField
           name="day"
           label="On which day?"
-          type="date"
+          value={day}
+          today={today}
           min={today}
           max={lastDay(today)}
-          defaultValue={day}
           hint={`Today or a day in the next ${DAYS_AHEAD} days.`}
           error={errors.day}
         />
