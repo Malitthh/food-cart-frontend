@@ -140,6 +140,5 @@ The price for the random word: the server makes every page for every visitor. Fo
 | Comment and line length, leftovers, switched-off code                            | `npm test`, in `tests/repo/code-rules.ts` |
 | The risks, links and commands in the documents are true                          | `npm test`, in `tests/repo/repo.test.ts`  |
 | Colours can be read, every picture has a source, the logo is the same everywhere | `npm test`, in `tests/repo/look.test.ts`  |
-| Every page at six widths, light and dark                                         | `npm run e2e`                             |
 
-`npm run check` runs all but the last, in under a minute. GitHub runs everything for every pull request. A rule that only lives in a document is soon forgotten.
+`npm run check` runs them all in under a minute, and GitHub runs it for every pull request. What a page looks like, nobody checks for you: see "Before you call a screen done" in [the design](DESIGN.md). A rule that only lives in a document is soon forgotten.

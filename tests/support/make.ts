@@ -1,4 +1,15 @@
-import type { Meal, MenuBasket, Nutrition, Order, OrderLine, Product, Quote, Stop, Way } from '@/api/schemas';
+import type {
+  Meal,
+  MenuBasket,
+  Nutrition,
+  Order,
+  OrderLine,
+  OwnProduct,
+  Product,
+  Quote,
+  Stop,
+  Way,
+} from '@/api/schemas';
 
 // Valid data with one line of code. A test names only the values it is about.
 
@@ -36,6 +47,16 @@ export const makeProduct = (change: Partial<Product> = {}): Product => ({
   packAmount: 1000,
   contains: [],
   nutrition: { ...NUTRITION, per: '100 g' },
+  ...change,
+});
+
+export const makeOwnProduct = (change: Partial<OwnProduct> = {}): OwnProduct => ({
+  ...makeProduct(),
+  bulk: null,
+  farmCents: 375,
+  lowStockAt: 5,
+  sold: 0,
+  rejectionReason: null,
   ...change,
 });
 

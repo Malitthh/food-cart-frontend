@@ -86,4 +86,4 @@ The driver has one more rule: one stop at a time, large letters, one button. The
 2. You used it with the keyboard alone, and you always saw where you were.
 3. The empty list, the slow answer and the error each have words and a next step.
 4. A form that fails keeps what was typed and jumps to the first wrong field.
-5. It is in `e2e/support/pages.ts`.
+5. Its labels, headings and buttons make sense when you hear them without seeing the page.

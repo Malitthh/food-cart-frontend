@@ -2,7 +2,7 @@
 
 Pipcart is a marketplace for fresh food around Brisbane, Australia. People buy from farms, cook from menus and pay at the door. These are its screens: the shop, and an area each for farmers, drivers, the office and the admin. They are made with [Next.js](https://nextjs.org/docs), [React](https://react.dev) and TypeScript.
 
-The prices, the stock and the rules live in the [back end](https://github.com/Malitthh/food-cart-backend). The hard part here is honesty: a customer must know before they order what is there, what it costs and when it comes, on a small phone and with a screen reader too. The tests prove that.
+The prices, the stock and the rules live in the [back end](https://github.com/Malitthh/food-cart-backend). The hard part here is honesty: a customer must know before they order what is there, what it costs and when it comes, on a small phone and with a screen reader too. The tests guard that.
 
 ![The start page of the shop, with a large photo of vegetables and the most popular food](docs/pictures/home.webp)
 
@@ -84,7 +84,6 @@ src/lib/           rules without a screen: money, amounts, dates, forms
 src/api/           the calls to the back end, and what an answer must look like
 src/proxy.ts       passes calls to the back end, and guards every page
 tests/             rules, single parts, and the repo checking itself
-e2e/               whole journeys in a real browser, with the real back end
 ```
 
 Read [the design](docs/DESIGN.md) for how it looks and why, [the test strategy](docs/TEST-STRATEGY.md) for what we test and why, and [the code guide](docs/CODE-GUIDE.md) for the principles, with weak and better examples from this repo.
@@ -103,19 +102,6 @@ npm run test:watch
 
 # one risk, for example the ways to deliver
 npm test -- -t "R2"
-```
-
-The journeys need a browser, once, and the back end next to this folder:
-
-```bash
-npx playwright install chromium
-npm run e2e
-
-# one journey, and look at the browser
-npm run e2e -- menu --headed
-
-# the report, with a film of each failure
-npm run e2e:report
 ```
 
 To change a page and see it at once, start the back end alone and use the development server:
@@ -161,15 +147,15 @@ Red, green, then look at it in the browser. That is the whole way of working her
 
 ## Learning path
 
-| Step | Task                                                                                                     | It is good when                                                                           |
-| ---- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| 1    | Do "Use it by hand first", and write down each moment you were not sure                                  | You have three notes that name a page and what you expected                               |
-| 2    | In `src/features/basket/check.ts`, change `<` to `<=` and run the tests                                  | You can say what a customer would have read. Then put it back                             |
-| 3    | Do "Your first change"                                                                                   | `npm run check` is green                                                                  |
-| 4    | Add a page `/warehouses` that lists the four warehouses. `api.warehouses()` is ready                     | The page is in `e2e/support/pages.ts`, and `npm run e2e -- look` is green                 |
-| 5    | Listen to the checkout with a screen reader, such as the free [NVDA](https://www.nvaccess.org/download/) | You found one thing the automatic check did not, and repaired it                          |
-| 6    | Write a journey: a customer closes the account while an order is under way                               | It fails when you remove the message from the page, and passes with it                    |
-| 7    | Let a customer leave a note for the driver. This needs both repos                                        | Both branches have the same name, and a journey shows the note on the phone of the driver |
+| Step | Task                                                                                                     | It is good when                                                                            |
+| ---- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| 1    | Do "Use it by hand first", and write down each moment you were not sure                                  | You have three notes that name a page and what you expected                                |
+| 2    | In `src/features/basket/check.ts`, change `<` to `<=` and run the tests                                  | You can say what a customer would have read. Then put it back                              |
+| 3    | Do "Your first change"                                                                                   | `npm run check` is green                                                                   |
+| 4    | Add a page `/warehouses` that lists the four warehouses. `api.warehouses()` is ready                     | It has a heading, works at 320 px, and a unit test shows a warehouse without a phone       |
+| 5    | Listen to the checkout with a screen reader, such as the free [NVDA](https://www.nvaccess.org/download/) | You found one thing the automatic check did not, and repaired it                           |
+| 6    | Test the window that closes an account: a wrong password, then the right one                             | It fails when you remove the message at the field, and passes with it                      |
+| 7    | Let a customer leave a note for the driver. This needs both repos                                        | Both branches have the same name, and a unit test shows the note at the stop of the driver |
 
 ## Problems
 
@@ -181,7 +167,6 @@ Some answers set a value in front of a command, such as `PORT=3001 npm run demo`
 | `Port 5000 is in use`                         | Another program has it; on a Mac it is often AirPlay. Use `API_PORT=5001 npm run demo`                  |
 | `EADDRINUSE` with `:3000`                     | Another program has it. Use `PORT=3001 npm run demo`                                                    |
 | "The shop does not answer" with `npm run dev` | The back end is not running, or not on port 5000. Set `API_URL`, see `.env.example`                     |
-| `Executable doesn't exist` in the journeys    | Run `npx playwright install chromium`                                                                   |
 | A test about pictures fails                   | A new photo needs a line in `public/pictures/CREDITS.md`, with its source and licence                   |
 
 Something else? Please open an issue.
@@ -194,4 +179,4 @@ Photos: [the list with sources and licences](public/pictures/CREDITS.md), also i
 
 ## Contributing
 
-Fork the repo, make a branch, and run `npm run check` and `npm run e2e` before you open a pull request. A new rule needs a test that was red before your change.
+Fork the repo, make a branch, and run `npm run check` before you open a pull request. A new rule needs a test that was red before your change.

@@ -7,7 +7,7 @@ import type { Food, OwnProduct, Warehouse } from '@/api/schemas';
 import { cx } from '@/lib/cx';
 import { bringForm, countName, lastDay } from '@/lib/forms';
 import { DAYS_AHEAD, digitsFor, NUMBERS, numberHint, shown } from '@/lib/limits';
-import { loadText, packAmount, packWords } from '@/lib/packs';
+import { loadText, packAmount, packTimes, packWords } from '@/lib/packs';
 import { ErrorText, Field, Select } from '@/ui/field';
 import { Notice } from '@/ui/notice';
 import { Photo } from '@/ui/photo';
@@ -134,7 +134,7 @@ function PackRow({ product, text, load, onType, error }: RowProps) {
           aria-describedby={cx(`${id}-pack`, error && `${id}-error`)}
           className="control"
         />
-        <span aria-hidden="true">× {unit}</span>
+        <span aria-hidden="true">× {packTimes(unit)}</span>
         <span className="font-semibold">{load && `= ${load}`}</span>
       </div>
       <ErrorText id={`${id}-error`}>{error}</ErrorText>

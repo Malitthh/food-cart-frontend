@@ -12,14 +12,19 @@ const TIMES: Record<string, [number, Unit]> = {
   ml: [1, 'ml'],
 };
 
+const COUNTED = /^(\d+) ?packs?$/i;
+
 /** The farmer names the pack in own words: "350 g", "1 bunch", "3 pack". This is how a person would say it. */
 export function packWords(unit: string): string {
-  const pack = /^(\d+) ?packs?$/i.exec(unit);
+  const pack = COUNTED.exec(unit);
   if (pack) return `Sold in packs of ${pack[1]}`;
   const single = /^(?:1 )?([a-z]+)$/i.exec(unit);
   if (single && !WEIGHT.test(unit)) return `Sold by the ${single[1]}`;
   return /^\d/.test(unit) ? `Sold in packs of ${unit}` : `Sold as ${unit}`;
 }
+
+/** Beside a number: "40 × 350 g", but "40 × pack of 3", because two numbers and a word read like a sum. */
+export const packTimes = (unit: string) => unit.replace(COUNTED, 'pack of $1');
 
 /** How much is in one pack, or null when nobody has told us. Three avocados are 600 g, a bunch of kale 250 g. */
 export function packAmount(product: Product, foods: Pick<Food, 'key' | 'unit'>[]): Amount | null {

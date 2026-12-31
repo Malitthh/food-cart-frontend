@@ -11,8 +11,7 @@
     "domains": {
       "next": "recommended",
       "react": "recommended",
-      "test": "recommended",
-      "playwright": "recommended"
+      "test": "recommended"
     },
     "rules": {
       "preset": "recommended",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadText, packAmount, packWords } from '@/lib/packs';
+import { loadText, packAmount, packTimes, packWords } from '@/lib/packs';
 
 describe('R4 a farmer sees what a pack is and what the number comes to', () => {
   it.each([
@@ -14,6 +14,12 @@ describe('R4 a farmer sees what a pack is and what the number comes to', () => {
     ['bunch', 'Sold by the bunch'],
     ['a big box', 'Sold as a big box'],
   ])('%s: %s', (unit, words) => expect(packWords(unit)).toBe(words));
+
+  it.each([
+    ['3 pack', 'pack of 3'],
+    ['350 g', '350 g'],
+    ['1 bunch', '1 bunch'],
+  ])('40 × %s reads: 40 × %s', (unit, words) => expect(packTimes(unit)).toBe(words));
 
   const foods = [
     { key: 'milk', unit: 'ml' as const },

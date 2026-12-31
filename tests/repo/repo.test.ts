@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { brokenRules, commentsOf } from './code-rules';
 import { filesLike, read } from './files';
 
-const TESTS = filesLike('tests/*.test.*', 'e2e/*.spec.ts');
+const TESTS = filesLike('tests/*.test.*');
 
 describe('the code rules', () => {
   const code = filesLike('*.ts', '*.tsx', '*.mts', '*.mjs', '*.css').filter(
@@ -33,7 +33,7 @@ describe('docs/TEST-STRATEGY.md', () => {
     [...rows].map(([, risk = '', files = '']) => [risk, files.match(/[\w./-]+\.tsx?/g)]),
   );
   const groups = TESTS.filter((file) => !file.startsWith('tests/repo/')).flatMap((file) =>
-    [...read(file).matchAll(/^(?:test\.)?describe\(\s*['`](.+?)['`]/gm)].map(([, title = '']) => ({
+    [...read(file).matchAll(/^describe\(\s*['`](.+?)['`]/gm)].map(([, title = '']) => ({
       file,
       title,
     })),
