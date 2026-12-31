@@ -1,14 +1,20 @@
 import { getApi, getVisitor } from '@/api/server';
-import { canBuy } from '@/features/layout/menu';
+import { getShelf } from '@/features/area/server';
+import { buyerOf } from '@/features/layout/menu';
+import { DishCard } from '@/features/menus/dish-card';
 import { Hero } from '@/features/shop/hero';
 import { ProductGrid } from '@/features/shop/product-grid';
 import { ButtonLink } from '@/ui/button';
 
 const POPULAR = 12;
+const DISHES = 4;
 
 export default async function HomePage() {
-  const [api, visitor] = await Promise.all([getApi(), getVisitor()]);
-  const { data, total } = await api.products({ sort: 'popular', pageSize: POPULAR });
+  const [api, visitor, shelf] = await Promise.all([getApi(), getVisitor(), getShelf()]);
+  const [{ data, total }, dishes] = await Promise.all([
+    api.products({ sort: 'popular', pageSize: POPULAR, at: shelf?.id }),
+    api.recipes({ meal: 'dinner' }),
+  ]);
 
   return (
     <>
@@ -17,10 +23,30 @@ export default async function HomePage() {
         <h2 id="popular" className="mb-4 text-title">
           Most popular
         </h2>
-        <ProductGrid products={data} canBuy={canBuy(visitor?.role)} isFirst />
+        <ProductGrid products={data} buyer={buyerOf(visitor)} place={shelf?.name} isFirst />
         <p className="mt-10">
           <ButtonLink href="/products" look="line">
             See all {total} products
+          </ButtonLink>
+        </p>
+      </section>
+      <section aria-labelledby="dinner" className="wrap pt-16">
+        <h2 id="dinner" className="text-title">
+          Nothing planned for dinner?
+        </h2>
+        <p className="mt-1 mb-5 max-w-prose text-lg text-ink-soft">
+          Choose a dish and say who eats. We put the right food in your basket.
+        </p>
+        <ul className="grid gap-x-5 gap-y-9 min-[26rem]:grid-cols-2 lg:grid-cols-4">
+          {dishes.slice(0, DISHES).map((dish) => (
+            <li key={dish.id}>
+              <DishCard dish={dish} />
+            </li>
+          ))}
+        </ul>
+        <p className="mt-10">
+          <ButtonLink href="/menus" look="line" icon="pot">
+            Plan a menu
           </ButtonLink>
         </p>
       </section>

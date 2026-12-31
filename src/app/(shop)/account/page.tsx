@@ -1,12 +1,16 @@
 import type { Metadata } from 'next';
 import { ROLES } from '@/api/schemas';
-import { requireRole } from '@/api/server';
-import { PasswordForm, ProfileForm } from '@/features/account/account-forms';
+import { getApi, requireRole } from '@/api/server';
+import { AddressForm, PasswordForm, ProfileForm } from '@/features/account/account-forms';
+import { PlusCard } from '@/features/account/plus-card';
+import { canBuy } from '@/features/layout/menu';
 
 export const metadata: Metadata = { title: 'Profile and password' };
 
 export default async function AccountPage() {
-  const { name, phone, email } = await requireRole(ROLES, '/account');
+  const user = await requireRole(ROLES);
+  const { name, phone, email, role, address, plus } = user;
+  const prices = role === 'customer' ? await (await getApi()).prices() : null;
   return (
     <div className="wrap max-w-5xl pt-10">
       <h1 className="mb-8 text-title">Profile and password</h1>
@@ -23,6 +27,8 @@ export default async function AccountPage() {
           </h2>
           <PasswordForm />
         </section>
+        {canBuy(role) && <AddressForm user={{ name, phone, address }} />}
+        {prices && <PlusCard plus={plus} prices={prices} />}
       </div>
     </div>
   );

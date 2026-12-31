@@ -6,9 +6,14 @@ import { ORDER_NAMES_FOR_CUSTOMERS } from '@/lib/labels';
 import { STEPS, stepOf, WORDS } from './steps';
 import { Track } from './track';
 
+const tripText = ({ driver, plate, stopsBefore }: NonNullable<Order['trip']>) =>
+  stopsBefore === 0
+    ? `${driver} comes to you next, with ${plate}.`
+    : `${driver} comes with ${plate}. ${stopsBefore} ${stopsBefore === 1 ? 'stop is' : 'stops are'} before you.`;
+
 /** The state of an order at a glance: where it is, and when each step was. */
 export function OrderProgress({ order, now }: { order: Order; now: Date }) {
-  const { status, history, vehicle } = order;
+  const { status, history, trip } = order;
   const isCancelled = status === 'cancelled';
   const isOpen = !isCancelled && status !== 'delivered';
   const steps: Order['history'][number]['status'][] = isCancelled
@@ -23,7 +28,7 @@ export function OrderProgress({ order, now }: { order: Order; now: Date }) {
       {isOpen && <p className="mt-2 text-heading font-bold">{timeName(order.delivery, now)}</p>}
       <p className="mt-1.5 text-ink-soft">
         {WORDS[status].text}
-        {vehicle && status === 'shipped' && ` It comes with ${vehicle.plate}.`}
+        {trip && ` ${tripText(trip)}`}
       </p>
       {!isCancelled && <Track done={stepOf(status)} />}
       <ol className={cx('mt-4 grid grid-cols-4 gap-1 text-center', isCancelled && 'max-w-md grid-cols-2')}>

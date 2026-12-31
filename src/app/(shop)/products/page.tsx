@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { getApi, getVisitor } from '@/api/server';
-import { canBuy } from '@/features/layout/menu';
+import { getShelf } from '@/features/area/server';
+import { buyerOf } from '@/features/layout/menu';
 import { FilterBar } from '@/features/shop/filter-bar';
 import { hrefFor } from '@/features/shop/links';
 import { GridPlaceholder, ProductGrid } from '@/features/shop/product-grid';
@@ -23,8 +24,12 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 const PAGE_SIZE = 24;
 
 async function Results({ filters }: { filters: Filters }) {
-  const [api, visitor] = await Promise.all([getApi(), getVisitor()]);
-  const { data, total, page, pageSize } = await api.products({ ...filters, pageSize: PAGE_SIZE });
+  const [api, visitor, shelf] = await Promise.all([getApi(), getVisitor(), getShelf()]);
+  const { data, total, page, pageSize } = await api.products({
+    ...filters,
+    pageSize: PAGE_SIZE,
+    at: shelf?.id,
+  });
   if (data.length === 0) {
     return (
       <Empty
@@ -45,7 +50,7 @@ async function Results({ filters }: { filters: Filters }) {
       <p role="status" className="mb-4 text-ink-soft tabular-nums">
         {total} {total === 1 ? 'product' : 'products'}
       </p>
-      <ProductGrid products={data} canBuy={canBuy(visitor?.role)} isFirst />
+      <ProductGrid products={data} buyer={buyerOf(visitor)} place={shelf?.name} isFirst />
       <Pager
         page={page}
         pageSize={pageSize}

@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { CATEGORIES, type Role } from '@/api/schemas';
+import { CATEGORIES } from '@/api/schemas';
 import { hrefFor } from '@/features/shop/links';
-import { CATEGORY_NAMES } from '@/lib/labels';
+import { CATEGORY_TABS } from '@/lib/labels';
 import { readFilters } from '@/lib/params';
 import { Icon } from '@/ui/icon';
-import { activeEntry, type Entry, WORK_MENU } from './menu';
+import { type Entry, MENUS } from './menu';
 
 type Tab = Entry & { isActive: boolean };
 
@@ -49,19 +49,10 @@ export function CategoryTabs() {
   const filters = readFilters(isList ? Object.fromEntries(params) : {});
   const tabs = [undefined, ...CATEGORIES].map((category) => ({
     href: hrefFor(filters, { category }),
-    label: category ? CATEGORY_NAMES[category] : 'All food',
+    label: category ? CATEGORY_TABS[category] : 'All food',
     icon: category ?? ('all' as const),
     isActive: (isList || path === '/') && filters.category === category,
   }));
-  return <Tabs label="Categories" tabs={tabs} />;
-}
-
-export function WorkTabs({ role }: { role: Role }) {
-  const active = activeEntry(WORK_MENU[role], usePathname());
-  return (
-    <Tabs
-      label="Work"
-      tabs={WORK_MENU[role].map((entry) => ({ ...entry, isActive: entry.href === active }))}
-    />
-  );
+  const menus = { ...MENUS, isActive: path.startsWith(MENUS.href) };
+  return <Tabs label="Food" tabs={[...tabs, menus]} />;
 }

@@ -3,19 +3,35 @@
 import { createContext, type ReactNode, use, useEffect, useMemo, useState } from 'react';
 import { api } from '@/api/browser';
 import { messageOf } from '@/api/client';
-import type { Quote } from '@/api/endpoints';
+import type { Destination } from '@/api/endpoints';
+import type { Quote, Role, Way } from '@/api/schemas';
+import type { Area } from '@/features/area/place';
+import { chosenWay } from '@/lib/ways';
 import { type CheckedLine, checkLines } from './check';
-import { countOf, useBasket } from './store';
+import { type BasketLine, countOf, maxPerLine, type PlannedMeal, useBasket } from './store';
 
-type Checked = { quote: Quote; lines: CheckedLine[] };
+type Checked = { quote: Quote; lines: CheckedLine[]; way: Way | undefined };
 
 type BasketState = {
+  /** What is in the basket, never more of a product than this visitor may buy. */
+  lines: BasketLine[];
+  orderKey: string;
+  /** The dishes that some of the food is for. */
+  meals: PlannedMeal[];
   count: number;
+  /** The most of one product. */
+  limit: number;
   checked: Checked | null;
   /** True while the numbers on the screen belong to an older basket. */
   isChecking: boolean;
   problem: string | null;
   checkAgain: () => void;
+  area: Area | null;
+  /** The checkout can send one order to another place than the usual one. */
+  setDestination: (to: Destination | null) => void;
+  chooseWay: (id: string) => void;
+  /** Tells a screen reader what changed. Everybody else sees it on the button and in the header. */
+  say: (news: string) => void;
   isOpen: boolean;
   setOpen: (open: boolean) => void;
 };
@@ -30,22 +46,42 @@ export function useBasketState() {
 
 const PAUSE_MS = 200;
 
+type Question = { items: { productId: string; quantity: number }[]; to: Destination | undefined };
+type Props = { area: Area | null; role: Role | undefined; children: ReactNode };
+
 /** Asks the back end what the basket costs today, once, for the header, the side sheet and the checkout. */
-export function BasketProvider({ children }: { children: ReactNode }) {
-  const { lines } = useBasket();
-  const [answer, setAnswer] = useState<{ for: typeof lines; quote?: Quote; problem?: string } | null>(null);
+export function BasketProvider({ area, role, children }: Props) {
+  const stored = useBasket();
+  const limit = maxPerLine(role);
+  const [other, setDestination] = useState<Destination | null>(null);
+  const [answer, setAnswer] = useState<{ for: Question; quote?: Quote; problem?: string } | null>(null);
+  const [wanted, chooseWay] = useState<string | null>(null);
   const [round, setRound] = useState(0);
   const [isOpen, setOpen] = useState(false);
+  const [news, say] = useState('');
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new `round` asks for the same lines again
+  const lines = useMemo(
+    () => stored.lines.map((line) => ({ ...line, quantity: Math.min(line.quantity, limit) })),
+    [stored.lines, limit],
+  );
+  // As text, because the server sends a new object with every page.
+  const toKey = JSON.stringify(other ?? area?.to ?? null);
+  const question = useMemo<Question>(
+    () => ({
+      items: lines.map(({ productId, quantity }) => ({ productId, quantity })),
+      to: (JSON.parse(toKey) as Destination | null) ?? undefined,
+    }),
+    [lines, toKey],
+  );
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new `round` asks the same question again
   useEffect(() => {
-    if (lines.length === 0) return;
+    if (question.items.length === 0) return;
     let isCurrent = true;
     const timer = setTimeout(async () => {
-      const items = lines.map(({ productId, quantity }) => ({ productId, quantity }));
-      const result = await api.quote(items).then(
-        (quote) => ({ for: lines, quote }),
-        (error: unknown) => ({ for: lines, problem: messageOf(error) }),
+      const result = await api.quote(question.items, question.to).then(
+        (quote) => ({ for: question, quote }),
+        (error: unknown) => ({ for: question, problem: messageOf(error) }),
       );
       // A slow answer for an older basket must not overwrite a newer one.
       if (isCurrent) setAnswer(result);
@@ -54,20 +90,37 @@ export function BasketProvider({ children }: { children: ReactNode }) {
       isCurrent = false;
       clearTimeout(timer);
     };
-  }, [lines, round]);
+  }, [question, round]);
 
   const state = useMemo<BasketState>(() => {
+    const isEmpty = lines.length === 0;
     const quote = answer?.quote;
     return {
+      lines,
+      orderKey: stored.orderKey,
+      meals: stored.meals,
       count: countOf(lines),
-      checked: lines.length > 0 && quote ? { quote, lines: checkLines(lines, quote) } : null,
-      isChecking: lines.length > 0 && answer?.for !== lines,
-      problem: (lines.length > 0 && answer?.problem) || null,
+      limit,
+      checked:
+        isEmpty || !quote ? null : { quote, lines: checkLines(lines, quote), way: chosenWay(quote, wanted) },
+      isChecking: !isEmpty && answer?.for !== question,
+      problem: (!isEmpty && answer?.problem) || null,
       checkAgain: () => setRound((value) => value + 1),
+      area,
+      setDestination,
+      chooseWay,
+      say,
       isOpen,
       setOpen,
     };
-  }, [lines, answer, isOpen]);
+  }, [lines, stored.orderKey, stored.meals, limit, answer, wanted, question, area, isOpen]);
 
-  return <BasketContext value={state}>{children}</BasketContext>;
+  return (
+    <BasketContext value={state}>
+      {children}
+      <p role="status" className="sr-only">
+        {news}
+      </p>
+    </BasketContext>
+  );
 }

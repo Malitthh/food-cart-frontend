@@ -54,17 +54,3 @@ export function Cart({ width, className, ...rest }: Omit<Props, 'children'>) {
     </svg>
   );
 }
-
-/** The wheel alone, turning while something is on its way. It waits a moment, so a quick answer never flashes. */
-export function TurningWheel({ size = 22, className }: { size?: number; className?: string }) {
-  return (
-    <svg
-      viewBox="19.4 23.9 31.2 31.2"
-      width={size}
-      aria-hidden="true"
-      className={cx('logo turning shrink-0', className)}
-    >
-      <WheelShapes />
-    </svg>
-  );
-}

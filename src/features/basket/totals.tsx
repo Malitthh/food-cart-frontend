@@ -1,12 +1,21 @@
+import { BRAND } from '@/lib/brand';
 import { cx } from '@/lib/cx';
-import { FREE_DELIVERY_FROM_CENTS, formatMoney } from '@/lib/money';
+import { formatMoney } from '@/lib/money';
 
-type Amounts = { goodsCents: number; deliveryCents: number; totalCents: number };
+type Amounts = {
+  goodsCents: number;
+  deliveryCents: number;
+  transferCents: number;
+  plusCents: number;
+  totalCents: number;
+};
+
+type Props = { goodsCents: number; freeFromCents: number };
 
 /** How far it is to a free delivery. The bar says the same as the words, for the eye. */
-export function FreeDelivery({ goodsCents }: { goodsCents: number }) {
-  const missing = FREE_DELIVERY_FROM_CENTS - goodsCents;
-  const share = Math.min(1, goodsCents / FREE_DELIVERY_FROM_CENTS);
+export function FreeDelivery({ goodsCents, freeFromCents }: Props) {
+  const missing = freeFromCents - goodsCents;
+  const share = Math.min(1, goodsCents / freeFromCents);
   return (
     <div className="grid gap-2 text-[0.9375rem]">
       <p className="tabular-nums">
@@ -24,16 +33,24 @@ export function FreeDelivery({ goodsCents }: { goodsCents: number }) {
 
 /** The sums as the back end worked them out. The browser only prints them. */
 export function Totals({ amounts, isOld }: { amounts: Amounts; isOld?: boolean }) {
-  const { goodsCents, deliveryCents, totalCents } = amounts;
+  const { goodsCents, deliveryCents, transferCents, plusCents, totalCents } = amounts;
+  const rows = [
+    { name: 'Goods', text: formatMoney(goodsCents) },
+    { name: 'Delivery', text: deliveryCents === 0 ? 'Free' : formatMoney(deliveryCents) },
+    transferCents > 0 && { name: 'Bringing it over', text: formatMoney(transferCents) },
+    plusCents > 0 && { name: `${BRAND} Plus`, text: formatMoney(plusCents) },
+  ].filter((row) => row !== false);
   return (
     <dl
       aria-busy={isOld || undefined}
       className={cx('grid grid-cols-[1fr_auto] gap-y-1.5 tabular-nums', isOld && 'opacity-60')}
     >
-      <dt>Goods</dt>
-      <dd className="text-right">{formatMoney(goodsCents)}</dd>
-      <dt>Delivery</dt>
-      <dd className="text-right">{deliveryCents === 0 ? 'Free' : formatMoney(deliveryCents)}</dd>
+      {rows.map(({ name, text }) => (
+        <div key={name} className="contents">
+          <dt>{name}</dt>
+          <dd className="text-right">{text}</dd>
+        </div>
+      ))}
       <dt className="mt-2 border-t border-line pt-3 text-heading font-bold">Total</dt>
       <dd className="mt-2 border-t border-line pt-3 text-right text-heading font-bold">
         {formatMoney(totalCents)}

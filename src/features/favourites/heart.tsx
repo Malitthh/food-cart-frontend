@@ -26,10 +26,10 @@ export function Heart({ product, className }: Props) {
       aria-pressed={isIn}
       aria-label={`${product.name} is a favourite`}
       onClick={press}
-      className={cx('icon-btn state', isIn ? 'text-heart' : 'text-on-tile', className)}
+      className={cx('heart', isIn && 'text-heart', className)}
     >
       <span ref={ref}>
-        <Icon name={isIn ? 'heart-full' : 'heart'} size={24} />
+        <Icon name={isIn ? 'heart-full' : 'heart'} size={22} />
       </span>
     </button>
   );

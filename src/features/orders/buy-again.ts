@@ -1,5 +1,4 @@
-import type { Quote } from '@/api/endpoints';
-import type { Order } from '@/api/schemas';
+import type { Order, Quote } from '@/api/schemas';
 import type { BasketLine } from '@/features/basket/store';
 
 type Plan = { lines: BasketLine[]; missing: string[] };

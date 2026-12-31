@@ -1,19 +1,25 @@
 import type { Product } from '@/api/schemas';
+import type { Buyer } from '@/features/layout/menu';
 import { ProductTile } from './product-tile';
 
 const FIRST_SCREEN = 6;
 const GRID =
   'grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-4 md:grid-cols-4 lg:gap-x-5 xl:grid-cols-6';
 
-type Props = { products: Product[]; canBuy: boolean; isFirst?: boolean };
+type Props = { products: Product[]; buyer: Buyer; place?: string; isFirst?: boolean };
 
-/** `isFirst` is for the list at the top of a page: its first photos load at once. */
-export function ProductGrid({ products, canBuy, isFirst }: Props) {
+/** `isFirst` is for the list at the top of a page: its first photos load at once. `place` is the warehouse of the visitor. */
+export function ProductGrid({ products, buyer, place, isFirst }: Props) {
   return (
     <ul className={GRID}>
       {products.map((product, index) => (
         <li key={product.id}>
-          <ProductTile product={product} canBuy={canBuy} eager={isFirst && index < FIRST_SCREEN} />
+          <ProductTile
+            product={product}
+            buyer={buyer}
+            place={place}
+            eager={isFirst && index < FIRST_SCREEN}
+          />
         </li>
       ))}
     </ul>

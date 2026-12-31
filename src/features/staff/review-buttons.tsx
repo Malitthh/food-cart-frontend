@@ -1,22 +1,16 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
 import { api } from '@/api/browser';
 import type { OwnProduct } from '@/api/schemas';
 import { reasonForm } from '@/lib/forms';
-import { Ask } from '@/ui/ask';
+import { AskButton } from '@/ui/ask-button';
 import { Button } from '@/ui/button';
 import { TextArea } from '@/ui/field';
-import { useToast } from '@/ui/toast';
 import { useAction } from '@/ui/use-action';
 
 export function ReviewButtons({ product }: { product: Pick<OwnProduct, 'id' | 'name' | 'status'> }) {
   const { id, name, status } = product;
   const { run, isBusy } = useAction();
-  const [isRejecting, setRejecting] = useState(false);
-  const router = useRouter();
-  const toast = useToast();
   return (
     <>
       {status !== 'approved' && (
@@ -30,32 +24,27 @@ export function ReviewButtons({ product }: { product: Pick<OwnProduct, 'id' | 'n
         </Button>
       )}
       {status !== 'rejected' && (
-        <Button look="line" small aria-label={`Reject ${name}`} onClick={() => setRejecting(true)}>
-          Reject
-        </Button>
+        <AskButton
+          small
+          button="Reject"
+          label={`Reject ${name}`}
+          title={`Reject ${name}`}
+          schema={reasonForm}
+          submit="Reject"
+          isDanger
+          send={({ reason }) => api.rejectProduct(id, reason)}
+          done={`${name} is rejected`}
+        >
+          {(errors) => (
+            <TextArea
+              name="reason"
+              label="What should the farmer change?"
+              hint="They read this text."
+              error={errors.reason}
+            />
+          )}
+        </AskButton>
       )}
-      <Ask
-        open={isRejecting}
-        onClose={() => setRejecting(false)}
-        title={`Reject ${name}`}
-        schema={reasonForm}
-        submit="Reject"
-        isDanger
-        send={async ({ reason }) => {
-          await api.rejectProduct(id, reason);
-          toast(`${name} is rejected`);
-          router.refresh();
-        }}
-      >
-        {(errors) => (
-          <TextArea
-            name="reason"
-            label="What should the supplier change?"
-            hint="They read this text."
-            error={errors.reason}
-          />
-        )}
-      </Ask>
     </>
   );
 }

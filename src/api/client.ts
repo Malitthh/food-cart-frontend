@@ -37,7 +37,7 @@ export function toQuery(query: Query = {}): string {
 }
 
 type Options = { query?: Query; body?: unknown; headers?: Record<string, string> };
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 /** Sends one request. The server and the browser each make their own, with another `base` and `extra` headers. */
 export type Send = (method: Method, path: string, options?: Options) => Promise<unknown>;

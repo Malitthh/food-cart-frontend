@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import type { ComponentProps } from 'react';
 import { cx } from '@/lib/cx';
-import { TurningWheel } from './cart';
 import { Icon, type IconName } from './icon';
 
 type Look = 'filled' | 'soft' | 'line' | 'danger' | 'accent' | 'text';
@@ -10,13 +9,20 @@ type Shared = { look?: Look; small?: boolean; icon?: IconName };
 const classes = (look: Look, small?: boolean, extra?: string) =>
   cx('btn state', look !== 'text' && `btn-${look}`, small && 'btn-small', extra);
 
-type ButtonProps = ComponentProps<'button'> & Shared & { busy?: boolean };
+type ButtonProps = ComponentProps<'button'> &
+  Shared & {
+    busy?: boolean;
+    /** Shown while busy, for an answer that may take a moment. The button is wide enough for it from the start. */
+    busyText?: string;
+  };
 
+/** While it is busy it keeps its width, so nothing around it jumps. */
 export function Button({
   look = 'filled',
   small,
   icon,
   busy,
+  busyText,
   disabled,
   className,
   children,
@@ -30,8 +36,16 @@ export function Button({
       aria-busy={busy || undefined}
       className={classes(look, small, className)}
     >
-      {busy ? <TurningWheel size={20} /> : icon && <Icon name={icon} size={20} />}
-      {busy ? 'Please wait…' : children}
+      <span className={cx('btn-face', busy && 'invisible')}>
+        {icon && <Icon name={icon} size={20} />}
+        {children}
+      </span>
+      {(busy || busyText) && (
+        <span className={cx('btn-face', !busy && 'invisible')}>
+          <span aria-hidden="true" className="ring" />
+          {busyText ?? <span className="sr-only">Please wait</span>}
+        </span>
+      )}
     </button>
   );
 }

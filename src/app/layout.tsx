@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
-import { BasketProvider } from '@/features/basket/provider';
 import { FIRST_PAINT_SCRIPT } from '@/features/layout/first-paint';
 import { BRAND } from '@/lib/brand';
 import { ToastProvider } from '@/ui/toast';
@@ -33,9 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#content" className="sr-only z-50 bg-surface p-3 focus:not-sr-only focus:fixed">
           Skip to the content
         </a>
-        <ToastProvider>
-          <BasketProvider>{children}</BasketProvider>
-        </ToastProvider>
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );

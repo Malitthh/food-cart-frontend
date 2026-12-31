@@ -25,7 +25,7 @@ export function ReviewForm({ productId, review }: Props) {
     router.refresh();
   });
   return (
-    <form {...form} className="grid gap-4 rounded-lg bg-surface-low p-5">
+    <form {...form} className="grid content-start gap-4 rounded-lg bg-surface-low p-5">
       <h3 className="text-heading">{review ? 'Change your review' : 'How was it?'}</h3>
       {problem && <Notice>{problem}</Notice>}
       <div

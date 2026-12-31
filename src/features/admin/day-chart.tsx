@@ -22,10 +22,10 @@ const barPath = (x: number, y: number, width: number, height: number) => {
 
 const ordersText = (count: number) => `${count} ${count === 1 ? 'order' : 'orders'}`;
 
-/** Income per day. Pointing at a day reads it. The table below says the same without a mouse. */
+/** Revenue per day. Pointing at a day reads it. The table below says the same without a mouse. */
 export function DayChart({ days }: { days: SalesReport['byDay'] }) {
   const [active, setActive] = useState<number | null>(null);
-  const ticks = ticksFor(Math.max(...days.map((day) => day.incomeCents), 0));
+  const ticks = ticksFor(Math.max(...days.map((day) => day.revenueCents), 0));
   const top = ticks.at(-1) || 1;
   const slot = (WIDTH - LEFT) / Math.max(1, days.length);
   const barWidth = Math.min(24, Math.max(2, slot - 2));
@@ -38,7 +38,7 @@ export function DayChart({ days }: { days: SalesReport['byDay'] }) {
       <p aria-live="polite" className="mb-2 min-h-6 tabular-nums">
         {day ? (
           <>
-            <strong>{formatPlainDay(day.day)}</strong> {formatMoney(day.incomeCents)},{' '}
+            <strong>{formatPlainDay(day.day)}</strong> {formatMoney(day.revenueCents)},{' '}
             {ordersText(day.orders)}
           </>
         ) : (
@@ -48,7 +48,7 @@ export function DayChart({ days }: { days: SalesReport['byDay'] }) {
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
-        aria-label="Income per day. The table below has the same numbers."
+        aria-label="Revenue per day. The table below has the same numbers."
         onPointerLeave={() => setActive(null)}
         className="w-full rounded-sm"
       >
@@ -65,13 +65,13 @@ export function DayChart({ days }: { days: SalesReport['byDay'] }) {
             </text>
           </g>
         ))}
-        {days.map(({ day: name, incomeCents }, index) => {
+        {days.map(({ day: name, revenueCents }, index) => {
           const x = LEFT + index * slot;
-          const y = yOf(incomeCents);
+          const y = yOf(revenueCents);
           const isDim = active !== null && active !== index;
           return (
             <g key={name}>
-              {incomeCents > 0 && (
+              {revenueCents > 0 && (
                 <path
                   d={barPath(x + (slot - barWidth) / 2, y, barWidth, HEIGHT - BOTTOM - y)}
                   className={isDim ? 'fill-primary opacity-45' : 'fill-primary'}
@@ -109,7 +109,7 @@ export function DayChart({ days }: { days: SalesReport['byDay'] }) {
                 Orders
               </th>
               <th scope="col" className="text-right">
-                Income
+                Revenue
               </th>
             </tr>
           </thead>
@@ -120,7 +120,7 @@ export function DayChart({ days }: { days: SalesReport['byDay'] }) {
                   {formatPlainDay(entry.day)}
                 </th>
                 <td className="text-right">{entry.orders}</td>
-                <td className="text-right">{formatMoney(entry.incomeCents)}</td>
+                <td className="text-right">{formatMoney(entry.revenueCents)}</td>
               </tr>
             ))}
           </tbody>

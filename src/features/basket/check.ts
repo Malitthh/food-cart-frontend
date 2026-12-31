@@ -1,25 +1,29 @@
-import type { Quote } from '@/api/endpoints';
-import type { OrderLine } from '@/api/schemas';
+import type { Quote } from '@/api/schemas';
 import type { BasketLine } from './store';
 
 export type Trouble =
   | { kind: 'gone' }
   | { kind: 'sold-out' }
   | { kind: 'too-many'; available: number }
+  /** Every product is somewhere, but no warehouse can bring them together. */
+  | { kind: 'apart' }
   | { kind: 'price-changed'; fromCents: number };
 
 export type CheckedLine = {
   productId: string;
   quantity: number;
-  product: OrderLine | undefined;
+  product: Quote['items'][number] | undefined;
   trouble: Trouble | undefined;
 };
 
 function troubleWith(line: BasketLine, quote: Quote): Trouble | undefined {
   const problem = quote.problems.find((entry) => entry.productId === line.productId);
   if (problem?.code === 'NOT_FOR_SALE') return { kind: 'gone' };
+  if (problem?.available === 0) return { kind: 'sold-out' };
   if (problem)
-    return problem.available > 0 ? { kind: 'too-many', available: problem.available } : { kind: 'sold-out' };
+    return problem.available < line.quantity
+      ? { kind: 'too-many', available: problem.available }
+      : { kind: 'apart' };
   const now = quote.items.find((item) => item.productId === line.productId);
   if (now && now.priceCents !== line.seenCents) return { kind: 'price-changed', fromCents: line.seenCents };
   return undefined;

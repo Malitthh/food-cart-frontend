@@ -12,10 +12,10 @@ import { Pager } from '@/ui/pager';
 import { SearchForm } from '@/ui/search-form';
 import { Tag } from '@/ui/tag';
 
-export const metadata: Metadata = { title: 'Users' };
+export const metadata: Metadata = { title: 'Users and roles' };
 
 export default async function UsersPage({ searchParams }: { searchParams: Promise<RawParams> }) {
-  const visitor = await requireRole(['admin'], '/admin/users');
+  const visitor = await requireRole(['admin']);
   const params = await searchParams;
   const q = textParam(params.q);
   const role = oneOf(ROLES, params.role);
@@ -26,7 +26,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-title">Users</h1>
+        <h1 className="text-title">Users and roles</h1>
         <AddUser />
       </div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-4">
@@ -69,6 +69,9 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                   <span className="block text-[0.875rem] font-normal break-all text-ink-soft">
                     {user.email}
                   </span>
+                  {user.partner && (
+                    <span className="block text-[0.875rem] font-normal">{user.partner.name}</span>
+                  )}
                 </th>
                 <td data-label="Role">{ROLE_NAMES[user.role]}</td>
                 <td data-label="Account">
@@ -76,7 +79,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                 </td>
                 <td data-label="Since">{formatDay(user.createdAt)}</td>
                 <td>
-                  <div className="flex min-h-9 flex-wrap items-center gap-2 lg:justify-end">
+                  <div className="row-actions">
                     {user.id === visitor.id ? (
                       <span className="text-ink-soft">This is you</span>
                     ) : (

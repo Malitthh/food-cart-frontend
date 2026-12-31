@@ -36,6 +36,17 @@ export type IconName =
   | 'star-full'
   | 'clock'
   | 'again'
+  | 'pin'
+  | 'barn'
+  | 'warehouse'
+  | 'wheel'
+  | 'coins'
+  | 'transfer'
+  | 'kitchen'
+  | 'plus'
+  | 'phone'
+  | 'pot'
+  | 'printer'
   | Category;
 
 /** Phosphor, bold weight, for the whole product. Decoration only: the words next to it, or the button's label, say what it means. */

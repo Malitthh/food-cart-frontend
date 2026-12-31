@@ -1,13 +1,12 @@
 import 'server-only';
 import { cookies } from 'next/headers';
-import { notFound, redirect } from 'next/navigation';
+import { forbidden, notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 import { apiUrl } from './address';
 import { ApiError, createSend } from './client';
 import { createApi } from './endpoints';
 import type { Role, User } from './schemas';
-
-const SESSION_COOKIE = 'foodcart_session';
+import { SESSION_COOKIE } from './session';
 
 /** For server components. Passes on the visitor's own session, so the back end decides what they may see. */
 export const getApi = cache(async () => {
@@ -27,11 +26,14 @@ export const getVisitor = cache(async (): Promise<User | null> => {
   }
 });
 
-/** Sends people away from pages that are not for them. The back end checks every call again. */
-export async function requireRole(roles: readonly Role[], path: string): Promise<User> {
+/**
+ * For the layout of a part that is not for everybody: the wrong role gets a real 403, and nothing of the page is made.
+ * Guests never come here, see proxy.ts. Only a session that ran out does. The back end checks every call again.
+ */
+export async function requireRole(roles: readonly Role[]): Promise<User> {
   const visitor = await getVisitor();
-  if (!visitor) redirect(`/sign-in?next=${encodeURIComponent(path)}`);
-  if (!roles.includes(visitor.role)) redirect('/no-access');
+  if (!visitor) redirect('/sign-in');
+  if (!roles.includes(visitor.role)) forbidden();
   return visitor;
 }
 

@@ -10,6 +10,8 @@ export function oneOf<T extends string>(allowed: readonly T[], value: RawParams[
   return allowed.find((entry) => entry === value);
 }
 
+export const idParam = (value: RawParams[string]) => /^[0-9a-f]{24}$/.exec(textParam(value))?.[0];
+
 export function pageParam(value: RawParams[string]): number {
   const text = textParam(value);
   return /^[1-9]\d{0,4}$/.test(text) ? Number(text) : 1;

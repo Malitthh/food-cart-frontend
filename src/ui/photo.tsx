@@ -5,10 +5,7 @@ import { Icon } from './icon';
 
 type Props = { image: string; sizes: string; className?: string; eager?: boolean };
 
-/**
- * A product on its pale tile. The free space around the food is part of the file, so nothing is ever cut off.
- * The name stands beside it, so the picture itself stays silent.
- */
+/** A square studio photo that fills its tile. The name stands beside it, so the picture itself stays silent. */
 export function Photo({ image, sizes, className, eager }: Props) {
   if (!hasPicture(image)) {
     return (
@@ -21,11 +18,11 @@ export function Photo({ image, sizes, className, eager }: Props) {
     <Image
       src={pictureOf(image)}
       alt=""
-      width={800}
-      height={800}
+      width={1000}
+      height={1000}
       sizes={sizes}
       loading={eager ? 'eager' : 'lazy'}
-      className={cx('aspect-square bg-tile object-contain', className)}
+      className={cx('aspect-square object-cover', className)}
     />
   );
 }

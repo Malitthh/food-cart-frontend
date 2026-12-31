@@ -1,9 +1,5 @@
 const dollars = new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' });
 
-// Shown as information only. The back end works out the real delivery cost of a basket.
-export const DELIVERY_CENTS = 7_50;
-export const FREE_DELIVERY_FROM_CENTS = 80_00;
-
 /** 450 -> "$4.50". */
 export const formatMoney = (cents: number) => dollars.format(cents / 100);
 
@@ -13,6 +9,14 @@ export function parseMoney(text: string): number | null {
   if (!match?.[1]) return null;
   return Number(match[1].replaceAll(',', '')) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
 }
+
+/** 8 -> "8 cents". Small prices read better in words. */
+export const centsInWords = (cents: number) =>
+  cents < 100 ? `${cents} ${cents === 1 ? 'cent' : 'cents'}` : formatMoney(cents);
+
+/** What customers pay when the farmer gets `farmCents`: the share of Pipcart on top, up to the next 5 cents. */
+export const withShare = (farmCents: number, percent: number) =>
+  Math.ceil((farmCents * (100 + percent)) / 500) * 5;
 
 /** 450 -> "4.50", for a form field. */
 export const moneyForInput = (cents: number) => (cents / 100).toFixed(2);

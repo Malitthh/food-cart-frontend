@@ -11,7 +11,7 @@ export function ShareBars({ caption, heading, rows }: { caption: string; heading
       <thead className="sr-only">
         <tr>
           <th scope="col">{heading}</th>
-          <th scope="col">Income</th>
+          <th scope="col">Amount</th>
         </tr>
       </thead>
       <tbody>

@@ -1,0 +1,59 @@
+'use client';
+
+import Link from 'next/link';
+import type { RecipeInList } from '@/api/schemas';
+import { kcalText } from '@/lib/amounts';
+import { Icon } from '@/ui/icon';
+import { Photo } from '@/ui/photo';
+import { toggleDish, useMenu } from './store';
+
+/** The choice is a pressed button, so a screen reader hears "Pumpkin soup, on my menu, pressed". */
+export function DishButton({ dish, large }: { dish: Pick<RecipeInList, 'id' | 'name'>; large?: boolean }) {
+  const isIn = useMenu().recipeIds.includes(dish.id);
+  return (
+    <button
+      type="button"
+      aria-pressed={isIn}
+      aria-label={large ? undefined : `${dish.name}, on my menu`}
+      onClick={() => toggleDish(dish.id)}
+      className={`btn state ${isIn ? 'btn-soft' : 'btn-filled'} ${large ? '' : 'btn-small'}`}
+    >
+      <Icon name={isIn ? 'check' : 'add'} size={20} />
+      {isIn ? 'On your menu' : 'Add to menu'}
+    </button>
+  );
+}
+
+export function DishCard({
+  dish,
+  query = '',
+  eager,
+}: {
+  dish: RecipeInList;
+  query?: string;
+  eager?: boolean;
+}) {
+  const { id, name, image, minutes, summary, vegetarian, kcal } = dish;
+  return (
+    <article className="relative flex h-full flex-col">
+      <Photo
+        image={image}
+        eager={eager}
+        sizes="(min-width: 1280px) 20vw, (min-width: 640px) 30vw, 90vw"
+        className="w-full rounded-lg"
+      />
+      <h3 className="mt-3 font-text text-lg leading-snug font-semibold">
+        <Link href={`/menus/${id}${query}`} className="cover-link">
+          {name}
+        </Link>
+      </h3>
+      <p className="mt-0.5 text-[0.9375rem] text-ink-soft">{summary}</p>
+      <p className="mt-1.5 mb-3 text-[0.9375rem] tabular-nums">
+        {[`${minutes} min`, kcalText(kcal), vegetarian && 'vegetarian'].filter(Boolean).join(', ')}
+      </p>
+      <div className="relative z-10 mt-auto w-fit">
+        <DishButton dish={dish} />
+      </div>
+    </article>
+  );
+}

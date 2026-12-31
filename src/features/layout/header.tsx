@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import type { User } from '@/api/schemas';
+import { AreaButton } from '@/features/area/area-button';
+import type { Area } from '@/features/area/place';
 import { BasketButton } from '@/features/basket/basket-button';
 import { NextDelivery } from '@/features/delivery/next-delivery';
 import { FavouritesLink } from '@/features/favourites/link';
@@ -9,7 +11,7 @@ import { Icon } from '@/ui/icon';
 import { Logo } from '@/ui/logo';
 import { AccountMenu } from './account-menu';
 import { FoldingHeader } from './fold';
-import { CategoryTabs, WorkTabs } from './head-tabs';
+import { CategoryTabs } from './head-tabs';
 import { canBuy } from './menu';
 
 function HomeLink() {
@@ -33,7 +35,7 @@ function Account({ visitor }: { visitor: User | null }) {
 const TOP_ROW = 'flex h-15 items-center justify-between gap-2 md:h-21 md:justify-start md:gap-5 lg:gap-8';
 
 /** On a phone the search has its own row. The rows marked `data-fold` hide while somebody scrolls down. */
-export function ShopHeader({ visitor }: { visitor: User | null }) {
+export function ShopHeader({ visitor, area }: { visitor: User | null; area: Area | null }) {
   const isShopper = canBuy(visitor?.role);
   return (
     <FoldingHeader>
@@ -42,8 +44,12 @@ export function ShopHeader({ visitor }: { visitor: User | null }) {
           <div className={TOP_ROW}>
             <div data-fold className="contents">
               <HomeLink />
+              {isShopper && <AreaButton area={area} className="max-lg:hidden" />}
             </div>
-            <SearchBox className="max-md:absolute max-md:inset-x-4 max-md:top-15 md:max-w-130 md:flex-1" />
+            <SearchBox
+              shelf={area?.delivers ? area.warehouse.id : undefined}
+              className="max-md:absolute max-md:inset-x-4 max-md:top-15 md:max-w-130 md:flex-1"
+            />
             <div data-fold className="flex items-center gap-1 md:ml-auto lg:gap-3">
               {isShopper && <FavouritesLink />}
               <Account visitor={visitor} />
@@ -53,35 +59,19 @@ export function ShopHeader({ visitor }: { visitor: User | null }) {
           <div aria-hidden="true" className="h-15 md:hidden" />
         </div>
       </div>
-      <div data-fold className="head-links">
-        <div className="wrap flex items-center justify-between gap-8">
-          <CategoryTabs />
-          <NextDelivery className="shrink-0 max-xl:hidden" />
-        </div>
-      </div>
-    </FoldingHeader>
-  );
-}
-
-/** The same two rows, with the places of the role. A phone has them in the bar at the bottom. */
-export function WorkHeader({ visitor }: { visitor: User | null }) {
-  return (
-    <FoldingHeader>
-      <div className="head-top">
-        <div className={`wrap ${TOP_ROW}`}>
-          <HomeLink />
-          <div className="md:ml-auto">
-            <Account visitor={visitor} />
-          </div>
-        </div>
-      </div>
-      {visitor && (
-        <div data-fold className="head-links max-md:hidden">
+      {isShopper && (
+        <div data-fold className="head-area lg:hidden">
           <div className="wrap">
-            <WorkTabs role={visitor.role} />
+            <AreaButton area={area} className="-ml-2.5 max-w-full" />
           </div>
         </div>
       )}
+      <div data-fold className="head-links">
+        <div className="wrap flex items-center justify-between gap-8">
+          <CategoryTabs />
+          <NextDelivery className="shrink-0 max-[100rem]:hidden" />
+        </div>
+      </div>
     </FoldingHeader>
   );
 }

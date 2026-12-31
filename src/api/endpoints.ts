@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Query, Send } from './client';
-import type { Address, DeliveryTime, OrderStatus, Role } from './schemas';
+import type { DeliveryTime, Meal, Role, WayKind } from './schemas';
 import * as shape from './schemas';
 
 /** Opens the `data` envelope that every answer comes in. */
@@ -8,25 +8,20 @@ const one = <T>(schema: z.ZodType<T>) => z.object({ data: schema }).transform((a
 const pageOf = <T>(schema: z.ZodType<T>) =>
   z.object({ data: z.array(schema), page: z.number(), pageSize: z.number(), total: z.number() });
 
-const quote = z.object({
-  items: z.array(shape.orderLine),
-  goodsCents: z.int(),
-  deliveryCents: z.int(),
-  totalCents: z.int(),
-  problems: z.array(
-    z.object({
-      productId: z.string(),
-      name: z.string(),
-      code: z.enum(['OUT_OF_STOCK', 'NOT_FOR_SALE']),
-      available: z.int(),
-    }),
-  ),
-});
-export type Quote = z.infer<typeof quote>;
-
 export type BasketItem = { productId: string; quantity: number };
-export type NewOrder = { items: BasketItem[]; address: Address; delivery: DeliveryTime };
-export type StockChange = { change: number; reason: string };
+export type Pin = { lat: number; lng: number };
+/** A suburb, and the exact point when the customer moved the pin. */
+export type Destination = { city: string; postalCode: string; pin?: Pin };
+export type WayChoice = { kind: WayKind; warehouseId: string; fromId: string | null };
+export type NewOrder = {
+  items: BasketItem[];
+  address: Destination & { name: string; phone: string; line1: string; line2: string };
+  delivery: DeliveryTime;
+  way: WayChoice;
+  reference?: string;
+  meals?: Meal[];
+};
+export type StockChange = { warehouseId: string; change: number; reason: string };
 type Fields = Record<string, unknown>;
 
 /** Every call the shop can make. Give it a `send` for the server or for the browser. */
@@ -40,10 +35,26 @@ export function createApi(send: Send) {
     signIn: (body: Fields) => send('POST', '/auth/login', { body }),
     signOut: () => send('POST', '/auth/logout'),
     saveProfile: (body: Fields) => send('PATCH', '/me', { body }),
+    savePlus: (active: boolean) => send('PUT', '/me/plus', { body: { active } }),
     changePassword: (body: Fields) => send('POST', '/me/password', { body }),
 
     products: (query: Query) => read(pageOf(shape.product), '/products', query),
-    product: (id: string) => read(one(shape.product), `/products/${encodeURIComponent(id)}`),
+    product: (id: string, query: Query = {}) =>
+      read(one(shape.product), `/products/${encodeURIComponent(id)}`, query),
+    prices: () => read(one(shape.prices), '/prices'),
+    places: (q: string) => read(one(z.array(shape.place)), '/places', { q }),
+    warehouses: () => read(one(z.array(shape.warehouse)), '/warehouses'),
+    nearest: ({ city, postalCode }: Destination) =>
+      read(one(shape.nearest), '/warehouses/nearest', { city, postalCode }),
+    farms: () => read(one(z.array(shape.farm)), '/farms'),
+    farm: (id: string) => read(one(shape.farm), `/farms/${encodeURIComponent(id)}`),
+
+    foods: () => read(one(z.array(shape.food)), '/foods'),
+    recipes: (query: Query = {}) => read(one(z.array(shape.recipeInList)), '/recipes', query),
+    recipe: (id: string, query: Query) =>
+      read(one(shape.recipe), `/recipes/${encodeURIComponent(id)}`, query),
+    menuBasket: async (meals: Meal[], at: string | null) =>
+      one(shape.menuBasket).parse(await send('POST', '/menus/basket', { body: { meals, at } })),
 
     reviews: (id: string, query: Query) => read(pageOf(shape.review), `/products/${id}/reviews`, query),
     ownReview: (id: string) => read(one(shape.ownReview), `/products/${id}/my-review`),
@@ -52,9 +63,10 @@ export function createApi(send: Send) {
     addFavourite: (id: string) => send('POST', `/me/favourites/${id}`),
     removeFavourite: (id: string) => send('DELETE', `/me/favourites/${id}`),
 
-    deliveryDays: () => read(one(z.array(shape.deliveryDay)), '/delivery/slots'),
-    quote: async (items: BasketItem[]) =>
-      one(quote).parse(await send('POST', '/orders/quote', { body: { items } })),
+    deliveryDays: (warehouseId: string) =>
+      read(one(z.array(shape.deliveryDay)), '/delivery/slots', { warehouseId }),
+    quote: async (items: BasketItem[], to?: Destination) =>
+      one(shape.quote).parse(await send('POST', '/orders/quote', { body: { items, to } })),
     placeOrder: async (order: NewOrder, key: string) =>
       one(shape.order).parse(
         await send('POST', '/orders', { body: order, headers: { 'Idempotency-Key': key } }),
@@ -63,14 +75,36 @@ export function createApi(send: Send) {
     order: (id: string) => read(one(shape.order), `/orders/${encodeURIComponent(id)}`),
     cancelOrder: (id: string) => send('POST', `/orders/${id}/cancel`),
 
-    ownProducts: (query: Query) => read(pageOf(shape.ownProduct), '/supplier/products', query),
-    addProduct: (body: Fields) => send('POST', '/supplier/products', { body }),
-    changeProduct: (id: string, body: Fields) => send('PATCH', `/supplier/products/${id}`, { body }),
-    deleteProduct: (id: string) => send('DELETE', `/supplier/products/${id}`),
-    changeOwnStock: (id: string, body: StockChange) =>
-      send('POST', `/supplier/products/${id}/stock`, { body }),
+    business: () => read(one(shape.business.nullable()), '/business'),
+    saveBusiness: (body: Fields) => send('PUT', '/business', { body }),
 
-    summary: () => read(one(shape.summary), '/staff/summary'),
+    ownFarm: () => read(one(shape.farm.nullable()), '/farm'),
+    saveFarm: (body: Fields) => send('PUT', '/farm', { body }),
+    ownProducts: (query: Query) => read(pageOf(shape.ownProduct), '/farm/products', query),
+    ownProduct: (id: string) => read(one(shape.ownProduct), `/farm/products/${encodeURIComponent(id)}`),
+    addProduct: (body: Fields) => send('POST', '/farm/products', { body }),
+    changeProduct: (id: string, body: Fields) => send('PATCH', `/farm/products/${id}`, { body }),
+    deleteProduct: (id: string) => send('DELETE', `/farm/products/${id}`),
+    ownStock: (query: Query) => read(pageOf(shape.shelf), '/farm/stock', query),
+    ownDeliveries: (query: Query) => read(pageOf(shape.transfer), '/farm/deliveries', query),
+    bringGoods: (body: Fields) => send('POST', '/farm/deliveries', { body }),
+    cancelDelivery: (id: string) => send('POST', `/farm/deliveries/${id}/cancel`),
+    earnings: () => read(one(shape.earnings), '/farm/earnings'),
+
+    driverRuns: (query: Query) => read(pageOf(shape.run), '/driver/runs', query),
+    driverRun: (id: string) => read(one(shape.run), `/driver/runs/${encodeURIComponent(id)}`),
+    startRun: (id: string) => send('POST', `/driver/runs/${id}/start`),
+    finishStop: (id: string, stop: number) => send('POST', `/driver/runs/${id}/stops`, { body: { stop } }),
+
+    summary: (query: Query = {}) => read(one(shape.summary), '/staff/summary', query),
+    staffWarehouses: () => read(one(z.array(shape.watchedWarehouse)), '/staff/warehouses'),
+    staffStock: (query: Query) => read(pageOf(shape.shelf), '/staff/stock', query),
+    transfers: (query: Query) => read(pageOf(shape.transfer), '/staff/transfers', query),
+    planTransfer: (body: Fields) => send('POST', '/staff/transfers', { body }),
+    sendTransfer: (id: string) => send('POST', `/staff/transfers/${id}/send`),
+    receiveTransfer: (id: string, items: BasketItem[]) =>
+      send('POST', `/staff/transfers/${id}/receive`, { body: { items } }),
+    cancelTransfer: (id: string) => send('POST', `/staff/transfers/${id}/cancel`),
     staffProducts: (query: Query) => read(pageOf(shape.ownProduct), '/staff/products', query),
     approveProduct: (id: string) => send('POST', `/staff/products/${id}/approve`),
     rejectProduct: (id: string, reason: string) =>
@@ -78,17 +112,26 @@ export function createApi(send: Send) {
     changeStock: (id: string, body: StockChange) => send('POST', `/staff/products/${id}/stock`, { body }),
     staffOrders: (query: Query) => read(pageOf(shape.order), '/staff/orders', query),
     staffOrder: (id: string) => read(one(shape.order), `/staff/orders/${encodeURIComponent(id)}`),
-    moveOrder: (id: string, status: OrderStatus, vehicleId?: string) =>
-      send('POST', `/staff/orders/${id}/status`, { body: { status, vehicleId } }),
+    moveOrder: (id: string, status: 'processing' | 'cancelled') =>
+      send('POST', `/staff/orders/${id}/status`, { body: { status } }),
+    drivers: () => read(one(z.array(z.object({ id: z.string(), name: z.string() }))), '/staff/drivers'),
+    runs: (query: Query) => read(pageOf(shape.run), '/staff/runs', query),
+    run: (id: string) => read(one(shape.run), `/staff/runs/${encodeURIComponent(id)}`),
+    planRun: async (body: Fields) => one(shape.run).parse(await send('POST', '/staff/runs', { body })),
+    deleteRun: (id: string) => send('DELETE', `/staff/runs/${id}`),
     vehicles: (query: Query) => read(pageOf(shape.vehicle), '/staff/vehicles', query),
     addVehicle: (body: Fields) => send('POST', '/staff/vehicles', { body }),
     changeVehicle: (id: string, body: Fields) => send('PATCH', `/staff/vehicles/${id}`, { body }),
     deleteVehicle: (id: string) => send('DELETE', `/staff/vehicles/${id}`),
 
-    users: (query: Query) => read(pageOf(shape.user), '/admin/users', query),
+    users: (query: Query) => read(pageOf(shape.member), '/admin/users', query),
     addUser: (body: Fields) => send('POST', '/admin/users', { body }),
     changeUser: (id: string, body: { role?: Role; active?: boolean }) =>
       send('PATCH', `/admin/users/${id}`, { body }),
+    addWarehouse: (body: Fields) => send('POST', '/admin/warehouses', { body }),
+    changeWarehouse: (id: string, body: Fields) => send('PATCH', `/admin/warehouses/${id}`, { body }),
+    openPayouts: () => read(one(z.array(shape.openPayout)), '/admin/payouts'),
+    recordPayout: (farmId: string) => send('POST', `/admin/payouts/${farmId}`),
     salesReport: (query: Query) => read(one(shape.salesReport), '/admin/reports/sales', query),
   };
 }

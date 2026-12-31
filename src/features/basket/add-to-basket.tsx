@@ -3,21 +3,21 @@
 import { useEffect, useRef } from 'react';
 import type { Product } from '@/api/schemas';
 import { cx } from '@/lib/cx';
-import { Button } from '@/ui/button';
+import { Button, ButtonLink } from '@/ui/button';
 import { Icon } from '@/ui/icon';
-import { flyToBasket } from './flight';
+import { useBasketState } from './provider';
 import { Stepper } from './stepper';
-import { basket, useBasket } from './store';
+import { basket } from './store';
 
 type Props = {
-  product: Pick<Product, 'id' | 'name' | 'priceCents' | 'stock'>;
+  product: Pick<Product, 'id' | 'name' | 'priceCents' | 'stock' | 'here'>;
   large?: boolean;
   className?: string;
 };
 
 /** An add button that turns into a stepper once the product is in the basket. */
 export function AddToBasket({ product, large, className }: Props) {
-  const { lines } = useBasket();
+  const { lines, limit, say } = useBasketState();
   const ref = useRef<HTMLDivElement>(null);
   const isOurs = useRef(false);
   const quantity = lines.find((line) => line.productId === product.id)?.quantity ?? 0;
@@ -32,15 +32,27 @@ export function AddToBasket({ product, large, className }: Props) {
 
   const setQuantity = (next: number) => {
     isOurs.current = next === 0 || !isIn;
-    if (next > quantity && ref.current) flyToBasket(ref.current);
     basket.set(product.id, next, product.priceCents);
+    say(next === 0 ? `${product.name} is out of the basket` : `${next} × ${product.name} in the basket`);
   };
 
   if (product.stock === 0) return null;
+  if (product.here === 0 && !isIn && !large) {
+    return (
+      <ButtonLink href={`/products/${product.id}`} look="soft" small className={className}>
+        See your options
+      </ButtonLink>
+    );
+  }
   return (
     <div ref={ref} className={cx(large && 'w-fit', className)}>
       {isIn ? (
-        <Stepper name={product.name} quantity={quantity} max={product.stock} onChange={setQuantity} />
+        <Stepper
+          name={product.name}
+          quantity={quantity}
+          max={Math.min(product.stock, limit)}
+          onChange={setQuantity}
+        />
       ) : large ? (
         <Button icon="add" data-next-focus onClick={() => setQuantity(1)}>
           Add to basket

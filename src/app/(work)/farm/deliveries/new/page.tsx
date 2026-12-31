@@ -1,0 +1,34 @@
+import type { Metadata } from 'next';
+import { allPages } from '@/api/pages';
+import { getApi } from '@/api/server';
+import { BringForm } from '@/features/farm/bring-form';
+import { plainDay } from '@/lib/dates';
+import { ButtonLink } from '@/ui/button';
+import { Empty } from '@/ui/empty';
+import { PageHead } from '@/ui/page-head';
+
+export const metadata: Metadata = { title: 'Tell us what you bring' };
+
+export default async function NewDeliveryPage() {
+  const api = await getApi();
+  const [products, warehouses] = await Promise.all([
+    allPages((page) => api.ownProducts({ ...page, status: 'approved' })),
+    api.warehouses(),
+  ]);
+  return (
+    <>
+      <PageHead title="Tell us what you bring" back={{ href: '/farm/deliveries', label: 'Bring goods' }} />
+      {products.length === 0 ? (
+        <Empty
+          icon="box"
+          title="None of your products is in the shop yet"
+          action={<ButtonLink href="/farm/products">My products</ButtonLink>}
+        >
+          Our staff check every new product first. Then you can bring it.
+        </Empty>
+      ) : (
+        <BringForm products={products} warehouses={warehouses} today={plainDay(new Date())} />
+      )}
+    </>
+  );
+}

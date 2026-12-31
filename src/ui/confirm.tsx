@@ -11,6 +11,8 @@ type Props = {
   title: string;
   yes: string;
   small?: boolean;
+  /** Filled when it is a step forward, and not something to be careful with. */
+  look?: 'line' | 'filled';
   isBusy?: boolean;
   onYes: () => Promise<unknown>;
   children: ReactNode;
@@ -18,7 +20,18 @@ type Props = {
 };
 
 /** Asks once before something that cannot be undone, and says what will happen. */
-export function Confirm({ button, label, title, yes, small, isBusy, onYes, children, className }: Props) {
+export function Confirm({
+  button,
+  label,
+  title,
+  yes,
+  small,
+  look = 'line',
+  isBusy,
+  onYes,
+  children,
+  className,
+}: Props) {
   const [isOpen, setOpen] = useState(false);
   const confirm = async () => {
     await onYes();
@@ -27,7 +40,7 @@ export function Confirm({ button, label, title, yes, small, isBusy, onYes, child
   return (
     <>
       <Button
-        look="line"
+        look={look}
         small={small}
         aria-label={label}
         className={className}
@@ -42,7 +55,7 @@ export function Confirm({ button, label, title, yes, small, isBusy, onYes, child
             <Button look="text" onClick={() => setOpen(false)}>
               No, go back
             </Button>
-            <Button look="danger" busy={isBusy} onClick={confirm}>
+            <Button look={look === 'filled' ? 'filled' : 'danger'} busy={isBusy} onClick={confirm}>
               {yes}
             </Button>
           </div>

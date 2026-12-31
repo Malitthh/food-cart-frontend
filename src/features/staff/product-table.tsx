@@ -8,30 +8,30 @@ import { ProductTag } from '@/ui/tag';
 type Props = {
   products: OwnProduct[];
   caption: string;
-  withSupplier?: boolean;
+  withFarm?: boolean;
   actions: (product: OwnProduct) => ReactNode;
 };
 
 const isLow = ({ stock, lowStockAt }: OwnProduct) => stock <= lowStockAt;
 
 /** A table on a wide screen; on a phone every row becomes a small block, so nothing scrolls sideways. */
-export function ProductTable({ products, caption, withSupplier, actions }: Props) {
+export function ProductTable({ products, caption, withFarm, actions }: Props) {
   return (
     <table className="stack-table">
       <caption className="sr-only">{caption}</caption>
       <thead>
         <tr>
           <th scope="col">Product</th>
-          {withSupplier && <th scope="col">Supplier</th>}
+          {withFarm && <th scope="col">Farm</th>}
           <th scope="col">State</th>
           <th scope="col" className="num">
             Price
           </th>
           <th scope="col" className="num">
-            Cost
+            Farm gets
           </th>
           <th scope="col" className="num">
-            In stock
+            All warehouses
           </th>
           <th scope="col" className="num">
             Sold
@@ -58,17 +58,22 @@ export function ProductTable({ products, caption, withSupplier, actions }: Props
                 </span>
               )}
             </th>
-            {withSupplier && <td data-label="Supplier">{product.supplier.name}</td>}
+            {withFarm && <td data-label="Farm">{product.farm.name}</td>}
             <td data-label="State">
               <ProductTag status={product.status} />
             </td>
             <td data-label="Price" className="num">
               {formatMoney(product.priceCents)}
+              {product.bulk && (
+                <span className="block text-[0.875rem] text-ink-soft">
+                  {formatMoney(product.bulk.priceCents)} from {product.bulk.from}
+                </span>
+              )}
             </td>
-            <td data-label="Cost" className="num">
-              {formatMoney(product.costCents)}
+            <td data-label="Farm gets" className="num">
+              {formatMoney(product.farmCents)}
             </td>
-            <td data-label="In stock" className={cx('num', isLow(product) && 'font-bold text-error')}>
+            <td data-label="All warehouses" className={cx('num', isLow(product) && 'font-bold text-error')}>
               {product.stock}
               {isLow(product) && <span className="font-semibold">, low</span>}
             </td>
@@ -76,7 +81,7 @@ export function ProductTable({ products, caption, withSupplier, actions }: Props
               {product.sold}
             </td>
             <td>
-              <div className="flex flex-wrap gap-2 lg:justify-end">{actions(product)}</div>
+              <div className="row-actions">{actions(product)}</div>
             </td>
           </tr>
         ))}

@@ -1,7 +1,10 @@
+import Link from 'next/link';
+import { Fragment } from 'react';
 import type { Order } from '@/api/schemas';
 import { Totals } from '@/features/basket/totals';
 import { timeName } from '@/lib/delivery';
 import { formatMoney } from '@/lib/money';
+import { sourceText } from '@/lib/ways';
 import { Photo } from '@/ui/photo';
 
 /** What was bought, at the prices of that day, and where it goes. */
@@ -27,6 +30,22 @@ export function Bill({ order, now }: { order: Order; now: Date }) {
             </li>
           ))}
         </ul>
+        {order.meals.length > 0 && (
+          <p className="border-t border-line py-4">
+            Your recipes:{' '}
+            {order.meals.map(({ recipeId, name, people, portion }, index) => (
+              <Fragment key={recipeId}>
+                {index > 0 && ', '}
+                <Link
+                  href={`/menus/${recipeId}?people=${people}&portion=${portion}`}
+                  className="font-semibold text-primary underline"
+                >
+                  {name}
+                </Link>
+              </Fragment>
+            ))}
+          </p>
+        )}
         <div className="border-t border-line pt-4">
           <Totals amounts={order} />
         </div>
@@ -38,6 +57,7 @@ export function Bill({ order, now }: { order: Order; now: Date }) {
         <p className="mt-2 font-semibold">{timeName(order.delivery, now)}</p>
         <address className="mt-2 leading-relaxed not-italic">
           {[
+            order.business?.name,
             address.name,
             address.line1,
             address.line2,
@@ -51,6 +71,8 @@ export function Bill({ order, now }: { order: Order; now: Date }) {
               </span>
             ))}
         </address>
+        <p className="mt-3 text-ink-soft">{sourceText(order)}</p>
+        {order.reference && <p className="mt-3">Your reference: {order.reference}</p>}
         <h2 className="mt-7 text-heading">Payment</h2>
         <p className="mt-1">{formatMoney(order.totalCents)} in cash at the door</p>
       </section>

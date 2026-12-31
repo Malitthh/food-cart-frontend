@@ -18,6 +18,11 @@ export function useSubmit<T extends z.ZodType>(schema: T, send: (values: z.outpu
       form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [errors]);
 
+  useEffect(() => {
+    // The button may be far below the message.
+    if (problem) form.current?.querySelector('[role="alert"]')?.scrollIntoView({ block: 'center' });
+  }, [problem]);
+
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isBusy) return;

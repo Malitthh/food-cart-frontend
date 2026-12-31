@@ -2,29 +2,23 @@ import Link from 'next/link';
 import type { Product } from '@/api/schemas';
 import { AddToBasket } from '@/features/basket/add-to-basket';
 import { Heart } from '@/features/favourites/heart';
+import type { Buyer } from '@/features/layout/menu';
 import { Rating } from '@/features/reviews/rating';
+import { kcalText } from '@/lib/amounts';
 import { cx } from '@/lib/cx';
 import { formatMoney } from '@/lib/money';
 import { unitPrice } from '@/lib/units';
 import { SharedPhoto } from '@/ui/shared-photo';
+import { StockNote } from './stock-note';
 
-/** From this many on, the number on the shelf helps nobody. */
-const FEW_LEFT = 10;
-
-export function StockNote({ stock }: { stock: number }) {
-  if (stock === 0) return <span className="font-semibold text-error">Sold out</span>;
-  if (stock <= FEW_LEFT) return <span className="font-semibold text-on-orange-soft">Only {stock} left</span>;
-  return null;
-}
-
-type Props = { product: Product; canBuy: boolean; eager?: boolean };
+type Props = { product: Product; buyer: Buyer; place?: string; eager?: boolean };
 
 /** Photo, name, then the price right beside the add button: the two things a shopper compares and presses. */
-export function ProductTile({ product, canBuy, eager }: Props) {
-  const { id, name, unit, priceCents, stock, image, rating } = product;
+export function ProductTile({ product, buyer, place, eager }: Props) {
+  const { id, name, unit, priceCents, bulk, stock, image, farm, rating, nutrition } = product;
   return (
     <article data-product className="group @container relative flex h-full flex-col">
-      <div className="overflow-hidden rounded-lg bg-tile">
+      <div className="overflow-hidden rounded-lg">
         <SharedPhoto
           id={id}
           image={image}
@@ -41,15 +35,28 @@ export function ProductTile({ product, canBuy, eager }: Props) {
       <p className="text-[0.875rem] text-ink-soft tabular-nums">
         {[unit, unitPrice(unit, priceCents)].filter(Boolean).join(', ')}
       </p>
+      <p className="truncate text-[0.875rem] text-ink-soft">{farm.name}</p>
+      {nutrition?.kcal != null && (
+        <p className="text-[0.875rem] text-ink-soft tabular-nums">
+          {kcalText(nutrition.kcal)} per {nutrition.per}
+        </p>
+      )}
       <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[0.875rem]">
         <Rating rating={rating} />
-        <StockNote stock={stock} />
+        <StockNote product={product} place={place} />
       </div>
       <div className="mt-auto grid grid-cols-1 items-center gap-1.5 pt-2 @min-[12rem]:flex @min-[12rem]:min-h-13 @min-[12rem]:justify-between">
-        <p className="text-lg font-bold tabular-nums">{formatMoney(priceCents)}</p>
-        {canBuy && <AddToBasket product={product} className="z-10" />}
+        <p className="leading-tight tabular-nums">
+          <span className="text-lg font-bold">{formatMoney(priceCents)}</span>
+          {bulk && buyer === 'restaurant' && (
+            <span className="block text-[0.875rem] font-medium text-leaf">
+              {formatMoney(bulk.priceCents)} from {bulk.from}
+            </span>
+          )}
+        </p>
+        {buyer && <AddToBasket product={product} className="z-10" />}
       </div>
-      {canBuy && <Heart product={product} className="absolute top-0.5 right-0.5 z-10" />}
+      {buyer && <Heart product={product} className="absolute top-0.5 right-0.5 z-10" />}
     </article>
   );
 }

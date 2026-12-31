@@ -57,8 +57,39 @@
   .btn[aria-busy="true"] {
     cursor: progress;
   }
-  :is(.btn-filled, .btn-danger) .turning {
-    --logo-wheel: light-dark(#ff9a3d, currentColor);
+  .btn:has(> .btn-face) {
+    display: inline-grid;
+  }
+  .btn-face {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  /* Waiting, inside a button. A whole page that waits has the cart of the loader. */
+  .ring {
+    width: 1.1em;
+    height: 1.1em;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: round 700ms linear infinite;
+  }
+  .basket-count {
+    position: absolute;
+    top: -0.4rem;
+    left: 1.3rem;
+    min-width: 1.25rem;
+    padding-inline: 0.25rem;
+    border-radius: 99px;
+    background: var(--orange);
+    color: var(--on-orange);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
   }
   .btn-filled {
     background: var(--primary);
@@ -102,6 +133,29 @@
     width: 2.75rem;
     height: 2.75rem;
     border-radius: var(--radius-md);
+  }
+
+  /* It stands on a light photo in both themes, so it brings its own white and never changes with the theme. */
+  .heart {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: #1a1417;
+  }
+  .heart > span {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .heart:hover > span {
+    background: #f3ecef;
+  }
+  .heart.text-heart {
+    color: #8a1148;
   }
 
   .control {
@@ -237,13 +291,20 @@
     z-index: 1;
     background: var(--surface);
   }
+  /* Where we deliver to, on a small screen. */
+  .head-area {
+    pointer-events: auto;
+    border-top: 1px solid var(--outline-soft);
+    background: var(--surface);
+    transition: transform var(--time-move) var(--curve-out);
+  }
   .head-links {
     background: var(--brand);
     color: var(--on-brand);
   }
   @media (max-width: 47.99rem), (max-height: 32rem) {
     .site-header[data-folded]:not(:has([data-fold] :focus-visible)) {
-      .head-links {
+      :is(.head-area, .head-links) {
         transform: translateY(-100%);
         visibility: hidden;
         transition:
@@ -292,6 +353,12 @@
     border-block: 4px solid transparent;
     font-weight: 600;
     white-space: nowrap;
+  }
+  /* Between tablet and desktop all the words fit, but not with the icons. */
+  @media (min-width: 64rem) and (max-width: 79.99rem) {
+    .head-tabs svg {
+      display: none;
+    }
   }
   .head-tabs a:hover {
     border-bottom-color: rgb(255 255 255 / 0.5);
@@ -364,6 +431,38 @@
     outline-offset: 2px;
   }
 
+  /* One way to bring an order. The label covers the whole card, so there is one large target. */
+  .way-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1rem;
+    border: 1.5px solid var(--outline);
+    border-radius: var(--radius-md);
+  }
+  .way-card label::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .way-card input {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.15rem;
+    accent-color: var(--primary);
+  }
+  .way-card:has(:checked) {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--on-primary-soft);
+  }
+  .way-card:has(:focus-visible) {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+
   /* Every star up to the chosen one is full, because :has() can look ahead. */
   .star-choice {
     display: flex;
@@ -415,47 +514,171 @@
     border-radius: 50%;
   }
   .track-cart .logo,
-  .arrival .logo {
-    --logo-cart: var(--primary);
-    --logo-hole: var(--surface-low);
-  }
   .track-cart {
     position: absolute;
     bottom: 0;
   }
 
-  /* The button that places an order, while it is the road of the cart. */
-  .road {
-    display: block;
-    height: 3.25rem;
-    padding-top: 0.6rem;
-    border-bottom: 3px solid rgb(255 255 255 / 0.35);
+  .places-map {
+    flex: 1;
+    min-height: 16rem;
+    overflow: hidden;
+    border: 1px solid var(--outline-soft);
+    border-radius: var(--radius-lg);
+    background: var(--surface-low);
   }
-  .road-word {
-    position: absolute;
-    clip-path: inset(50%);
+  .map-pin {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #8a1148;
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
   }
-
-  /* The food, the cart and the number of a new order. */
-  .arrival {
-    position: relative;
-    height: 12.5rem;
-    width: 11.5rem;
-    overflow: clip;
-    border-bottom: 4px solid var(--outline-soft);
-  }
-  .arrival-food {
-    position: absolute;
-    width: 5rem;
-    background: none;
-  }
-  .arrival-cart {
-    position: absolute;
-    bottom: 0;
-    left: 0;
+  .map-pin-farm {
+    background: #f57c14;
+    color: #1a1417;
   }
 
-  /* Work tables. Under 64rem every row turns into a block with its own labels, so nothing scrolls sideways. */
+  /* Many products with a small number each: the name on the left, the field on the right. */
+  .count-rows {
+    border-block: 1px solid var(--outline-soft);
+  }
+  .count-rows li + li {
+    border-top: 1px solid var(--outline-soft);
+  }
+  .count-rows li > div {
+    grid-template-columns: 1fr 7rem;
+    align-items: center;
+    gap: 0 1rem;
+    padding-block: 0.4rem;
+  }
+  .count-rows li p {
+    grid-column: 1 / -1;
+  }
+
+  /* Sums side by side. Lines between them, no boxes. */
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 1rem 2rem;
+    border-block: 1px solid var(--outline-soft);
+    padding-block: 1rem;
+  }
+
+  /* A few choices side by side. The radio buttons are there for the keyboard, the box shows the choice. */
+  .segments {
+    display: flex;
+    border-radius: var(--radius-md);
+    background: var(--surface-high);
+  }
+  .segment {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    padding-inline: 1.1rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .segments input {
+    position: absolute;
+    opacity: 0;
+  }
+  .segment:has(:checked) {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .segment:has(:focus-visible) {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .menu-panel {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-lg);
+    background: var(--surface-low);
+    padding: 1.25rem;
+    scroll-margin-top: 12rem;
+  }
+  /* Beside the dishes it stays in view, and its list scrolls between the title and the button. */
+  @media (min-width: 64rem) {
+    .menu-panel {
+      position: sticky;
+      top: 9rem;
+      max-height: calc(100dvh - 10rem);
+    }
+  }
+
+  /* On a small screen the menu is far below the dishes. */
+  .to-menu {
+    position: sticky;
+    z-index: 30;
+    bottom: 5.5rem;
+    width: fit-content;
+    margin: 1.5rem auto 0;
+    box-shadow: var(--shadow-floating);
+  }
+
+  .steps {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .step {
+    display: flex;
+    gap: 0.9rem;
+    padding-block: 0.6rem;
+    line-height: 1.55;
+    cursor: pointer;
+  }
+  .steps input {
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin-top: 0.12rem;
+    accent-color: var(--primary);
+  }
+  .steps :checked + span {
+    color: var(--on-surface-soft);
+    text-decoration: line-through;
+  }
+
+  .nutrition {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+  .nutrition caption {
+    text-align: left;
+  }
+  .nutrition :is(th, td) {
+    padding-block: 0.4rem;
+    border-bottom: 1px solid var(--outline-soft);
+  }
+  .nutrition tbody th {
+    text-align: left;
+  }
+  .nutrition :is(td, thead th) {
+    text-align: right;
+  }
+
+  .warehouse-tile {
+    display: grid;
+    padding: 0.9rem 1rem;
+    border: 1.5px solid var(--outline-soft);
+    border-radius: var(--radius-md);
+  }
+  .warehouse-tile[aria-current] {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--on-primary-soft);
+  }
+
+  /* Work tables. Without the room every row turns into a small grid with its own labels, so nothing scrolls sideways. */
   .stack-table {
     width: 100%;
     border-collapse: collapse;
@@ -486,9 +709,21 @@
   .stack-table tr > :last-child {
     padding-right: 0;
   }
-  @media (max-width: 64rem) {
+  .row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+  }
+  @container work (min-width: 58rem) {
+    .row-actions {
+      justify-content: flex-end;
+    }
+  }
+  @container work (max-width: 57.99rem) {
     .stack-table,
-    .stack-table :is(tbody, tr, tbody th, td) {
+    .stack-table :is(tbody, tbody th, td) {
       display: block;
     }
     .stack-table thead {
@@ -499,22 +734,66 @@
       clip-path: inset(50%);
     }
     .stack-table tr {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
+      gap: 0.6rem 1.5rem;
       padding-block: 1rem;
       border-bottom: 1px solid var(--outline-soft);
     }
     .stack-table :is(tbody th, td) {
-      padding: 0.2rem 0;
+      padding: 0;
       border: 0;
+      text-align: left;
     }
-    .stack-table td[data-label] {
-      display: flex;
-      justify-content: space-between;
-      gap: 1rem;
-      text-align: right;
+    .stack-table tr > :is(th:first-child, td:not([data-label])) {
+      grid-column: 1 / -1;
     }
     .stack-table td[data-label]::before {
       content: attr(data-label);
+      display: block;
       color: var(--on-surface-soft);
+      font-size: 0.875rem;
+    }
+    .stack-table td:empty {
+      display: none;
+    }
+  }
+
+  /* The frame of the work areas. */
+  .work-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.75rem;
+    padding: 0 max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
+    border-bottom: 1px solid var(--outline-soft);
+  }
+  .work-page {
+    flex: 1;
+    min-width: 0;
+    padding: clamp(1.25rem, 2.5vw, 2.25rem) clamp(1rem, 3vw, 2.75rem) 4rem;
+  }
+  .work-content {
+    max-width: 84rem;
+    container: work / inline-size;
+  }
+  .work-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.6rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-md);
+    text-align: left;
+  }
+  .work-link[aria-current] {
+    background: var(--primary-soft);
+    color: var(--on-primary-soft);
+    font-weight: 650;
+  }
+  @media (pointer: coarse) {
+    .work-link {
+      min-height: 2.75rem;
     }
   }
 }

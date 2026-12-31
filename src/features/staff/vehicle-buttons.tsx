@@ -1,22 +1,34 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
 import { api } from '@/api/browser';
-import { VEHICLE_TYPES, type Vehicle } from '@/api/schemas';
+import { VEHICLE_TYPES, type Vehicle, type Warehouse } from '@/api/schemas';
 import { type FieldErrors, vehicleForm } from '@/lib/forms';
-import { Ask } from '@/ui/ask';
+import { AskButton } from '@/ui/ask-button';
 import { Button } from '@/ui/button';
 import { Confirm } from '@/ui/confirm';
 import { Field, Select } from '@/ui/field';
-import { useToast } from '@/ui/toast';
 import { useAction } from '@/ui/use-action';
 
 const TYPE_NAMES = { bike: 'Bike', van: 'Van', lorry: 'Lorry' };
 
-function VehicleFields({ vehicle, errors }: { vehicle?: Vehicle; errors: FieldErrors }) {
+type Warehouses = Pick<Warehouse, 'id' | 'name'>[];
+type FieldsProps = { vehicle?: Vehicle; warehouses: Warehouses; errors: FieldErrors };
+
+function VehicleFields({ vehicle, warehouses, errors }: FieldsProps) {
   return (
     <div className="grid gap-5 sm:grid-cols-2">
+      <Select
+        name="warehouseId"
+        label="Warehouse"
+        defaultValue={vehicle?.warehouse.id}
+        error={errors.warehouseId}
+      >
+        {warehouses.map(({ id, name }) => (
+          <option key={id} value={id}>
+            {name}
+          </option>
+        ))}
+      </Select>
       <Field name="plate" label="Number plate" defaultValue={vehicle?.plate} error={errors.plate} />
       <Select name="type" label="Type" defaultValue={vehicle?.type} error={errors.type}>
         {VEHICLE_TYPES.map((type) => (
@@ -31,39 +43,26 @@ function VehicleFields({ vehicle, errors }: { vehicle?: Vehicle; errors: FieldEr
   );
 }
 
-export function AddVehicle() {
-  const [isOpen, setOpen] = useState(false);
-  const router = useRouter();
-  const toast = useToast();
+export function AddVehicle({ warehouses }: { warehouses: Warehouses }) {
   return (
-    <>
-      <Button icon="add" onClick={() => setOpen(true)}>
-        Add a vehicle
-      </Button>
-      <Ask
-        open={isOpen}
-        onClose={() => setOpen(false)}
-        title="Add a vehicle"
-        schema={vehicleForm}
-        submit="Add"
-        send={async (values) => {
-          await api.addVehicle(values);
-          toast(`${values.plate} is added`);
-          router.refresh();
-        }}
-      >
-        {(errors) => <VehicleFields errors={errors} />}
-      </Ask>
-    </>
+    <AskButton
+      look="filled"
+      icon="add"
+      button="Add a vehicle"
+      title="Add a vehicle"
+      schema={vehicleForm}
+      submit="Add"
+      send={api.addVehicle}
+      done={({ plate }) => `${plate} is added`}
+    >
+      {(errors) => <VehicleFields warehouses={warehouses} errors={errors} />}
+    </AskButton>
   );
 }
 
-export function VehicleButtons({ vehicle }: { vehicle: Vehicle }) {
+export function VehicleButtons({ vehicle, warehouses }: { vehicle: Vehicle; warehouses: Warehouses }) {
   const { id, plate, status } = vehicle;
   const { run, isBusy } = useAction();
-  const [isEditing, setEditing] = useState(false);
-  const router = useRouter();
-  const toast = useToast();
   if (status === 'on-delivery') return <span className="text-ink-soft">Free again after the delivery</span>;
 
   const other = status === 'free' ? 'off-road' : 'free';
@@ -79,9 +78,18 @@ export function VehicleButtons({ vehicle }: { vehicle: Vehicle }) {
       >
         {words}
       </Button>
-      <Button look="line" small aria-label={`Edit ${plate}`} onClick={() => setEditing(true)}>
-        Edit
-      </Button>
+      <AskButton
+        small
+        button="Edit"
+        label={`Edit ${plate}`}
+        title={`Edit ${plate}`}
+        schema={vehicleForm}
+        submit="Save"
+        send={(values) => api.changeVehicle(id, values)}
+        done={(values) => `${values.plate} is saved`}
+      >
+        {(errors) => <VehicleFields vehicle={vehicle} warehouses={warehouses} errors={errors} />}
+      </AskButton>
       <Confirm
         button="Delete"
         label={`Delete ${plate}`}
@@ -93,20 +101,6 @@ export function VehicleButtons({ vehicle }: { vehicle: Vehicle }) {
       >
         It can no longer be chosen for a delivery. Old orders keep its number plate.
       </Confirm>
-      <Ask
-        open={isEditing}
-        onClose={() => setEditing(false)}
-        title={`Edit ${plate}`}
-        schema={vehicleForm}
-        submit="Save"
-        send={async (values) => {
-          await api.changeVehicle(id, values);
-          toast(`${values.plate} is saved`);
-          router.refresh();
-        }}
-      >
-        {(errors) => <VehicleFields vehicle={vehicle} errors={errors} />}
-      </Ask>
     </>
   );
 }

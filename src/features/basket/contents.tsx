@@ -1,6 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
+import { AreaDialog } from '@/features/area/area-dialog';
+import { Ways } from '@/features/delivery/ways';
 import { cx } from '@/lib/cx';
 import { formatMoney } from '@/lib/money';
 import { NO_PICTURE } from '@/lib/pictures';
@@ -13,8 +16,10 @@ import { RollingNumber } from '@/ui/rolling-number';
 import { type CheckedLine, stopsTheOrder, type Trouble } from './check';
 import { useBasketState } from './provider';
 import { Stepper } from './stepper';
-import { basket } from './store';
+import { basket, maxPerLine } from './store';
 import { FreeDelivery, Totals } from './totals';
+
+const HOME_LIMIT = maxPerLine('customer');
 
 function explain(trouble: Trouble): string {
   switch (trouble.kind) {
@@ -24,12 +29,22 @@ function explain(trouble: Trouble): string {
       return 'Sold out. Remove it to continue.';
     case 'too-many':
       return `Only ${trouble.available} left.`;
+    case 'apart':
+      return 'No warehouse has this together with the rest. Order it on its own.';
     case 'price-changed':
       return `The price changed. It was ${formatMoney(trouble.fromCents)}.`;
   }
 }
 
-function Line({ line }: { line: CheckedLine }) {
+/** Restaurants pay less for a lot. The line says what they save, or how many more it takes. */
+function bulkText({ product, quantity }: CheckedLine): string | null {
+  if (!product?.offer) return null;
+  const { bulk, normalCents, priceCents, offer } = product;
+  if (bulk) return `Bulk price. You save ${formatMoney((normalCents - priceCents) * quantity)}.`;
+  return `${formatMoney(offer.priceCents)} each from ${offer.from}`;
+}
+
+function Line({ line, withOffers, limit }: { line: CheckedLine; withOffers: boolean; limit: number }) {
   const { productId, product, quantity, trouble } = line;
   const name = product?.name ?? 'This product';
   const setQuantity = (next: number) => {
@@ -38,6 +53,7 @@ function Line({ line }: { line: CheckedLine }) {
     if (next === 0) changeSmoothly(change);
     else change();
   };
+  const bulk = withOffers ? bulkText(line) : null;
   const isGone = trouble?.kind === 'gone' || trouble?.kind === 'sold-out';
 
   return (
@@ -57,6 +73,7 @@ function Line({ line }: { line: CheckedLine }) {
         <p className="text-[0.9375rem] text-ink-soft">
           {product ? `${product.unit}, ${formatMoney(product.priceCents)}` : 'Not in the shop'}
         </p>
+        {bulk && <p className="text-[0.9375rem] font-medium text-leaf">{bulk}</p>}
       </div>
       <p className="self-start font-semibold tabular-nums">
         {product && !isGone && (
@@ -72,7 +89,7 @@ function Line({ line }: { line: CheckedLine }) {
           <Stepper
             name={name}
             quantity={quantity}
-            max={trouble?.kind === 'too-many' ? trouble.available : Number.POSITIVE_INFINITY}
+            max={trouble?.kind === 'too-many' ? Math.min(trouble.available, limit) : limit}
             onChange={setQuantity}
           />
         )}
@@ -92,9 +109,30 @@ function Line({ line }: { line: CheckedLine }) {
   );
 }
 
+/** The two questions that must be answered before anything has a price: where to, and is it near enough. */
+function AreaQuestion() {
+  const { area, checked } = useBasketState();
+  const [isAsking, setAsking] = useState(false);
+  const isTooFar = checked?.quote.problem === 'TOO_FAR';
+  if (area && !isTooFar) return null;
+  return (
+    <div className="grid gap-3">
+      <p>
+        {isTooFar
+          ? `${area?.to.city ?? 'This place'} is too far from all our warehouses. We cannot bring anything there yet.`
+          : 'Tell us your suburb, and you see what delivery costs and when we can come.'}
+      </p>
+      <Button look="soft" icon="pin" className="w-fit" onClick={() => setAsking(true)}>
+        {isTooFar ? 'Try another suburb' : 'Choose your suburb'}
+      </Button>
+      <AreaDialog area={area} open={isAsking} onClose={() => setAsking(false)} />
+    </div>
+  );
+}
+
 /** The basket itself, the same in the side sheet and on its own page. */
 export function BasketContents({ onLeave }: { onLeave?: () => void }) {
-  const { count, checked, isChecking, problem, checkAgain } = useBasketState();
+  const { count, checked, isChecking, problem, checkAgain, chooseWay, limit } = useBasketState();
 
   if (count === 0) {
     return (
@@ -132,20 +170,34 @@ export function BasketContents({ onLeave }: { onLeave?: () => void }) {
     );
   }
 
-  const isStopped = checked.lines.some((line) => stopsTheOrder(line.trouble));
+  const { quote, lines, way } = checked;
+  const isStopped = lines.some((line) => stopsTheOrder(line.trouble));
+  const isNear = quote.warehouse !== null && quote.warehouse.km <= quote.freeKm;
   return (
     <>
-      <ul
-        className="min-h-0 flex-1 divide-y divide-line overflow-y-auto px-6"
-        aria-label="Products in your basket"
-      >
-        {checked.lines.map((line) => (
-          <Line key={line.productId} line={line} />
-        ))}
-      </ul>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <ul className="divide-y divide-line px-6" aria-label="Products in your basket">
+          {lines.map((line) => (
+            <Line key={line.productId} line={line} limit={limit} withOffers={limit > HOME_LIMIT} />
+          ))}
+        </ul>
+        <div className="grid gap-6 border-t border-line px-6 py-5 empty:hidden">
+          <AreaQuestion />
+          <Ways quote={quote} chosen={way} onChoose={chooseWay} />
+          {isNear && <FreeDelivery {...quote} />}
+        </div>
+      </div>
       <div className="grid gap-4 border-t border-line bg-surface-low p-6">
-        <FreeDelivery goodsCents={checked.quote.goodsCents} />
-        <Totals amounts={checked.quote} isOld={isChecking} />
+        {way ? (
+          <Totals
+            amounts={{ ...way, goodsCents: quote.goodsCents, plusCents: quote.plusCents }}
+            isOld={isChecking}
+          />
+        ) : (
+          <p className="flex justify-between text-heading font-bold tabular-nums">
+            <span>Goods</span> {formatMoney(quote.goodsCents)}
+          </p>
+        )}
         {isStopped ? (
           <p className="font-medium text-error" role="status">
             Fix the lines marked above before you check out.
