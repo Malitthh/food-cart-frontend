@@ -2,11 +2,11 @@ import type { Order } from '@/api/schemas';
 import { cx } from '@/lib/cx';
 import { formatMoment } from '@/lib/dates';
 import { timeName } from '@/lib/delivery';
-import { ORDER_NAMES } from '@/lib/labels';
+import { ORDER_NAMES_FOR_CUSTOMERS } from '@/lib/labels';
 import { STEPS, stepOf, WORDS } from './steps';
 import { Track } from './track';
 
-/** The state of an order at a glance: where it is, and for each step when and by whom. */
+/** The state of an order at a glance: where it is, and when each step was. */
 export function OrderProgress({ order, now }: { order: Order; now: Date }) {
   const { status, history, vehicle } = order;
   const isCancelled = status === 'cancelled';
@@ -32,17 +32,10 @@ export function OrderProgress({ order, now }: { order: Order; now: Date }) {
           return (
             <li key={step} className="text-[0.8125rem] leading-snug sm:text-[0.9375rem]">
               <p className={cx('sm:text-base', entry ? 'font-semibold' : 'text-ink-soft')}>
-                {ORDER_NAMES[step]}
+                {ORDER_NAMES_FOR_CUSTOMERS[step]}
               </p>
               <p className="mt-0.5 text-ink-soft">
-                {entry ? (
-                  <>
-                    <time dateTime={entry.at}>{formatMoment(entry.at)}</time>
-                    {entry.by.role !== 'customer' && <span className="block">by {entry.by.name}</span>}
-                  </>
-                ) : (
-                  'Not yet'
-                )}
+                {entry ? <time dateTime={entry.at}>{formatMoment(entry.at)}</time> : 'Not yet'}
               </p>
             </li>
           );

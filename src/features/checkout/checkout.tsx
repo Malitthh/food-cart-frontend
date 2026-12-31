@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '@/api/browser';
 import { ApiError } from '@/api/client';
 import type { DeliveryDay, User } from '@/api/schemas';
@@ -13,11 +13,12 @@ import { Totals } from '@/features/basket/totals';
 import { DeliveryTimes } from '@/features/delivery/delivery-times';
 import { checkoutForm } from '@/lib/forms';
 import { formatMoney } from '@/lib/money';
-import { Button, ButtonLink } from '@/ui/button';
+import { ButtonLink } from '@/ui/button';
 import { Empty } from '@/ui/empty';
 import { Field } from '@/ui/field';
 import { Notice } from '@/ui/notice';
 import { useSubmit } from '@/ui/use-submit';
+import { OrderButton, type Sending } from './order-button';
 
 /** Errors that mean "look at your basket again" and not "try again". */
 const BASKET_CODES = ['OUT_OF_STOCK', 'NOT_FOR_SALE'];
@@ -28,16 +29,21 @@ export function Checkout({ customer, now, ...props }: Props) {
   const { checked, count, isChecking, checkAgain } = useBasketState();
   const { lines, orderKey } = useBasket();
   const [days, setDays] = useState(props.days);
-  const [isDone, setDone] = useState(false);
+  const [sending, setSending] = useState<Sending>('no');
+  const isBought = useRef(false);
+  // Not earlier: this page shows the basket until the page of the order is there.
+  useEffect(() => () => void (isBought.current && basket.empty()), []);
   const router = useRouter();
-  const { errors, problem, isBusy, form } = useSubmit(checkoutForm, async (choice) => {
+  const { errors, problem, form } = useSubmit(checkoutForm, async (choice) => {
     const items = lines.map(({ productId, quantity }) => ({ productId, quantity }));
+    setSending('on-its-way');
     try {
       const order = await api.placeOrder({ items, ...choice }, orderKey);
-      setDone(true);
-      basket.empty();
+      isBought.current = true;
+      setSending('arrived');
       router.replace(`/orders/${order.id}?placed=yes`);
     } catch (error) {
+      setSending('no');
       if (!(error instanceof ApiError)) throw error;
       const { code, fields } = error.details;
       if (BASKET_CODES.includes(code)) checkAgain();
@@ -50,7 +56,6 @@ export function Checkout({ customer, now, ...props }: Props) {
     }
   });
 
-  if (isDone) return <p role="status">Opening your order…</p>;
   if (count === 0) {
     return (
       <Empty
@@ -158,9 +163,9 @@ export function Checkout({ customer, now, ...props }: Props) {
             </Link>
           </Notice>
         )}
-        <Button type="submit" busy={isBusy} disabled={isStopped || isChecking}>
+        <OrderButton sending={sending} disabled={isStopped || isChecking}>
           {checked ? `Order for ${formatMoney(checked.quote.totalCents)}` : 'Order'}
-        </Button>
+        </OrderButton>
         <p className="text-[0.9375rem] text-ink-soft">
           You pay in cash at the door. You can cancel until we start packing.
         </p>

@@ -1,14 +1,11 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Cart, WHEEL_RADIUS } from '@/ui/logo';
+import { Cart, turnOver, WHEEL_AT } from '@/ui/cart';
 import { play } from '@/ui/motion';
 import { STEPS } from './steps';
 
-// The drawing of the cart: 60 wide, and the wheel stands on the line at 55.
-const DRAWING = { width: 60, height: 55.1, middleOfWheel: 35 };
-const CART_WIDTH_PX = 46;
-const SCALE = CART_WIDTH_PX / DRAWING.width;
+const CART_PX = 46;
 
 /** Where a step stands on the line, as a share of its length. Step 0 is the start of the line. */
 const placeOf = (done: number) => (done === 0 ? 0 : (done - 0.5) / STEPS.length);
@@ -26,10 +23,14 @@ export function Track({ done }: { done: number }) {
     setReady(true);
     const distance = (to - from) * (line.current?.clientWidth ?? 0);
     if (distance === 0) return;
-    const turn = distance / (WHEEL_RADIUS * SCALE);
     const find = (name: string) => line.current?.querySelector(name);
     play(find('[data-cart]'), [{ transform: `translateX(${-distance}px)` }, {}], 'cart', 'roll');
-    play(find('.cart-wheel'), [{ transform: `rotate(${-turn}rad)` }, {}], 'cart', 'roll');
+    play(
+      find('.cart-wheel'),
+      [{ transform: `rotate(${-turnOver(distance, CART_PX)}rad)` }, {}],
+      'cart',
+      'roll',
+    );
     play(find('[data-done]'), [{ transform: `scaleX(${from / to})` }, {}], 'cart', 'roll');
   }, [done]);
 
@@ -44,20 +45,17 @@ export function Track({ done }: { done: number }) {
           style={{ left: `${placeOf(index + 1) * 100}%` }}
         />
       ))}
-      <svg
-        aria-hidden="true"
+      <div
         data-cart
-        viewBox={`0 0 ${DRAWING.width} ${DRAWING.height}`}
-        width={CART_WIDTH_PX}
         className="track-cart"
         style={{
           left: place,
-          marginLeft: -DRAWING.middleOfWheel * SCALE,
+          marginLeft: -WHEEL_AT * CART_PX,
           visibility: isReady ? undefined : 'hidden',
         }}
       >
-        <Cart />
-      </svg>
+        <Cart width={CART_PX} />
+      </div>
     </div>
   );
 }

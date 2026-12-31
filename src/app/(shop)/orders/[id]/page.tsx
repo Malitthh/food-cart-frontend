@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getApi, orNotFound, requireRole } from '@/api/server';
+import { OrderArrival } from '@/features/orders/arrival';
 import { Bill } from '@/features/orders/bill';
 import { BuyAgain } from '@/features/orders/buy-again-button';
 import { CancelOrder } from '@/features/orders/cancel-button';
@@ -8,7 +9,6 @@ import { LiveOrder } from '@/features/orders/live-order';
 import { OrderProgress } from '@/features/orders/progress';
 import { formatDay } from '@/lib/dates';
 import type { RawParams } from '@/lib/params';
-import { Notice } from '@/ui/notice';
 
 export const metadata: Metadata = { title: 'Your order' };
 
@@ -16,7 +16,7 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<RawParams>
 
 export default async function OrderPage({ params, searchParams }: Props) {
   const { id } = await params;
-  await requireRole(['customer'], `/orders/${id}`);
+  const visitor = await requireRole(['customer'], `/orders/${id}`);
   const order = await orNotFound((await getApi()).order(id));
   const now = new Date();
   const isNew = (await searchParams).placed === 'yes' && order.status === 'pending';
@@ -35,11 +35,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
         </div>
         {order.status === 'pending' && <CancelOrder id={order.id} number={order.number} />}
       </div>
-      {isNew && (
-        <Notice kind="good" className="mb-6">
-          Thank you. Your order is in. Keep the number {order.number} if you want to ask about it.
-        </Notice>
-      )}
+      {isNew && <OrderArrival order={order} name={visitor.name} />}
       <LiveOrder id={order.id} status={order.status} />
       <OrderProgress order={order} now={now} />
       <div className="mt-10 grid gap-10">

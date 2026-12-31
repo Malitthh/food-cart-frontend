@@ -9,6 +9,7 @@ import { useLandedCount } from '@/features/basket/flight';
 import { useBasketState } from '@/features/basket/provider';
 import { SEARCH_FIELD } from '@/features/shop/search-box';
 import { cx } from '@/lib/cx';
+import { Cart } from '@/ui/cart';
 import { Icon } from '@/ui/icon';
 import { activeEntry, BASKET, canBuy, type Entry, FAVOURITES, homeOf, ORDERS, WORK_MENU } from './menu';
 
@@ -41,9 +42,9 @@ function BasketPlace({ isActive }: { isActive: boolean }) {
       className={place(isActive)}
     >
       <span className="relative">
-        <Icon name={BASKET.icon} size={24} />
+        <Cart width={29} data-cart />
         {shown > 0 && (
-          <span className="absolute -top-1.5 left-3.5 min-w-5 rounded-full bg-primary px-1 text-center leading-5 font-bold text-on-primary tabular-nums">
+          <span className="absolute -top-1.5 left-5 min-w-5 rounded-full bg-primary px-1 text-center leading-5 font-bold text-on-primary tabular-nums">
             {shown}
           </span>
         )}

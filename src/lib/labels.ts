@@ -18,6 +18,15 @@ export const ORDER_NAMES: Record<OrderStatus, string> = {
   cancelled: 'Cancelled',
 };
 
+/** The same states in the words of a customer. */
+export const ORDER_NAMES_FOR_CUSTOMERS: Record<OrderStatus, string> = {
+  pending: 'Order received',
+  processing: 'Being packed',
+  shipped: 'On its way',
+  delivered: 'Delivered',
+  cancelled: 'Cancelled',
+};
+
 export const PRODUCT_NAMES: Record<ProductStatus, string> = {
   draft: 'Waiting for approval',
   approved: 'In the shop',

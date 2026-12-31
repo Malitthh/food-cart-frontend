@@ -7,7 +7,7 @@ import { Button } from '@/ui/button';
 import { Icon } from '@/ui/icon';
 import { flyToBasket } from './flight';
 import { Stepper } from './stepper';
-import { basket, countOf, useBasket } from './store';
+import { basket, useBasket } from './store';
 
 type Props = {
   product: Pick<Product, 'id' | 'name' | 'priceCents' | 'stock'>;
@@ -32,7 +32,7 @@ export function AddToBasket({ product, large, className }: Props) {
 
   const setQuantity = (next: number) => {
     isOurs.current = next === 0 || !isIn;
-    if (!isIn && ref.current) flyToBasket(ref.current, countOf(lines));
+    if (next > quantity && ref.current) flyToBasket(ref.current);
     basket.set(product.id, next, product.priceCents);
   };
 
