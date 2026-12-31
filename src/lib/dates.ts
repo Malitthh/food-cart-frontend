@@ -44,6 +44,19 @@ export const formatDate = (plain: string) => shortDate.format(new Date(`${plain}
 export const formatWeekday = (plain: string) =>
   weekday.format(new Date(`${plain}T00:00:00Z`)).replace(',', '');
 
+const longDay = new Intl.DateTimeFormat('en-AU', {
+  timeZone: 'UTC',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
+const month = new Intl.DateTimeFormat('en-AU', { timeZone: 'UTC', month: 'long', year: 'numeric' });
+/** "2027-01-02" -> "Saturday 2 January". */
+export const formatLongDay = (plain: string) =>
+  longDay.format(new Date(`${plain}T00:00:00Z`)).replace(',', '');
+/** "2027-01-02" -> "January 2027". */
+export const formatMonth = (plain: string) => month.format(new Date(`${plain}T00:00:00Z`));
+
 /** Today in Brisbane, moved by some days, as "2026-01-31". */
 export const plainDay = (now: Date, shift = 0) => isoDay.format(new Date(now.getTime() + shift * DAY_MS));
 

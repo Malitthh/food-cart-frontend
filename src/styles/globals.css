@@ -4,6 +4,7 @@
 @import "./frame.css";
 @import "./work.css";
 @import "./photos.css";
+@import "./calendar.css";
 @import "./motion.css";
 
 /* Only our own roles exist as classes: `bg-primary` works, `bg-blue-500` does not. */
@@ -128,9 +129,6 @@
     /* No window reaches into the free strip of the bar, so it takes the colour of the dimmed page itself. */
     background: color-mix(in srgb, var(--surface), rgb(20 10 15));
   }
-  html:has(dialog:modal) body {
-    background: var(--surface);
-  }
 
   body {
     display: flex;
@@ -139,6 +137,9 @@
     line-height: 1.5;
     /* A name can be one very long word. */
     overflow-wrap: break-word;
+  }
+  html:has(dialog:modal) body {
+    background: var(--surface);
   }
 
   h1,

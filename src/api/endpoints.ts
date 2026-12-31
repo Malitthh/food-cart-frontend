@@ -42,6 +42,7 @@ export function createApi(send: Send) {
     changePassword: (body: Fields) => send('POST', '/me/password', { body }),
     closeAccount: (body: Fields) => send('POST', '/me/close', { body }),
 
+    calendar: (query: Query) => read(one(shape.calendar), '/calendar', query),
     products: (query: Query) => read(pageOf(shape.product), '/products', query),
     product: (id: string, query: Query = {}) =>
       read(one(shape.product), `/products/${encodeURIComponent(id)}`, query),

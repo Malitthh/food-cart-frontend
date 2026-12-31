@@ -11,6 +11,7 @@ export type Area = { name: string; home: string; groups: Group[]; onPhone: strin
 
 const OFFICE: Entry[] = [
   { href: '/office', label: 'Today', icon: 'clock' },
+  { href: '/office/calendar', label: 'Calendar', icon: 'calendar' },
   { href: '/office/orders', label: 'Orders', icon: 'receipt' },
   { href: '/office/runs', label: 'Runs', icon: 'wheel' },
   { href: '/office/stock', label: 'Stock', icon: 'warehouse' },
@@ -32,6 +33,7 @@ export const AREAS: Partial<Record<Role, Area>> = {
           { href: '/farm/products', label: 'Products', icon: 'box' },
           { href: '/farm/stock', label: 'Stock', icon: 'warehouse' },
           { href: '/farm/deliveries', label: 'Bring goods', icon: 'van' },
+          { href: '/farm/calendar', label: 'Calendar', icon: 'calendar' },
           { href: '/farm/earnings', label: 'Earnings', icon: 'coins' },
           { href: '/farm/profile', label: 'My farm', icon: 'barn' },
         ],

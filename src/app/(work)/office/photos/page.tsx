@@ -20,7 +20,7 @@ type View = (typeof VIEWS)[number];
 const VIEW: Record<View, { label: string; status: PhotoStatus; empty: string }> = {
   waiting: { label: 'Waiting', status: 'draft', empty: 'All done here.' },
   accepted: { label: 'On a page', status: 'approved', empty: 'Accepted photos stand here.' },
-  refused: { label: 'Not accepted', status: 'rejected', empty: 'Every photo was fine so far.' },
+  refused: { label: 'Declined', status: 'rejected', empty: 'Every photo was fine so far.' },
 };
 const hrefOf = (view: View, page?: number) => `/office/photos${toQuery({ view, page })}`;
 

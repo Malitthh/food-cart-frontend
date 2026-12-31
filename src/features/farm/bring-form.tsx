@@ -21,11 +21,13 @@ type Props = {
   warehouses: Pick<Warehouse, 'id' | 'name' | 'town'>[];
   foods: Pick<Food, 'key' | 'unit'>[];
   today: string;
+  /** The day that was chosen in the calendar. */
+  day?: string | undefined;
 };
 
 const count = (number: number, word: string) => `${shown(number)} ${word}${number === 1 ? '' : 's'}`;
 
-export function BringForm({ products, warehouses, foods, today }: Props) {
+export function BringForm({ products, warehouses, foods, today, day = today }: Props) {
   const router = useRouter();
   const toast = useToast();
   const [typed, setTyped] = useState<Record<string, string>>({});
@@ -63,7 +65,7 @@ export function BringForm({ products, warehouses, foods, today }: Props) {
           type="date"
           min={today}
           max={lastDay(today)}
-          defaultValue={today}
+          defaultValue={day}
           hint={`Today or a day in the next ${DAYS_AHEAD} days.`}
           error={errors.day}
         />

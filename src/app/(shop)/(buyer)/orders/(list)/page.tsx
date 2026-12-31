@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { Order } from '@/api/schemas';
 import { getApi } from '@/api/server';
+import { ListOrCalendar } from '@/features/calendar/list-or-calendar';
 import { StepLine } from '@/features/orders/step-line';
 import { stepOf, WORDS } from '@/features/orders/steps';
 import { formatDay } from '@/lib/dates';
@@ -10,6 +11,7 @@ import { formatMoney } from '@/lib/money';
 import { pageParam, type RawParams } from '@/lib/params';
 import { ButtonLink } from '@/ui/button';
 import { Empty } from '@/ui/empty';
+import { PageHead } from '@/ui/page-head';
 import { Pager } from '@/ui/pager';
 import { Photo } from '@/ui/photo';
 
@@ -53,7 +55,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const now = new Date();
   return (
     <div className="wrap [--measure:72rem] pt-8">
-      <h1 className="mb-3 text-title">My orders</h1>
+      <PageHead title="My orders">
+        <ListOrCalendar path="/orders" />
+      </PageHead>
       {data.length === 0 ? (
         <Empty
           icon="receipt"

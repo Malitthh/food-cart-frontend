@@ -1,35 +1,11 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import type { Run } from '@/api/schemas';
 import { getApi } from '@/api/server';
-import { timeName } from '@/lib/delivery';
-import { homesOf } from '@/lib/runs';
+import { ListOrCalendar } from '@/features/calendar/list-or-calendar';
+import { RunLink } from '@/features/runs/run-link';
 import { Empty } from '@/ui/empty';
-import { Icon } from '@/ui/icon';
-import { RunTag } from '@/ui/tag';
+import { PageHead } from '@/ui/page-head';
 
 export const metadata: Metadata = { title: 'My runs' };
-
-function RunLink({ run, now }: { run: Run; now: Date }) {
-  const homes = homesOf(run);
-  return (
-    <Link
-      href={`/drive/${run.id}`}
-      className="state flex items-center gap-4 rounded-lg border border-line p-4"
-    >
-      <span className="flex-1">
-        <span className="block font-head text-heading font-bold">{timeName(run, now)}</span>
-        <span className="mt-1 block">
-          {run.warehouse.name}, {homes} {homes === 1 ? 'home' : 'homes'}, about {run.km} km
-        </span>
-        <span className="mt-2 flex items-center gap-3 tabular-nums">
-          <RunTag status={run.status} /> {run.vehicle.plate}
-        </span>
-      </span>
-      <Icon name="next" />
-    </Link>
-  );
-}
 
 export default async function DrivePage() {
   const api = await getApi();
@@ -43,7 +19,9 @@ export default async function DrivePage() {
   const next = [...driving.data, ...planned.data.toReversed()];
   return (
     <div className="max-w-2xl">
-      <h1 className="mb-4 text-title">My runs</h1>
+      <PageHead title="My runs">
+        <ListOrCalendar path="/drive" />
+      </PageHead>
       {next.length === 0 ? (
         <Empty icon="wheel" title="No run for you yet">
           The office plans it. Then it is here.

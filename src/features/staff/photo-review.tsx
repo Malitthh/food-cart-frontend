@@ -26,11 +26,11 @@ export function PhotoReview({ photo: { id, status, farm } }: { photo: StaffPhoto
       )}
       {status !== 'rejected' && (
         <AskButton
-          button={isShown ? 'Take down' : 'Not accept'}
-          label={isShown ? `Take down ${name}` : `Do not accept ${name}`}
-          title={isShown ? 'Take this photo down?' : 'Do not accept this photo?'}
+          button={isShown ? 'Take down' : 'Decline'}
+          label={isShown ? `Take down ${name}` : `Decline ${name}`}
+          title={isShown ? 'Take this photo down?' : 'Decline this photo?'}
           schema={reasonForm}
-          submit={isShown ? 'Take it down' : 'Not accept'}
+          submit={isShown ? 'Take it down' : 'Decline'}
           isDanger
           send={({ reason }) => api.rejectPhoto(id, reason)}
           done={`${farm.name} reads why`}

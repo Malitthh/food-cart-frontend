@@ -1,4 +1,5 @@
 import type {
+  CalendarEntry,
   Meal,
   MenuBasket,
   Nutrition,
@@ -181,5 +182,62 @@ export const makeMeal = (recipeId: string, change: Partial<Meal> = {}) => ({
   name: recipeId,
   people: 2,
   portion: 'normal' as const,
+  ...change,
+});
+
+type EntryOf<K extends CalendarEntry['kind']> = Extract<CalendarEntry, { kind: K }>;
+const DAY = '2026-12-31';
+const ENTRIES: { [K in CalendarEntry['kind']]: EntryOf<K> } = {
+  run: {
+    kind: 'run',
+    day: DAY,
+    window: '17-20',
+    id: 'r1',
+    number: 'RUN-1',
+    status: 'planned',
+    warehouse: BRISBANE,
+    driver: { id: 'd1', name: 'Noah Parker' },
+    plate: 'PC-02',
+    homes: 3,
+    km: 20,
+  },
+  order: {
+    kind: 'order',
+    day: DAY,
+    window: '17-20',
+    id: 'o1',
+    number: 'FC-1',
+    status: 'pending',
+    totalCents: 3917,
+  },
+  orders: {
+    kind: 'orders',
+    day: DAY,
+    window: '17-20',
+    byStatus: { pending: 1, processing: 0, shipped: 0, delivered: 0, cancelled: 0 },
+    withoutRun: 1,
+  },
+  transfer: {
+    kind: 'transfer',
+    day: DAY,
+    window: null,
+    id: 't1',
+    number: 'TR-1',
+    status: 'planned',
+    from: { kind: 'farm', id: 'f1', name: 'Hillside Farm', town: 'Gatton' },
+    warehouse: BRISBANE,
+    products: 2,
+  },
+  payout: {
+    kind: 'payout',
+    day: DAY,
+    window: null,
+    id: 'y1',
+    farm: { id: 'f1', name: 'Hillside Farm' },
+    cents: 1250,
+  },
+};
+export const makeEntry = <K extends CalendarEntry['kind']>(kind: K, change: Partial<EntryOf<K>> = {}) => ({
+  ...ENTRIES[kind],
   ...change,
 });

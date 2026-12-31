@@ -287,6 +287,58 @@ export const transfer = z.object({
   createdAt: z.iso.datetime(),
 });
 
+const window = z.enum(WINDOWS);
+const dated = { day: z.iso.date() };
+const wholeDay = { ...dated, window: z.null() };
+export const calendarEntry = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('run'),
+    ...dated,
+    window,
+    id: z.string(),
+    number: z.string(),
+    status: z.enum(RUN_STATUSES),
+    warehouse: placed,
+    driver: named,
+    plate: z.string(),
+    homes: count,
+    km: count,
+  }),
+  z.object({
+    kind: z.literal('order'),
+    ...dated,
+    window,
+    id: z.string(),
+    number: z.string(),
+    status: z.enum(ORDER_STATUSES),
+    totalCents: cents,
+  }),
+  /** For the office: all orders of one delivery time as numbers, without names. */
+  z.object({
+    kind: z.literal('orders'),
+    ...dated,
+    window,
+    byStatus: z.record(z.enum(ORDER_STATUSES), count),
+    withoutRun: count,
+  }),
+  z.object({
+    kind: z.literal('transfer'),
+    ...wholeDay,
+    id: z.string(),
+    number: z.string(),
+    status: z.enum(TRANSFER_STATUSES),
+    from: placed.extend({ kind: z.enum(['farm', 'warehouse']) }),
+    warehouse: placed,
+    products: count,
+  }),
+  z.object({ kind: z.literal('payout'), ...wholeDay, id: z.string(), farm: named, cents }),
+]);
+export const calendar = z.object({
+  from: z.iso.date(),
+  to: z.iso.date(),
+  entries: z.array(calendarEntry),
+});
+
 /** The picture itself is at /photos/{id}. The size keeps its place free while it loads. */
 export const photo = z.object({
   id: z.string(),
@@ -491,6 +543,7 @@ export type WatchedWarehouse = z.infer<typeof watchedWarehouse>;
 export type Nearest = z.infer<typeof nearest>;
 export type Shelf = z.infer<typeof shelf>;
 export type Transfer = z.infer<typeof transfer>;
+export type CalendarEntry = z.infer<typeof calendarEntry>;
 export type Farm = z.infer<typeof farm>;
 export type OwnFarm = z.infer<typeof ownFarm>;
 export type FarmPage = z.infer<typeof farmPage>;

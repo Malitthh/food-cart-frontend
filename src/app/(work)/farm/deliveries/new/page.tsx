@@ -3,13 +3,17 @@ import { allPages } from '@/api/pages';
 import { getApi } from '@/api/server';
 import { BringForm } from '@/features/farm/bring-form';
 import { plainDay } from '@/lib/dates';
+import { dayParam, type RawParams } from '@/lib/params';
 import { ButtonLink } from '@/ui/button';
 import { Empty } from '@/ui/empty';
 import { PageHead } from '@/ui/page-head';
 
 export const metadata: Metadata = { title: 'Tell us what you bring' };
 
-export default async function NewDeliveryPage() {
+type Props = { searchParams: Promise<RawParams> };
+
+export default async function NewDeliveryPage({ searchParams }: Props) {
+  const day = dayParam((await searchParams).day);
   const api = await getApi();
   const [products, warehouses, foods] = await Promise.all([
     allPages((page) => api.ownProducts({ ...page, status: 'approved' })),
@@ -28,7 +32,13 @@ export default async function NewDeliveryPage() {
           Our staff check every new product first. Then you can bring it.
         </Empty>
       ) : (
-        <BringForm products={products} warehouses={warehouses} foods={foods} today={plainDay(new Date())} />
+        <BringForm
+          products={products}
+          warehouses={warehouses}
+          foods={foods}
+          today={plainDay(new Date())}
+          day={day}
+        />
       )}
     </>
   );

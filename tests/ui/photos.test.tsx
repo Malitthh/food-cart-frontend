@@ -193,7 +193,7 @@ describe('R10 the office checks a photo', () => {
   });
 
   it.each([
-    ['draft', 'Do not accept photo of Hillside Farm', 'Not accept'],
+    ['draft', 'Decline photo of Hillside Farm', 'Decline'],
     ['approved', 'Take down photo of Hillside Farm', 'Take it down'],
   ] as const)('says no to one that is %s only with a reason', async (status, button, yes) => {
     const refuse = vi.spyOn(api, 'rejectPhoto').mockResolvedValue(null);

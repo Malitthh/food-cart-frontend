@@ -199,12 +199,16 @@
     .page-tools {
       justify-content: flex-start;
     }
+    .page-tools > :has(> .segments) {
+      margin-left: auto;
+    }
     .tabs {
       margin-inline: calc(-1 * var(--work-gutter));
       padding-inline: var(--work-gutter);
     }
     .list-filters {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       border-bottom: 0;
     }
     .list-filters > nav {

@@ -58,7 +58,7 @@ export const PRODUCT_NAMES: Record<ProductStatus, string> = {
 export const PHOTO_NAMES: Record<PhotoStatus, string> = {
   draft: 'Waiting for Pipcart',
   approved: 'On your page',
-  rejected: 'Not accepted',
+  rejected: 'Declined',
 };
 
 export const TRANSFER_NAMES: Record<TransferStatus, string> = {
