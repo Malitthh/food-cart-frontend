@@ -136,6 +136,41 @@ const OFFER = 'An offer needs both: from how many, and what you get';
 const FOOD = 'Our recipes need both: which food, and how much is in it';
 
 type Row = { form: z.ZodType; good: Record<string, string>; fields: Record<string, Case[]> };
+const product = {
+  name: 'Navel Orange',
+  description: 'Sweet and easy to peel.',
+  category: 'fruit',
+  unit: '1 kg',
+  farmCents: '3.60',
+  lowStockAt: '10',
+  image: 'orange',
+  bulkFrom: '10',
+  bulkCents: '0.50',
+  food: 'orange',
+  packAmount: '1000',
+};
+const productFields: Row['fields'] = {
+  name: text(3, 60),
+  description: longText(10, 500),
+  category: choice('Choose a category', ['fruit', 'fish', 'spices']),
+  unit: text(1, 20),
+  // The offer of 0.50 must stay below the price, so its own edge has a row further down.
+  farmCents: money().filter(([name]) => !name.startsWith('the least')),
+  lowStockAt: whole(0, 2000, 'Enter a whole number from 0 to 2,000'),
+  image: chosen('Choose a picture'),
+  bulkFrom: whole(5, 500, 'Enter a whole number from 5 to 500', OFFER),
+  bulkCents: [
+    ...money(OFFER).filter(([name]) => !name.startsWith('the most')),
+    ['one cent below the price for one', '3.59', null],
+    ['the price for one', '3.60', 'The price for many must be lower than the price for one'],
+  ],
+  food: [
+    ['not chosen, but with an amount', '', FOOD],
+    ['chosen', 'orange', null],
+  ],
+  packAmount: whole(1, 50_000, 'Enter a whole number from 1 to 50,000', FOOD),
+};
+
 const FORMS: Record<string, Row> = {
   signInForm: {
     form: forms.signInForm,
@@ -218,41 +253,21 @@ const FORMS: Record<string, Row> = {
     fields: { current: oldPassword, next: newPassword },
   },
   closeForm: { form: forms.closeForm, good: { password: 'x' }, fields: { password: oldPassword } },
-  productForm: {
-    form: forms.productForm,
-    good: {
-      name: 'Navel Orange',
-      description: 'Sweet and easy to peel.',
-      category: 'fruit',
-      unit: '1 kg',
-      farmCents: '3.60',
-      lowStockAt: '10',
-      image: 'orange',
-      bulkFrom: '10',
-      bulkCents: '0.50',
-      food: 'orange',
-      packAmount: '1000',
-    },
+  productForm: { form: forms.productForm, good: product, fields: productFields },
+  offerForm: {
+    form: forms.offerForm,
+    good: { farmId: 'f1', ...product },
+    fields: { farmId: chosen('Choose a farm from the list'), ...productFields },
+  },
+  otherPriceForm: {
+    form: forms.otherPriceForm(300),
+    good: { farmCents: '4' },
     fields: {
-      name: text(3, 60),
-      description: longText(10, 500),
-      category: choice('Choose a category', ['fruit', 'fish', 'spices']),
-      unit: text(1, 20),
-      // The offer of 0.50 must stay below the price, so its own edge has a row further down.
-      farmCents: money().filter(([name]) => !name.startsWith('the least')),
-      lowStockAt: whole(0, 2000, 'Enter a whole number from 0 to 2,000'),
-      image: chosen('Choose a picture'),
-      bulkFrom: whole(5, 500, 'Enter a whole number from 5 to 500', OFFER),
-      bulkCents: [
-        ...money(OFFER).filter(([name]) => !name.startsWith('the most')),
-        ['one cent below the price for one', '3.59', null],
-        ['the price for one', '3.60', 'The price for many must be lower than the price for one'],
+      farmCents: [
+        ...money().filter(([name]) => !name.startsWith('the least')),
+        ['one cent more than for one of many', '3.01', null],
+        ['as much as for one of many', '3', 'This must be more than you get for each one of many'],
       ],
-      food: [
-        ['not chosen, but with an amount', '', FOOD],
-        ['chosen', 'orange', null],
-      ],
-      packAmount: whole(1, 50_000, 'Enter a whole number from 1 to 50,000', FOOD),
     },
   },
   reviewForm: {
@@ -347,8 +362,10 @@ describe('R7 every field at its edges', () => {
 
 /** The fields of a form, whatever is done with their values afterwards. */
 function namesIn(schema: z.ZodType): string[] | null {
-  const { shape, in: before } = schema.def as { shape?: object; in?: z.ZodType };
+  type Def = { shape?: object; in?: z.ZodType; left?: z.ZodType; right?: z.ZodType };
+  const { shape, in: before, left, right } = schema.def as Def;
   if (shape) return Object.keys(shape);
+  if (left && right) return [...(namesIn(left) ?? []), ...(namesIn(right) ?? [])];
   return before ? namesIn(before) : null;
 }
 

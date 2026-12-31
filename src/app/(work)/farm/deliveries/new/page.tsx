@@ -29,7 +29,7 @@ export default async function NewDeliveryPage({ searchParams }: Props) {
           title="None of your products is in the shop yet"
           action={<ButtonLink href="/farm/products">My products</ButtonLink>}
         >
-          Our staff check every new product first. Then you can bring it.
+          Pipcart checks every new product first. Then you can bring it.
         </Empty>
       ) : (
         <BringForm

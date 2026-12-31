@@ -16,7 +16,10 @@ import { SubmitButton } from '@/ui/submit-button';
 import { useToast } from '@/ui/toast';
 import { useSubmit } from '@/ui/use-submit';
 
-type Product = Pick<OwnProduct, 'id' | 'name' | 'unit' | 'image' | 'category' | 'food' | 'packAmount'>;
+type Product = Pick<
+  OwnProduct,
+  'id' | 'name' | 'unit' | 'image' | 'photoId' | 'category' | 'food' | 'packAmount'
+>;
 type Props = {
   products: Product[];
   warehouses: Pick<Warehouse, 'id' | 'name' | 'town'>[];
@@ -112,10 +115,16 @@ type RowProps = {
 /** Says what one pack is before anybody types, and what the number comes to while they do. */
 function PackRow({ product, text, load, onType, error }: RowProps) {
   const id = useId();
-  const { name, unit, image, category } = product;
+  const { name, unit, image, photoId, category } = product;
   return (
     <li>
-      <Photo image={image} category={category} sizes="48px" className="size-12 rounded-md" />
+      <Photo
+        image={image}
+        photoId={photoId}
+        category={category}
+        sizes="48px"
+        className="size-12 rounded-md"
+      />
       <div className="min-w-0">
         <label htmlFor={id} className="block font-semibold">
           {name}

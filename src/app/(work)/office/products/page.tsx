@@ -6,6 +6,7 @@ import { type Columns, ProductTable } from '@/features/staff/product-table';
 import { ProductWindow } from '@/features/staff/product-window';
 import { ReviewButtons } from '@/features/staff/review-buttons';
 import { oneOf, pageParam, type RawParams, textParam } from '@/lib/params';
+import { ButtonLink } from '@/ui/button';
 import { Empty } from '@/ui/empty';
 import { ListFilters, PageHead } from '@/ui/page-head';
 import { Pager } from '@/ui/pager';
@@ -15,14 +16,16 @@ import { Tabs } from '@/ui/tabs';
 export const metadata: Metadata = { title: 'Products' };
 
 /** What waits for somebody comes first; the rest is for looking things up. */
-const VIEWS = ['waiting', 'approved', 'rejected', 'all'] as const;
+const VIEWS = ['waiting', 'asked', 'approved', 'rejected', 'refused', 'all'] as const;
 type View = (typeof VIEWS)[number];
 
 const VIEW: Record<View, { label: string; status?: ProductStatus; columns: Columns }> = {
   waiting: { label: 'Waiting', status: 'draft', columns: ['farm', 'price'] },
+  asked: { label: 'At the farm', status: 'offered', columns: ['farm', 'price'] },
   approved: { label: 'In the shop', status: 'approved', columns: ['farm', 'price', 'stock', 'sold'] },
-  rejected: { label: 'Not accepted', status: 'rejected', columns: ['farm', 'price', 'reason'] },
-  all: { label: 'All', columns: ['farm', 'price', 'state'] },
+  rejected: { label: 'Declined', status: 'rejected', columns: ['farm', 'price', 'reason'] },
+  refused: { label: 'Declined by the farm', status: 'declined', columns: ['farm', 'price', 'reason'] },
+  all: { label: 'All', columns: ['farm', 'price', 'office-state'] },
 };
 const PATH = '/office/products';
 
@@ -42,6 +45,9 @@ export default async function StaffProductsPage({ searchParams }: { searchParams
     <>
       <PageHead title="Products">
         <SearchForm action={PATH} label="Search products" value={q} keep={{ view }} />
+        <ButtonLink href={`${PATH}/new`} icon="add">
+          New product
+        </ButtonLink>
       </PageHead>
       <ListFilters>
         <Tabs

@@ -1,16 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { toQuery } from '@/api/client';
-import type { PhotoStatus } from '@/api/schemas';
+import type { PhotoStatus, StaffPhoto } from '@/api/schemas';
 import { getApi } from '@/api/server';
-import { altOf } from '@/features/photos/alt';
 import { PhotoReview } from '@/features/staff/photo-review';
+import { ReviewedPhoto } from '@/features/staff/reviewed-photo';
 import { formatDay } from '@/lib/dates';
 import { oneOf, pageParam, type RawParams } from '@/lib/params';
 import { Empty } from '@/ui/empty';
 import { ListFilters, PageHead } from '@/ui/page-head';
 import { Pager } from '@/ui/pager';
-import { StoredPhoto } from '@/ui/stored-photo';
 import { Tabs } from '@/ui/tabs';
 
 export const metadata: Metadata = { title: 'Photos' };
@@ -24,6 +23,22 @@ const VIEW: Record<View, { label: string; status: PhotoStatus; empty: string }> 
 };
 const hrefOf = (view: View, page?: number) => `/office/photos${toQuery({ view, page })}`;
 
+/** A product that waits too is approved together with its photo, in the other list. */
+function ForProduct({ product }: { product: NonNullable<StaffPhoto['product']> }) {
+  if (product.status !== 'draft') return <p>Photo of the product</p>;
+  return (
+    <p>
+      This product waits too.{' '}
+      <Link
+        href={`/office/products${toQuery({ q: product.name })}`}
+        className="font-semibold text-primary hover:underline"
+      >
+        Look at both
+      </Link>
+    </p>
+  );
+}
+
 export default async function StaffPhotosPage({ searchParams }: { searchParams: Promise<RawParams> }) {
   const params = await searchParams;
   const view = oneOf(VIEWS, params.view) ?? 'waiting';
@@ -32,6 +47,11 @@ export default async function StaffPhotosPage({ searchParams }: { searchParams: 
     api.staffPhotos({ status: VIEW[view].status, page: pageParam(params.page), pageSize: 12 }),
     api.staffPhotos({ status: 'draft', pageSize: 1 }),
   ]);
+  // What the shop shows now, to compare with the new photo of a product.
+  const forSale = photos.data.flatMap(({ status, product }) =>
+    status === 'draft' && product?.status === 'approved' ? [api.product(product.id).catch(() => null)] : [],
+  );
+  const inShop = new Map((await Promise.all(forSale)).flatMap((one) => (one ? [[one.id, one]] : [])));
   return (
     <>
       <PageHead title="Photos" />
@@ -54,9 +74,11 @@ export default async function StaffPhotosPage({ searchParams }: { searchParams: 
         <ul className="photo-reviews">
           {photos.data.map((photo, index) => (
             <li key={photo.id} className="photo-review">
-              <StoredPhoto photo={photo} alt={altOf(photo, photo.farm.name)} eager={index === 0} />
+              <ReviewedPhoto photo={photo} now={inShop.get(photo.product?.id ?? '')} eager={index === 0} />
               <div className="flex flex-col items-start gap-1">
-                <h2 className="text-lg font-semibold">{photo.caption || 'Without a caption'}</h2>
+                <h2 className="text-lg font-semibold">
+                  {photo.product?.name ?? (photo.caption || 'Without a caption')}
+                </h2>
                 <p>
                   <Link
                     href={`/farms/${photo.farm.id}`}
@@ -66,7 +88,7 @@ export default async function StaffPhotosPage({ searchParams }: { searchParams: 
                   </Link>
                   , {photo.farm.town}
                 </p>
-                {photo.product && <p>For the product {photo.product.name}</p>}
+                {photo.product && <ForProduct product={photo.product} />}
                 <p className="text-ink-soft">Sent {formatDay(photo.createdAt)}</p>
                 {photo.rejectionReason && (
                   <p className="mt-1">

@@ -86,6 +86,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
           <SharedPhoto
             id={product.id}
             image={product.image}
+            photoId={product.photoId}
             category={product.category}
             eager
             sizes="(min-width: 1024px) 34rem, 90vw"

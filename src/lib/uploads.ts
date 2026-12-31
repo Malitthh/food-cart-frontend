@@ -3,6 +3,8 @@ import { PHOTO } from './limits';
 const MEGABYTE = 1024 * 1024;
 export const MAX_BYTES = PHOTO.megabytes * MEGABYTE;
 export const PHOTO_HINT = `JPEG, PNG or WebP, up to ${PHOTO.megabytes} MB each.`;
+const LEAST = `${PHOTO.leastSide} × ${PHOTO.leastSide}`;
+export const PRODUCT_PHOTO_HINT = `JPEG, PNG or WebP, up to ${PHOTO.megabytes} MB, at least ${LEAST}.`;
 
 const NO_PHOTO = 'This is not a photo we can show. Use JPEG, PNG or WebP.';
 /** Rounded up, or a photo a little too large would "have 8.0 MB". */

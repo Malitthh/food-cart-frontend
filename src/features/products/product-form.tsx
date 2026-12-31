@@ -2,27 +2,29 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { api } from '@/api/browser';
-import { CATEGORIES, type Food, type OwnProduct, type Terms } from '@/api/schemas';
-import { productForm } from '@/lib/forms';
+import { messageOf } from '@/api/client';
+import { CATEGORIES, type Food, type OwnProduct, type Placed, type Terms } from '@/api/schemas';
+import { uploadProductPhoto } from '@/api/upload';
+import { offerForm, productForm } from '@/lib/forms';
 import { CATEGORY_NAMES } from '@/lib/labels';
 import { digitsFor, LENGTHS, lengthHint, moneyHint, NUMBERS, shown } from '@/lib/limits';
 import { formatMoney, moneyForInput, parseMoney, withShare } from '@/lib/money';
-import { NO_PICTURE, PICTURES, pictureName } from '@/lib/pictures';
+import { NO_PICTURE } from '@/lib/pictures';
 import { Field, Select, TextArea } from '@/ui/field';
 import { Notice } from '@/ui/notice';
-import { Photo } from '@/ui/photo';
 import { SubmitButton } from '@/ui/submit-button';
 import { useToast } from '@/ui/toast';
 import { useSubmit } from '@/ui/use-submit';
+import { type NewPhoto, PictureField } from './picture-field';
+import { FARM, PIPCART } from './sides';
 
 const PIECE = { g: 'grams', ml: 'millilitres', piece: 'pieces' };
 
 /** "You get $4.00, customers pay $4.80." While somebody types, half an amount says nothing yet. */
-function priceLine(typed: string, percent: number) {
+function priceLine(who: string, typed: string, percent: number) {
   const cents = parseMoney(typed);
   if (cents === null) return undefined;
-  return `You get ${formatMoney(cents)}, customers pay ${formatMoney(withShare(cents, percent))}.`;
+  return `${who} ${formatMoney(cents)}, customers pay ${formatMoney(withShare(cents, percent))}.`;
 }
 
 /** Customers read these numbers on the page of the product, so the farmer sees them first. */
@@ -31,22 +33,46 @@ const foodLine = (food: Food | undefined) =>
     ? `Customers then see ${food.nutrition.kcal ?? '–'} kcal per ${food.nutrition.per} and the rest of the label.`
     : 'Then our menus can put your product in the basket.';
 
-type Props = { product?: OwnProduct; terms: Terms; foods: Food[] };
+type Props = {
+  product?: OwnProduct;
+  terms: Terms;
+  foods: Food[];
+  /** The name of the farm that fills in this form. */
+  farm?: string;
+  /** Only for Pipcart: which farms it can ask. */
+  farms?: Placed[];
+};
 
-/** One form for a new product and for an old one. Stock is not in it: it comes when the farmer brings goods. */
-export function ProductForm({ product, terms, foods }: Props) {
+/** One form for a farm that suggests a product and for Pipcart that asks for one. Stock comes with the goods. */
+export function ProductForm({ product, terms, foods, farm = product?.farm.name, farms }: Props) {
   const router = useRouter();
   const toast = useToast();
+  const side = farms ? PIPCART : FARM;
+  const who = farms ? 'The farm gets' : 'You get';
   const [image, setImage] = useState(product?.image ?? NO_PICTURE);
+  const [photo, setPhoto] = useState<NewPhoto | null>(null);
+  const [words, setWords] = useState({ name: product?.name ?? '', unit: product?.unit ?? '' });
+  const [farmId, setFarmId] = useState('');
   const [price, setPrice] = useState(product ? moneyForInput(product.farmCents) : '');
   const [bulkPrice, setBulkPrice] = useState(product?.bulk ? moneyForInput(product.bulk.farmCents) : '');
   const [foodKey, setFood] = useState(product?.food ?? '');
   const food = foods.find(({ key }) => key === foodKey);
-  const { errors, problem, isBusy, form } = useSubmit(productForm, async (values) => {
-    if (product) await api.changeProduct(product.id, values);
-    else await api.addProduct(values);
-    toast(product ? 'Your changes are saved' : 'Added. Our staff will check it.');
-    router.push('/farm/products');
+  const cents = parseMoney(price);
+
+  const schema = farms && !product ? offerForm : productForm;
+  const { errors, problem, isBusy, form } = useSubmit(schema, async (values) => {
+    const saved = product ?? (await side.add(values));
+    if (product) await side.change(product.id, values);
+    try {
+      if (photo) await uploadProductPhoto(side.by, saved.id, photo.cut);
+    } catch (error) {
+      // The product is saved. Sending all of it again would make a second one.
+      toast(`Everything is saved, only the photo is not. ${messageOf(error)}`, true);
+      router.replace(`${side.path}/${saved.id}`);
+      return router.refresh();
+    }
+    toast(product ? side.changed : side.added);
+    router.push(side.list);
     router.refresh();
   });
 
@@ -54,11 +80,28 @@ export function ProductForm({ product, terms, foods }: Props) {
     <form {...form} className="grid max-w-4xl gap-x-12 gap-y-8 md:grid-cols-[1fr_15rem]">
       <div className="grid content-start gap-5">
         {problem && <Notice>{problem}</Notice>}
+        {farms && !product && (
+          <Select
+            name="farmId"
+            label="Which farm do we ask?"
+            value={farmId}
+            onChange={(event) => setFarmId(event.target.value)}
+            error={errors.farmId}
+          >
+            <option value="">Choose one</option>
+            {farms.map(({ id, name, town }) => (
+              <option key={id} value={id}>
+                {name}, {town}
+              </option>
+            ))}
+          </Select>
+        )}
         <Field
           name="name"
           label="Name"
           maxLength={LENGTHS.name.max}
-          defaultValue={product?.name}
+          value={words.name}
+          onChange={(event) => setWords({ ...words, name: event.target.value })}
           error={errors.name}
         />
         <TextArea
@@ -69,7 +112,13 @@ export function ProductForm({ product, terms, foods }: Props) {
           error={errors.description}
         />
         <div className="grid gap-5 sm:grid-cols-2">
-          <Select name="category" label="Category" defaultValue={product?.category} error={errors.category}>
+          <Select
+            name="category"
+            label="Category"
+            defaultValue={product?.category ?? ''}
+            error={errors.category}
+          >
+            {!product && <option value="">Choose one</option>}
             {CATEGORIES.map((category) => (
               <option key={category} value={category}>
                 {CATEGORY_NAMES[category]}
@@ -81,15 +130,16 @@ export function ProductForm({ product, terms, foods }: Props) {
             label="Sold as"
             hint="What one pack holds, like 350 g, 3 pack or 1 bunch. Customers buy whole packs."
             maxLength={LENGTHS.unit.max}
-            defaultValue={product?.unit}
+            value={words.unit}
+            onChange={(event) => setWords({ ...words, unit: event.target.value })}
             error={errors.unit}
           />
           <Field
             name="farmCents"
-            label="What you get, in dollars"
+            label={farms ? 'What the farm gets, in dollars' : 'What you get, in dollars'}
             inputMode="decimal"
             hint={
-              priceLine(price, terms.sharePercent) ??
+              priceLine(who, price, terms.sharePercent) ??
               `${moneyHint(NUMBERS.farmCents)} You see here what customers pay.`
             }
             value={price}
@@ -98,7 +148,7 @@ export function ProductForm({ product, terms, foods }: Props) {
           />
           <Field
             name="lowStockAt"
-            label="Warn me at"
+            label={farms ? 'Counts as low at' : 'Warn me at'}
             inputMode="numeric"
             hint={`A warehouse with this many left counts as low. Up to ${shown(NUMBERS.lowStock.max)}.`}
             maxLength={digitsFor(NUMBERS.lowStock)}
@@ -122,10 +172,10 @@ export function ProductForm({ product, terms, foods }: Props) {
           />
           <Field
             name="bulkCents"
-            label="What you get for one"
+            label={farms ? 'What the farm gets for one' : 'What you get for one'}
             optional
             inputMode="decimal"
-            hint={priceLine(bulkPrice, terms.bulkSharePercent) ?? 'Less than for one alone.'}
+            hint={priceLine(who, bulkPrice, terms.bulkSharePercent) ?? 'Less than for one alone.'}
             value={bulkPrice}
             onChange={(event) => setBulkPrice(event.target.value)}
             error={errors.bulkCents}
@@ -163,27 +213,25 @@ export function ProductForm({ product, terms, foods }: Props) {
           />
         </fieldset>
       </div>
-      <div className="grid content-start gap-4">
-        <Photo image={image} sizes="240px" className="w-full rounded-lg" />
-        <Select
-          name="image"
-          label="Picture"
-          value={image}
-          onChange={(event) => setImage(event.target.value)}
-          error={errors.image}
-        >
-          {[NO_PICTURE, ...PICTURES].map((key) => (
-            <option key={key} value={key}>
-              {pictureName(key)}
-            </option>
-          ))}
-        </Select>
-      </div>
+      <PictureField
+        side={side}
+        product={product}
+        image={image}
+        onImage={setImage}
+        photo={photo}
+        onPhoto={setPhoto}
+        error={errors.image}
+        words={{
+          ...words,
+          farm: farm ?? farms?.find(({ id }) => id === farmId)?.name ?? 'Farm',
+          priceCents: cents === null ? null : withShare(cents, terms.sharePercent),
+        }}
+      />
       <div className="flex flex-wrap items-center gap-4">
-        <SubmitButton busy={isBusy}>{product ? 'Save changes' : 'Add product'}</SubmitButton>
+        <SubmitButton busy={isBusy}>{product ? 'Save changes' : side.submit}</SubmitButton>
         {product?.status === 'approved' && (
           <p className="max-w-md text-[0.9375rem] text-ink-soft">
-            A new name, unit or price takes it out of the shop until our staff have checked it again.
+            A new name, pack, price or food takes it out of the shop until Pipcart has checked it again.
           </p>
         )}
       </div>

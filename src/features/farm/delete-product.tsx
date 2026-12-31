@@ -20,7 +20,7 @@ export function DeleteProduct({ id, name }: { id: string; name: string }) {
       onYes={remove}
       className="ml-auto"
     >
-      It leaves the shop at once. Old orders keep its name and price. You cannot undo this.
+      Old orders keep its name and price. You cannot undo this.
     </Confirm>
   );
 }

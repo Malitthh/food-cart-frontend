@@ -94,6 +94,7 @@ export function RangeFilter({ path, from, to, today }: Props) {
           today={today}
           onChoose={choose}
           isOff={(day) => day > today}
+          isEnd={(day) => day === draft.from || day === draft.to}
           isInside={(day) => day >= draft.from && day <= draft.to}
           before={
             <div className="mb-2 grid grid-cols-2 gap-2">

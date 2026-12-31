@@ -15,13 +15,15 @@ type Props = { product: Product; buyer: Buyer; place?: string; eager?: boolean; 
 
 /** Photo, name, then the price right beside the add button: the two things a shopper compares and presses. */
 export function ProductTile({ product, buyer, place, eager, isTwin }: Props) {
-  const { id, name, unit, priceCents, bulk, stock, image, category, farm, rating, nutrition } = product;
+  const { id, name, unit, priceCents, bulk, stock, image, photoId, category, farm, rating, nutrition } =
+    product;
   return (
     <article data-product className="group @container relative flex h-full flex-col">
       <div className="overflow-hidden rounded-lg bg-tile">
         <SharedPhoto
           id={id}
           image={image}
+          photoId={photoId}
           category={category}
           eager={eager}
           isTwin={isTwin}

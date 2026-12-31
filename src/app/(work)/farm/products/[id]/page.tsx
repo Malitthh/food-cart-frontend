@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { getApi, orNotFound } from '@/api/server';
 import { DeleteProduct } from '@/features/farm/delete-product';
-import { ProductForm } from '@/features/farm/product-form';
+import { ProductForm } from '@/features/products/product-form';
+import { isOffer, mayDelete } from '@/lib/products';
 import { Notice } from '@/ui/notice';
 import { ProductTag } from '@/ui/tag';
 
@@ -16,16 +18,19 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
     api.foods(),
   ]);
 
+  // An offer of Pipcart is answered in the list. It cannot be changed here.
+  if (isOffer(product)) redirect('/farm/products');
+
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 className="text-title">{product.name}</h1>
         <ProductTag status={product.status} />
-        <DeleteProduct id={product.id} name={product.name} />
+        {mayDelete(product) && <DeleteProduct id={product.id} name={product.name} />}
       </div>
       {product.rejectionReason && (
         <Notice className="mb-6 max-w-4xl">
-          Rejected: {product.rejectionReason} Change it and save, and our staff will look again.
+          Pipcart declined: {product.rejectionReason} Change it and save, and we look again.
         </Notice>
       )}
       <ProductForm product={product} terms={terms} foods={foods} />

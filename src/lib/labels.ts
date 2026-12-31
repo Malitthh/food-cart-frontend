@@ -47,12 +47,21 @@ export const ORDER_NAMES_FOR_CUSTOMERS: Record<OrderStatus, string> = {
   cancelled: 'Cancelled',
 };
 
+/** For the farmer. */
 export const PRODUCT_NAMES: Record<ProductStatus, string> = {
+  draft: 'Waiting for Pipcart',
+  approved: 'In the shop',
+  rejected: 'Declined',
+  offered: 'Pipcart asks you',
+  declined: 'You declined',
+};
+/** For Pipcart, which sees who said no. */
+export const OFFICE_PRODUCT_NAMES: Record<ProductStatus, string> = {
   draft: 'Waiting',
   approved: 'In the shop',
-  rejected: 'Not accepted',
-  offered: 'Pipcart asks',
-  declined: 'Declined',
+  rejected: 'Declined',
+  offered: 'Waiting for the farm',
+  declined: 'The farm declined',
 };
 
 export const PHOTO_NAMES: Record<PhotoStatus, string> = {

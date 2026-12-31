@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { readDay } from '@/lib/calendar';
 import { formatDate } from '@/lib/dates';
 import { IconButton } from './button';
@@ -21,6 +22,7 @@ export function DateField({ name, label, hint, error, value, today, min, max }: 
   const [isOpen, setOpen] = useState(false);
   const isReady = useReady();
   const box = useRef<HTMLSpanElement>(null);
+  const sent = useRef<HTMLInputElement>(null);
   const close = () => setOpen(false);
   useDismiss(box, isOpen, close);
 
@@ -32,15 +34,17 @@ export function DateField({ name, label, hint, error, value, today, min, max }: 
     );
   const day = readDay(text);
   const choose = (next: string) => {
-    setText(formatDate(next));
+    flushSync(() => setText(formatDate(next)));
+    // The form hears of a day that was typed by itself, and of a chosen one only like this.
+    sent.current?.dispatchEvent(new Event('input', { bubbles: true }));
     close();
     box.current?.querySelector<HTMLElement>('[aria-expanded]')?.focus();
   };
   return (
     <Frame {...base}>
-      <span ref={box} className="day-pick">
+      <span ref={box} className="day-pick" data-field={name}>
         {/* What cannot be read goes along as it is, and the form then says what is wrong. */}
-        <input type="hidden" name={name} value={day ?? text} />
+        <input ref={sent} type="hidden" name={name} value={day ?? text} />
         <input
           {...describe(base)}
           name={undefined}

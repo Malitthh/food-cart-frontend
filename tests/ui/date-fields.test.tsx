@@ -132,6 +132,15 @@ describe('R11 the days of a report', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('marks both ends the same, and what lies between them', async () => {
+    await show();
+    const ends = screen.getAllByRole('gridcell', { selected: true });
+    expect(ends.map((day) => day.textContent)).toEqual([
+      expect.stringContaining('2 December'),
+      expect.stringContaining('31 December'),
+    ]);
+  });
+
   it('does not take a day that has not been yet', async () => {
     await show();
     await press('Friday 1 January');

@@ -3,15 +3,18 @@
 import { api } from '@/api/browser';
 import type { StaffPhoto } from '@/api/schemas';
 import { reasonForm } from '@/lib/forms';
+import { isOffer } from '@/lib/products';
 import { AskButton } from '@/ui/ask-button';
 import { Button } from '@/ui/button';
 import { useAction } from '@/ui/use-action';
 import { Reason } from './reason';
 
 /** Yes, or no with a reason. A photo that is already on a page can be taken down again. */
-export function PhotoReview({ photo: { id, status, farm } }: { photo: StaffPhoto }) {
+export function PhotoReview({ photo: { id, status, farm, product } }: { photo: StaffPhoto }) {
   const { run, isBusy } = useAction();
-  const name = `photo of ${farm.name}`;
+  // The photo of an offer is changed with the offer.
+  if (product && isOffer(product)) return null;
+  const name = `photo of ${product?.name ?? farm.name}`;
   const isShown = status === 'approved';
   return (
     <>
@@ -19,7 +22,14 @@ export function PhotoReview({ photo: { id, status, farm } }: { photo: StaffPhoto
         <Button
           busy={isBusy}
           aria-label={`Accept ${name}`}
-          onClick={() => run(() => api.approvePhoto(id), `The photo is on the page of ${farm.name}`)}
+          onClick={() =>
+            run(
+              () => api.approvePhoto(id),
+              product
+                ? `The photo of ${product.name} is accepted`
+                : `The photo is on the page of ${farm.name}`,
+            )
+          }
         >
           Accept
         </Button>

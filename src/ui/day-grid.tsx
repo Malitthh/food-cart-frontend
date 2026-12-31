@@ -34,8 +34,10 @@ type Props = {
   /** What is on this day, for a screen reader: "12 orders, 3 runs". */
   nameOf?: (day: string) => string;
   isOff?: (day: string) => boolean;
-  /** Between two chosen days. */
+  /** From the first to the last of several days. */
   isInside?: (day: string) => boolean;
+  /** The first and the last of them. */
+  isEnd?: (day: string) => boolean;
   children?: (day: string) => ReactNode;
   className?: string;
 };
@@ -43,7 +45,7 @@ type Props = {
 /** Days in weeks, from Monday. One tab stop: the arrows go from day to day, Enter chooses. */
 export function DayGrid(props: Props) {
   const { label, weeks, month, chosen, start, today, onChoose, onLeave } = props;
-  const { hrefOf, nameOf, isOff, isInside, children, className } = props;
+  const { hrefOf, nameOf, isOff, isInside, isEnd, children, className } = props;
   const grid = useRef<HTMLTableElement>(null);
   const follows = useRef(false);
   const [at, setAt] = useState(chosen);
@@ -128,7 +130,7 @@ export function DayGrid(props: Props) {
                   key={day}
                   // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the same, for one day of it
                   role="gridcell"
-                  aria-selected={day === chosen}
+                  aria-selected={day === chosen || isEnd?.(day) === true}
                   data-inside={isInside?.(day) || undefined}
                   className={cx(month && monthOf(day) !== monthOf(month) && 'is-outside')}
                 >

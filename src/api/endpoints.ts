@@ -93,9 +93,14 @@ export function createApi(send: Send) {
     deletePhoto: (id: string) => send('DELETE', `/farm/photos/${id}`),
     ownProducts: (query: Query) => read(pageOf(shape.ownProduct), '/farm/products', query),
     ownProduct: (id: string) => read(one(shape.ownProduct), `/farm/products/${encodeURIComponent(id)}`),
-    addProduct: (body: Fields) => send('POST', '/farm/products', { body }),
+    addProduct: async (body: Fields) =>
+      one(shape.ownProduct).parse(await send('POST', '/farm/products', { body })),
     changeProduct: (id: string, body: Fields) => send('PATCH', `/farm/products/${id}`, { body }),
     deleteProduct: (id: string) => send('DELETE', `/farm/products/${id}`),
+    acceptOffer: (id: string, body: { version: number; farmCents?: number }) =>
+      send('POST', `/farm/products/${id}/accept`, { body }),
+    declineOffer: (id: string, body: { version: number; reason: string }) =>
+      send('POST', `/farm/products/${id}/decline`, { body }),
     ownStock: (query: Query) => read(pageOf(shape.shelf), '/farm/stock', query),
     ownDeliveries: (query: Query) => read(pageOf(shape.transfer), '/farm/deliveries', query),
     bringGoods: (body: Fields) => send('POST', '/farm/deliveries', { body }),
@@ -117,6 +122,13 @@ export function createApi(send: Send) {
       send('POST', `/staff/transfers/${id}/receive`, { body: goods }),
     cancelTransfer: (id: string) => send('POST', `/staff/transfers/${id}/cancel`),
     staffProducts: (query: Query) => read(pageOf(shape.ownProduct), '/staff/products', query),
+    staffProduct: (id: string) => read(one(shape.ownProduct), `/staff/products/${encodeURIComponent(id)}`),
+    staffFarms: () => read(one(z.array(shape.placed)), '/staff/farms'),
+    offerProduct: async (body: Fields) =>
+      one(shape.ownProduct).parse(await send('POST', '/staff/products', { body })),
+    changeOffer: (id: string, body: Fields) => send('PATCH', `/staff/products/${id}`, { body }),
+    withdrawOffer: (id: string) => send('DELETE', `/staff/products/${id}`),
+    dropOfferPhoto: (id: string) => send('DELETE', `/staff/products/${id}/photo`),
     approveProduct: (id: string) => send('POST', `/staff/products/${id}/approve`),
     rejectProduct: (id: string, reason: string) =>
       send('POST', `/staff/products/${id}/reject`, { body: { reason } }),

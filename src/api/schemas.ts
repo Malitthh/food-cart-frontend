@@ -33,7 +33,7 @@ const cents = z.int();
 const count = z.int().nonnegative();
 const named = z.object({ id: z.string(), name: z.string() });
 /** A farm or a warehouse as other things name it. */
-const placed = named.extend({ town: z.string() });
+export const placed = named.extend({ town: z.string() });
 const point = { lat: z.number(), lng: z.number() };
 
 /** A suburb or town from the list of the back end. */
@@ -97,6 +97,8 @@ export const product = z.object({
   stock: count,
   here: count.nullable(),
   image: z.string(),
+  /** A photo of its own, at /photos/{id}. Without one, `image` names the picture from our list. */
+  photoId: z.string().nullable(),
   status: z.enum(PRODUCT_STATUSES),
   /** `open` is false while the page of the farm is not there. Then its name is no link. */
   farm: placed.extend({ open: z.boolean() }),
@@ -114,6 +116,24 @@ export const ownProduct = product.extend({
   lowStockAt: count,
   sold: count,
   rejectionReason: z.string().nullable(),
+  /** The photo that waits, or that Pipcart declined. The shop still shows the old one. */
+  newPhoto: z
+    .object({
+      id: z.string(),
+      status: z.enum(PHOTO_STATUSES),
+      rejectionReason: z.string(),
+      createdAt: z.iso.datetime(),
+    })
+    .nullable(),
+  /** Pipcart asked the farm for it. The version belongs to the answer; a farmer does not see who asked. */
+  offer: z
+    .object({
+      by: z.object({ name: z.string() }).nullable(),
+      at: z.iso.datetime(),
+      version: z.int().positive(),
+    })
+    .nullable(),
+  createdAt: z.iso.datetime(),
 });
 
 export const review = z.object({
@@ -533,6 +553,7 @@ export type RunStatus = (typeof RUN_STATUSES)[number];
 export type Sort = (typeof SORTS)[number];
 export type Address = z.infer<typeof address>;
 export type Place = z.infer<typeof place>;
+export type Placed = z.infer<typeof placed>;
 export type Member = z.infer<typeof member>;
 export type Way = z.infer<typeof way>;
 export type Quote = z.infer<typeof quote>;

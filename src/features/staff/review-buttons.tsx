@@ -3,28 +3,45 @@
 import { api } from '@/api/browser';
 import type { OwnProduct } from '@/api/schemas';
 import { reasonForm } from '@/lib/forms';
+import { isOffer, photoToApprove } from '@/lib/products';
 import { AskButton } from '@/ui/ask-button';
-import { Button } from '@/ui/button';
+import { Button, ButtonLink } from '@/ui/button';
 import { useAction } from '@/ui/use-action';
+import { approve } from './approve';
 import { Reason } from './reason';
 
-export function ReviewButtons({ product }: { product: Pick<OwnProduct, 'id' | 'name' | 'status'> }) {
+type Reviewed = Pick<OwnProduct, 'id' | 'name' | 'status' | 'newPhoto'>;
+
+/** A product of a farm waits for us. Our own offer waits for the farm, so there we can only change it. */
+export function ReviewButtons({ product }: { product: Reviewed }) {
   const { id, name, status } = product;
   const { run, isBusy } = useAction();
+  const photo = photoToApprove(product);
+  if (isOffer(product))
+    return (
+      <ButtonLink
+        href={`/office/products/${id}`}
+        look="line"
+        small
+        aria-label={`Change the offer of ${name}`}
+      >
+        Change
+      </ButtonLink>
+    );
   return (
     <>
       {status === 'draft' && (
         <AskButton
           small
           look="text"
-          button="Reject"
-          label={`Reject ${name}`}
-          title={`Reject ${name}`}
+          button="Decline"
+          label={`Decline ${name}`}
+          title={`Decline ${name}?`}
           schema={reasonForm}
-          submit="Reject"
+          submit="Decline"
           isDanger
           send={({ reason }) => api.rejectProduct(id, reason)}
-          done={`${name} is not accepted. The farmer reads why.`}
+          done={`${name} is declined. The farmer reads why.`}
         >
           {(errors) => <Reason label="What should the farmer change?" error={errors.reason} />}
         </AskButton>
@@ -57,10 +74,10 @@ export function ReviewButtons({ product }: { product: Pick<OwnProduct, 'id' | 'n
         <Button
           small
           busy={isBusy}
-          aria-label={`Approve ${name}`}
-          onClick={() => run(() => api.approveProduct(id), `${name} is in the shop`)}
+          aria-label={photo ? `Approve ${name} and its photo` : `Approve ${name}`}
+          onClick={() => run(() => approve(product), `${name} is in the shop`)}
         >
-          Approve
+          {photo ? 'Approve product and photo' : 'Approve'}
         </Button>
       )}
     </>

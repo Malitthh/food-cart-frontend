@@ -13,10 +13,11 @@ type Props = {
   /** Said instead of the button when nothing more fits. */
   full?: string;
   multiple?: boolean;
+  hint?: string;
 };
 
 /** A button for the files, and a place to drop them. The button is a real file field, so it works everywhere. */
-export function PhotoDrop({ button, onFiles, full, multiple }: Props) {
+export function PhotoDrop({ button, onFiles, full, multiple, hint = PHOTO_HINT }: Props) {
   const [isOver, setOver] = useState(false);
   const over = (isInside: boolean) => (event: DragEvent) => {
     // A photo of the page that is dragged to another place is no new file.
@@ -60,7 +61,7 @@ export function PhotoDrop({ button, onFiles, full, multiple }: Props) {
           </label>
           <p className="text-[0.9375rem] text-ink-soft">
             <span className="max-sm:hidden">Or drop {multiple ? 'them' : 'it'} here. </span>
-            {PHOTO_HINT}
+            {hint}
           </p>
         </>
       )}

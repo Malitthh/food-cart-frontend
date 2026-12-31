@@ -1,6 +1,6 @@
 import { refusal } from './client';
 import { one } from './endpoints';
-import { type OwnPhoto, ownPhoto } from './schemas';
+import { type OwnPhoto, type OwnProduct, ownPhoto, ownProduct } from './schemas';
 
 /** Hears how much is on its way, from 0 to 1. */
 export type OnProgress = (part: number) => void;
@@ -25,3 +25,10 @@ function upload(path: string, file: Blob, onProgress: OnProgress): Promise<unkno
 
 export const uploadFarmPhoto = async (file: Blob, onProgress: OnProgress): Promise<OwnPhoto> =>
   one(ownPhoto).parse(await upload('/farm/photos', file, onProgress));
+
+/** The photo of one product. From a farm it waits for Pipcart, and from Pipcart it is part of the offer. */
+export const uploadProductPhoto = async (
+  by: 'farm' | 'staff',
+  id: string,
+  photo: Blob,
+): Promise<OwnProduct> => one(ownProduct).parse(await upload(`/${by}/products/${id}/photo`, photo, () => {}));

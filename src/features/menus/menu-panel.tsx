@@ -61,6 +61,7 @@ function Needs({ needs, isOld }: { needs: MenuBasket; isOld: boolean }) {
             <li key={product.id} className="flex items-center gap-3 py-2.5">
               <Photo
                 image={product.image}
+                photoId={product.photoId}
                 category={product.category}
                 sizes="48px"
                 className="size-12 rounded-sm"

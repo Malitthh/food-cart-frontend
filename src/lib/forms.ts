@@ -172,6 +172,7 @@ function needBoth(
   context.addIssue({ code: 'custom', path: [names[empty] ?? ''], message });
 }
 
+const CHOOSE_FARM = 'Choose a farm from the list';
 export const productForm = z
   .object({
     name,
@@ -208,6 +209,18 @@ export const productForm = z
     ...product,
     bulk: bulkFrom !== null && bulkCents !== null ? { from: bulkFrom, farmCents: bulkCents } : null,
   }));
+
+/** Pipcart asks a farm for a product: the same, and which farm. */
+export const offerForm = z.object({ farmId: z.string(CHOOSE_FARM).min(1, CHOOSE_FARM) }).and(productForm);
+
+/** A farmer says yes, but for another amount. One of many must stay cheaper than one alone. */
+export const otherPriceForm = (bulkCents: number | undefined) =>
+  z.object({
+    farmCents: money.refine(
+      (cents) => bulkCents === undefined || cents > bulkCents,
+      'This must be more than you get for each one of many',
+    ),
+  });
 
 export const reviewForm = z.object({
   stars: wholeNumber(NUMBERS.stars, 'Choose the number of stars'),

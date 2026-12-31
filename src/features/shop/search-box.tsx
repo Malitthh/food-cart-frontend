@@ -19,7 +19,13 @@ export const SEARCH_FIELD = 'search';
 function Suggestion({ product }: { product: Product }) {
   return (
     <>
-      <Photo image={product.image} category={product.category} sizes="48px" className="size-12 rounded-md" />
+      <Photo
+        image={product.image}
+        photoId={product.photoId}
+        category={product.category}
+        sizes="48px"
+        className="size-12 rounded-md"
+      />
       <span className="min-w-0 flex-1">
         <span className="block font-semibold">{product.name}</span>
         <span className="block text-[0.875rem] text-ink-soft">

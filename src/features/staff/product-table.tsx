@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
-import type { OwnProduct } from '@/api/schemas';
+import type { OwnProduct, ProductStatus } from '@/api/schemas';
 import { cx } from '@/lib/cx';
+import { OFFICE_PRODUCT_NAMES, PRODUCT_NAMES } from '@/lib/labels';
 import { formatMoney } from '@/lib/money';
+import { photoToApprove } from '@/lib/products';
 import { ProductTag } from '@/ui/tag';
 import { ProductName } from './product-name';
 
-type Column = 'farm' | 'price' | 'yours' | 'stock' | 'sold' | 'reason' | 'state';
+type Column = 'farm' | 'price' | 'yours' | 'stock' | 'sold' | 'reason' | 'state' | 'office-state';
 export type Columns = Column[];
 
 type Props = {
@@ -20,6 +22,18 @@ type Props = {
 /** A product that waits was never sold and lies in no warehouse, so its 0 is no alarm. */
 const isLow = ({ stock, lowStockAt, status }: OwnProduct) => status === 'approved' && stock <= lowStockAt;
 const isInShop = ({ status }: OwnProduct) => status === 'approved';
+
+const stateOf = (product: OwnProduct, names: Record<ProductStatus, string>) => (
+  <>
+    <ProductTag status={product.status} names={names} />
+    {(product.status === 'rejected' || product.status === 'declined') && product.rejectionReason && (
+      <span className="under max-w-52">{product.rejectionReason}</span>
+    )}
+    {product.status === 'approved' && photoToApprove(product) && (
+      <span className="under">New photo waits</span>
+    )}
+  </>
+);
 
 type Cell = { head: string; className: string; label?: string; cell: (product: OwnProduct) => ReactNode };
 
@@ -74,17 +88,11 @@ const COLUMNS: Record<Column, Cell> = {
     className: 'whole-line max-w-64',
     cell: ({ rejectionReason }) => rejectionReason,
   },
-  state: {
+  state: { head: 'State', className: 'whole-line', cell: (product) => stateOf(product, PRODUCT_NAMES) },
+  'office-state': {
     head: 'State',
     className: 'whole-line',
-    cell: ({ status, rejectionReason }) => (
-      <>
-        <ProductTag status={status} />
-        {(status === 'rejected' || status === 'declined') && rejectionReason && (
-          <span className="under max-w-52">{rejectionReason}</span>
-        )}
-      </>
-    ),
+    cell: (product) => stateOf(product, OFFICE_PRODUCT_NAMES),
   },
 };
 

@@ -42,6 +42,7 @@ export const makeProduct = (change: Partial<Product> = {}): Product => ({
   stock: 40,
   here: 20,
   image: 'orange',
+  photoId: null,
   status: 'approved',
   farm: { id: 'f1', name: 'Rangeview Orchard', town: 'Stanthorpe', open: true },
   rating: { average: null, count: 0 },
@@ -59,6 +60,9 @@ export const makeOwnProduct = (change: Partial<OwnProduct> = {}): OwnProduct => 
   lowStockAt: 5,
   sold: 0,
   rejectionReason: null,
+  newPhoto: null,
+  offer: null,
+  createdAt: '2026-12-20T01:00:00.000Z',
   ...change,
 });
 

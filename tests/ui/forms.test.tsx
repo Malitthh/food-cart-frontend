@@ -5,7 +5,7 @@ import { api } from '@/api/browser';
 import { ApiError } from '@/api/client';
 import { SignInForm } from '@/features/account/sign-forms';
 import { BringForm } from '@/features/farm/bring-form';
-import { ProductForm } from '@/features/farm/product-form';
+import { ProductForm } from '@/features/products/product-form';
 import { ReviewButtons } from '@/features/staff/review-buttons';
 import { StockButton } from '@/features/staff/stock-buttons';
 import { ToastProvider } from '@/ui/toast';
@@ -80,6 +80,72 @@ describe('R4, R7 a farm says what it brings', () => {
   });
 });
 
+describe('R7 a field speaks when somebody leaves it', () => {
+  const DAY = 'Choose today or a day in the next 60 days';
+  const leave = async (text: string) => {
+    const { BRISBANE } = WAREHOUSES;
+    open(<BringForm products={[makeProduct()]} warehouses={[BRISBANE]} foods={[]} today="2026-12-31" />);
+    await userEvent.clear(field('On which day?'));
+    if (text) await userEvent.type(field('On which day?'), text);
+    await userEvent.tab();
+    // The button of the calendar belongs to the field.
+    expect(field('On which day?')).toBeValid();
+    await userEvent.tab();
+  };
+
+  it.each([
+    ['yesterday', '30 Dec 2026', DAY],
+    ['today', '31 Dec 2026', null],
+    ['the last day', '1 Mar 2027', null],
+    ['one day later', '2 Mar 2027', DAY],
+    ['a day that does not exist', '30 Feb 2027', DAY],
+    ['words', 'rubbish', DAY],
+    ['nothing', '', DAY],
+  ])('says it for a day: %s', async (_name, typed, message) => {
+    await leave(typed);
+    const day = field('On which day?');
+    if (message) expect(day).toHaveAccessibleDescription(expect.stringContaining(message));
+    expect(day.matches('[aria-invalid="true"]')).toBe(message !== null);
+    // Whoever goes on typing somewhere else is not called back.
+    expect(day).not.toHaveFocus();
+  });
+
+  it('takes the words away as soon as a good day is chosen in the calendar', async () => {
+    await leave('rubbish');
+    await press('Choose a day');
+    await press('Thursday 31 December');
+    await waitFor(() => expect(field('On which day?')).toBeValid());
+  });
+
+  it('is quiet about a field that was only passed, and speaks after a change', async () => {
+    const { BRISBANE } = WAREHOUSES;
+    open(<BringForm products={[makeProduct()]} warehouses={[BRISBANE]} foods={[]} today="2026-12-31" />);
+    await userEvent.click(field('To which warehouse?'));
+    await userEvent.tab();
+    expect(field('To which warehouse?')).toBeValid();
+    await userEvent.type(field('Navel Orange'), '2001');
+    await userEvent.tab();
+    expect(field('Navel Orange')).toHaveAccessibleDescription(/from 1 to 2,000/);
+    await userEvent.clear(field('Navel Orange'));
+    await userEvent.tab();
+    expect(field('Navel Orange')).toBeValid();
+  });
+
+  it('waits until a pressed button is released, because the words would move it away', async () => {
+    const user = userEvent.setup();
+    const { BRISBANE } = WAREHOUSES;
+    open(<BringForm products={[makeProduct()]} warehouses={[BRISBANE]} foods={[]} today="2026-12-31" />);
+    await user.type(field('Navel Orange'), '0');
+    await user.pointer({
+      keys: '[MouseLeft>]',
+      target: screen.getByRole('button', { name: 'Choose a day' }),
+    });
+    expect(field('Navel Orange')).toBeValid();
+    await user.pointer('[/MouseLeft]');
+    await waitFor(() => expect(field('Navel Orange')).toBeInvalid());
+  });
+});
+
 describe('R5, R7 a farmer offers food', () => {
   const terms = { sharePercent: 20, bulkSharePercent: 10, bonus: { percent: 0, aboveCents: 0 } };
   const offer = () => open(<ProductForm product={makeOwnProduct()} terms={terms} foods={[]} />);
@@ -129,17 +195,12 @@ describe('R4, R7 the office corrects a shelf', () => {
 describe('R5 the office decides about a product', () => {
   const buttons = () => screen.getAllByRole('button').map((button) => button.textContent);
 
-  it('approves or rejects what waits, and takes out only what is in the shop', () => {
+  it('approves or declines what waits, and takes out only what is in the shop', () => {
     const { unmount } = open(<ReviewButtons product={makeOwnProduct({ status: 'draft' })} />);
-    expect(buttons()).toEqual(['Reject', 'Approve']);
+    expect(buttons()).toEqual(['Decline', 'Approve']);
     unmount();
     open(<ReviewButtons product={makeOwnProduct({ status: 'approved' })} />);
     expect(buttons()).toEqual(['Take out']);
-  });
-
-  it.each(['offered', 'declined'] as const)('has nothing to decide when it is %s', (status) => {
-    open(<ReviewButtons product={makeOwnProduct({ status })} />);
-    expect(screen.queryByRole('button')).toBeNull();
   });
 
   it('needs a reason that the farmer can use', async () => {

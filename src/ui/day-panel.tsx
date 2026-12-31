@@ -15,13 +15,15 @@ type Props = {
   onChoose: (day: string) => void;
   isOff?: (day: string) => boolean;
   isInside?: (day: string) => boolean;
+  isEnd?: (day: string) => boolean;
   /** Quick choices, above or below the days. */
   before?: ReactNode;
   after?: ReactNode;
 };
 
 /** One small month that opens at a field. */
-export function DayPanel({ id, label, chosen, today, onChoose, isOff, isInside, before, after }: Props) {
+export function DayPanel(props: Props) {
+  const { id, label, chosen, today, onChoose, isOff, isInside, isEnd, before, after } = props;
   const [month, setMonth] = useState(chosen ?? today);
   const panel = useRef<HTMLDivElement>(null);
   const title = formatMonth(month);
@@ -52,6 +54,7 @@ export function DayPanel({ id, label, chosen, today, onChoose, isOff, isInside, 
         onLeave={setMonth}
         isOff={isOff}
         isInside={isInside}
+        isEnd={isEnd}
       />
       {after}
     </div>

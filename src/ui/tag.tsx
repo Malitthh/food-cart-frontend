@@ -77,8 +77,9 @@ export const TransferTag = ({ status }: { status: TransferStatus }) => (
 export const OrderTag = ({ status }: { status: OrderStatus }) => (
   <Tag tone={ORDER_TONES[status]}>{ORDER_NAMES[status]}</Tag>
 );
-export const ProductTag = ({ status }: { status: ProductStatus }) => (
-  <Tag tone={PRODUCT_TONES[status]}>{PRODUCT_NAMES[status]}</Tag>
+type ProductProps = { status: ProductStatus; names?: Record<ProductStatus, string> };
+export const ProductTag = ({ status, names = PRODUCT_NAMES }: ProductProps) => (
+  <Tag tone={PRODUCT_TONES[status]}>{names[status]}</Tag>
 );
 export const VehicleTag = ({ status }: { status: VehicleStatus }) => (
   <Tag tone={VEHICLE_TONES[status]}>{VEHICLE_NAMES[status]}</Tag>
