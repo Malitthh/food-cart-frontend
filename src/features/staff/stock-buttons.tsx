@@ -3,6 +3,7 @@
 import { api } from '@/api/browser';
 import type { Shelf, Warehouse } from '@/api/schemas';
 import { moveStockForm, stockForm } from '@/lib/forms';
+import { digitsFor, LENGTHS, NUMBERS, shown } from '@/lib/limits';
 import { AskButton } from '@/ui/ask-button';
 import { Field, Select } from '@/ui/field';
 
@@ -31,13 +32,15 @@ export function StockButton({ shelf }: { shelf: Shelf }) {
           <Field
             name="change"
             label="How many more or fewer?"
-            hint="20 adds twenty, -3 takes three away."
+            hint={`20 adds twenty, -3 takes three away. At most ${shown(NUMBERS.correction.max)} at once.`}
+            maxLength={digitsFor(NUMBERS.correction) + 1}
             error={errors.change}
           />
           <Field
             name="reason"
             label="Why?"
             hint="For example: damaged, or counted again."
+            maxLength={LENGTHS.reason.max}
             error={errors.reason}
           />
         </>
@@ -80,8 +83,9 @@ export function MoveStock({ shelf, warehouses }: MoveProps) {
             name="quantity"
             label="How many?"
             inputMode="numeric"
-            hint="They leave the other shelf at once, so nobody sells them while the truck is loaded."
-            error={errors.quantity ?? errors.items}
+            hint={`Up to ${shown(NUMBERS.delivery.max)}. They leave the other shelf at once, so nobody can buy them.`}
+            maxLength={digitsFor(NUMBERS.delivery)}
+            error={errors.quantity}
           />
         </>
       )}

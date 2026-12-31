@@ -3,6 +3,7 @@
 import { api } from '@/api/browser';
 import { VEHICLE_TYPES, type Vehicle, type Warehouse } from '@/api/schemas';
 import { type FieldErrors, vehicleForm } from '@/lib/forms';
+import { LENGTHS } from '@/lib/limits';
 import { AskButton } from '@/ui/ask-button';
 import { Button } from '@/ui/button';
 import { Confirm } from '@/ui/confirm';
@@ -29,7 +30,13 @@ function VehicleFields({ vehicle, warehouses, errors }: FieldsProps) {
           </option>
         ))}
       </Select>
-      <Field name="plate" label="Number plate" defaultValue={vehicle?.plate} error={errors.plate} />
+      <Field
+        name="plate"
+        label="Number plate"
+        maxLength={LENGTHS.plate.max}
+        defaultValue={vehicle?.plate}
+        error={errors.plate}
+      />
       <Select name="type" label="Type" defaultValue={vehicle?.type} error={errors.type}>
         {VEHICLE_TYPES.map((type) => (
           <option key={type} value={type}>
@@ -37,8 +44,20 @@ function VehicleFields({ vehicle, warehouses, errors }: FieldsProps) {
           </option>
         ))}
       </Select>
-      <Field name="make" label="Make" defaultValue={vehicle?.make} error={errors.make} />
-      <Field name="model" label="Model" defaultValue={vehicle?.model} error={errors.model} />
+      <Field
+        name="make"
+        label="Make"
+        maxLength={LENGTHS.make.max}
+        defaultValue={vehicle?.make}
+        error={errors.make}
+      />
+      <Field
+        name="model"
+        label="Model"
+        maxLength={LENGTHS.model.max}
+        defaultValue={vehicle?.model}
+        error={errors.model}
+      />
     </div>
   );
 }

@@ -5,7 +5,7 @@ export const formatMoney = (cents: number) => dollars.format(cents / 100);
 
 /** Reads what a person types, such as "1,250.5". Works on the text, because 1.15 * 100 is not 115. */
 export function parseMoney(text: string): number | null {
-  const match = /^(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/.exec(text.trim());
+  const match = /^\$?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/.exec(text.trim());
   if (!match?.[1]) return null;
   return Number(match[1].replaceAll(',', '')) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
 }

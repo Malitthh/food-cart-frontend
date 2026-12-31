@@ -12,7 +12,8 @@ import { basket } from '@/features/basket/store';
 import { Totals } from '@/features/basket/totals';
 import { DeliveryTimes } from '@/features/delivery/delivery-times';
 import { Ways } from '@/features/delivery/ways';
-import { checkoutForm, REFERENCE_LENGTH } from '@/lib/forms';
+import { checkoutForm } from '@/lib/forms';
+import { LENGTHS } from '@/lib/limits';
 import { formatMoney } from '@/lib/money';
 import { wayId } from '@/lib/ways';
 import { Button, ButtonLink } from '@/ui/button';
@@ -143,7 +144,7 @@ export function Checkout({ customer, now }: Props) {
             label="Your reference"
             optional
             hint="It is on the order, so your office finds it again."
-            maxLength={REFERENCE_LENGTH}
+            maxLength={LENGTHS.reference.max}
             error={errors.reference}
           />
         )}

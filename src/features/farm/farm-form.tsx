@@ -5,6 +5,7 @@ import { api } from '@/api/browser';
 import type { Farm } from '@/api/schemas';
 import { PlaceField } from '@/features/area/place-field';
 import { farmForm } from '@/lib/forms';
+import { LENGTHS, lengthHint } from '@/lib/limits';
 import { Field, TextArea } from '@/ui/field';
 import { Notice } from '@/ui/notice';
 import { SubmitButton } from '@/ui/submit-button';
@@ -23,7 +24,13 @@ export function FarmForm({ farm }: { farm: Farm | null }) {
   return (
     <form {...form} className="grid max-w-xl gap-5">
       {problem && <Notice>{problem}</Notice>}
-      <Field name="name" label="Name of the farm" defaultValue={farm?.name} error={errors.name} />
+      <Field
+        name="name"
+        label="Name of the farm"
+        maxLength={LENGTHS.name.max}
+        defaultValue={farm?.name}
+        error={errors.name}
+      />
       <PlaceField
         name="town"
         label="Town or postcode"
@@ -34,7 +41,7 @@ export function FarmForm({ farm }: { farm: Farm | null }) {
       <TextArea
         name="story"
         label="Your story"
-        hint="What you grow and how you work. 20 to 800 letters."
+        hint={`What you grow and how you work. ${lengthHint(LENGTHS.story)}`}
         rows={6}
         defaultValue={farm?.story}
         error={errors.story}

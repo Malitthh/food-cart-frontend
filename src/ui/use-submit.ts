@@ -5,6 +5,13 @@ import type { z } from 'zod';
 import { ApiError, messageOf } from '@/api/client';
 import { type FieldErrors, fromServer, readForm } from '@/lib/forms';
 
+/** A message for something that is no field of this form would be lost, so it goes to the top. */
+function sort(form: HTMLFormElement, messages: FieldErrors) {
+  const isField = ([name]: [string, string]) => form.elements.namedItem(name) !== null;
+  const lost = Object.entries(messages).find((entry) => !isField(entry));
+  return { fields: Object.fromEntries(Object.entries(messages).filter(isField)), lost: lost?.[1] ?? null };
+}
+
 /**
  * One form, one path: read it, check it, send it, and put every answer where the person can act on it.
  * Without "post", a form that is sent before this script has loaded would write its fields into the address.
@@ -29,18 +36,23 @@ export function useSubmit<T extends z.ZodType>(schema: T, send: (values: z.outpu
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isBusy) return;
-    const checked = readForm(schema, new FormData(event.currentTarget));
-    setProblem(null);
-    setErrors(checked.errors ?? {});
+    const element = event.currentTarget;
+    const checked = readForm(schema, new FormData(element));
+    const show = (messages: FieldErrors) => {
+      const { fields, lost } = sort(element, messages);
+      setErrors(fields);
+      setProblem(lost);
+    };
+    show(checked.errors ?? {});
     if (checked.errors) return;
 
     setBusy(true);
     try {
       await send(checked.values);
     } catch (error) {
-      const fields = error instanceof ApiError ? fromServer(error.details.fields) : {};
-      setErrors(fields);
-      if (Object.keys(fields).length === 0) setProblem(messageOf(error));
+      const fields = error instanceof ApiError ? fromServer(error.details.fields, checked.values) : {};
+      if (Object.keys(fields).length > 0) show(fields);
+      else setProblem(messageOf(error));
     } finally {
       setBusy(false);
     }

@@ -106,8 +106,8 @@ export function createApi(send: Send) {
     transfers: (query: Query) => read(pageOf(shape.transfer), '/staff/transfers', query),
     planTransfer: (body: Fields) => send('POST', '/staff/transfers', { body }),
     sendTransfer: (id: string) => send('POST', `/staff/transfers/${id}/send`),
-    receiveTransfer: (id: string, items: BasketItem[]) =>
-      send('POST', `/staff/transfers/${id}/receive`, { body: { items } }),
+    receiveTransfer: (id: string, goods: { items: BasketItem[] }) =>
+      send('POST', `/staff/transfers/${id}/receive`, { body: goods }),
     cancelTransfer: (id: string) => send('POST', `/staff/transfers/${id}/cancel`),
     staffProducts: (query: Query) => read(pageOf(shape.ownProduct), '/staff/products', query),
     approveProduct: (id: string) => send('POST', `/staff/products/${id}/approve`),

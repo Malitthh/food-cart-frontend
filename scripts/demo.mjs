@@ -63,13 +63,17 @@ await install(backEnd);
 await install(shop);
 
 const inBackEnd = { PORT: API_PORT, WEB_ORIGINS: SHOP };
-start(process.execPath, ['src/demo.js'], backEnd, inBackEnd).then(() => stopAll('The back end stopped.'));
+start(process.execPath, ['src/demo.js'], backEnd, inBackEnd).then((code) =>
+  stopAll(`The back end stopped with code ${code}.`),
+);
 await waitFor(`${API}/api/v1/health`);
 
 const inShop = { API_URL: API, SHOW_DEMO_ACCOUNTS: 'true' };
 if ((await start(process.execPath, [NEXT, 'build'], shop, inShop)) !== 0) stopAll('The shop did not build.');
 // Its passwords are public, so only this computer may open it.
 const nextStart = [NEXT, 'start', '--hostname', '127.0.0.1', '--port', SHOP_PORT];
-start(process.execPath, nextStart, shop, inShop).then(() => stopAll('The shop stopped.'));
+start(process.execPath, nextStart, shop, inShop).then((code) =>
+  stopAll(`The shop stopped with code ${code}.`),
+);
 await waitFor(`${SHOP}/sign-in`);
 console.log(`\n  Open ${SHOP}\n  Ctrl+C stops everything.\n`);

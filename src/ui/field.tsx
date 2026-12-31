@@ -8,6 +8,19 @@ type Texts = { name: string; label: string; hint?: string; error?: string; optio
 /** The id is made up, because one page may show the same form twice. */
 type Base = Texts & { id: string };
 
+/** What is wrong, in words and with a sign. */
+export function ErrorText({ id, children }: { id: string; children?: string }) {
+  if (!children) return null;
+  return (
+    <p id={id} className="flex items-start gap-1.5 text-[0.9375rem] font-medium text-error">
+      <span className="mt-0.5 shrink-0">
+        <Icon name="warning" size={18} />
+      </span>
+      {children}
+    </p>
+  );
+}
+
 /** The label, hint and error of a control, tied together so a screen reader hears all three. */
 function Frame({ id, label, hint, error, optional, children }: Base & { children: ReactNode }) {
   return (
@@ -22,12 +35,7 @@ function Frame({ id, label, hint, error, optional, children }: Base & { children
           {hint}
         </p>
       )}
-      {error && (
-        <p id={`${id}-error`} className="flex items-center gap-1.5 text-[0.9375rem] font-medium text-error">
-          <Icon name="warning" size={18} />
-          {error}
-        </p>
-      )}
+      <ErrorText id={`${id}-error`}>{error}</ErrorText>
     </div>
   );
 }

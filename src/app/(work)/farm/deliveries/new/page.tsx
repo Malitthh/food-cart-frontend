@@ -11,9 +11,10 @@ export const metadata: Metadata = { title: 'Tell us what you bring' };
 
 export default async function NewDeliveryPage() {
   const api = await getApi();
-  const [products, warehouses] = await Promise.all([
+  const [products, warehouses, foods] = await Promise.all([
     allPages((page) => api.ownProducts({ ...page, status: 'approved' })),
     api.warehouses(),
+    api.foods(),
   ]);
   return (
     <>
@@ -27,7 +28,7 @@ export default async function NewDeliveryPage() {
           Our staff check every new product first. Then you can bring it.
         </Empty>
       ) : (
-        <BringForm products={products} warehouses={warehouses} today={plainDay(new Date())} />
+        <BringForm products={products} warehouses={warehouses} foods={foods} today={plainDay(new Date())} />
       )}
     </>
   );

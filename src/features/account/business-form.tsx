@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { api } from '@/api/browser';
 import type { Business } from '@/api/schemas';
 import { businessForm } from '@/lib/forms';
+import { LENGTHS } from '@/lib/limits';
 import { Field } from '@/ui/field';
 import { Notice } from '@/ui/notice';
 import { SubmitButton } from '@/ui/submit-button';
@@ -26,6 +27,7 @@ export function BusinessForm({ business }: { business: Business | null }) {
         name="name"
         label="Name of the business"
         autoComplete="organization"
+        maxLength={LENGTHS.name.max}
         defaultValue={business?.name}
         error={errors.name}
       />
@@ -33,6 +35,7 @@ export function BusinessForm({ business }: { business: Business | null }) {
         name="abn"
         label="ABN"
         inputMode="numeric"
+        maxLength={LENGTHS.abn.max}
         hint="The 11 digits of your Australian Business Number."
         defaultValue={business?.abn}
         error={errors.abn}

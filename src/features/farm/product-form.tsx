@@ -6,6 +6,7 @@ import { api } from '@/api/browser';
 import { CATEGORIES, type Food, type OwnProduct, type Terms } from '@/api/schemas';
 import { productForm } from '@/lib/forms';
 import { CATEGORY_NAMES } from '@/lib/labels';
+import { digitsFor, LENGTHS, lengthHint, moneyHint, NUMBERS, shown } from '@/lib/limits';
 import { formatMoney, moneyForInput, parseMoney, withShare } from '@/lib/money';
 import { NO_PICTURE, PICTURES, pictureName } from '@/lib/pictures';
 import { Field, Select, TextArea } from '@/ui/field';
@@ -53,11 +54,17 @@ export function ProductForm({ product, terms, foods }: Props) {
     <form {...form} className="grid max-w-4xl gap-x-12 gap-y-8 md:grid-cols-[1fr_15rem]">
       <div className="grid content-start gap-5">
         {problem && <Notice>{problem}</Notice>}
-        <Field name="name" label="Name" defaultValue={product?.name} error={errors.name} />
+        <Field
+          name="name"
+          label="Name"
+          maxLength={LENGTHS.name.max}
+          defaultValue={product?.name}
+          error={errors.name}
+        />
         <TextArea
           name="description"
           label="Description"
-          hint="Where it comes from and how it tastes. 10 to 500 letters."
+          hint={`Where it comes from and how it tastes. ${lengthHint(LENGTHS.description)}`}
           defaultValue={product?.description}
           error={errors.description}
         />
@@ -72,7 +79,8 @@ export function ProductForm({ product, terms, foods }: Props) {
           <Field
             name="unit"
             label="Sold as"
-            placeholder="1 kg, 6 pack, 1 piece"
+            hint="What one pack holds, like 350 g, 3 pack or 1 bunch. Customers buy whole packs."
+            maxLength={LENGTHS.unit.max}
             defaultValue={product?.unit}
             error={errors.unit}
           />
@@ -81,7 +89,8 @@ export function ProductForm({ product, terms, foods }: Props) {
             label="What you get, in dollars"
             inputMode="decimal"
             hint={
-              priceLine(price, terms.sharePercent) ?? 'We add our share. You see here what customers pay.'
+              priceLine(price, terms.sharePercent) ??
+              `${moneyHint(NUMBERS.farmCents)} You see here what customers pay.`
             }
             value={price}
             onChange={(event) => setPrice(event.target.value)}
@@ -91,7 +100,8 @@ export function ProductForm({ product, terms, foods }: Props) {
             name="lowStockAt"
             label="Warn me at"
             inputMode="numeric"
-            hint="A warehouse with this many left counts as low."
+            hint={`A warehouse with this many left counts as low. Up to ${shown(NUMBERS.lowStock.max)}.`}
+            maxLength={digitsFor(NUMBERS.lowStock)}
             defaultValue={product?.lowStockAt ?? 10}
             error={errors.lowStockAt}
           />
@@ -105,6 +115,8 @@ export function ProductForm({ product, terms, foods }: Props) {
             label="From how many"
             optional
             inputMode="numeric"
+            hint={`${NUMBERS.bulkFrom.min} to ${NUMBERS.bulkFrom.max} of one product.`}
+            maxLength={digitsFor(NUMBERS.bulkFrom)}
             defaultValue={product?.bulk?.from}
             error={errors.bulkFrom}
           />
@@ -113,7 +125,7 @@ export function ProductForm({ product, terms, foods }: Props) {
             label="What you get for one"
             optional
             inputMode="decimal"
-            hint={priceLine(bulkPrice, terms.bulkSharePercent)}
+            hint={priceLine(bulkPrice, terms.bulkSharePercent) ?? 'Less than for one alone.'}
             value={bulkPrice}
             onChange={(event) => setBulkPrice(event.target.value)}
             error={errors.bulkCents}
@@ -145,6 +157,7 @@ export function ProductForm({ product, terms, foods }: Props) {
             optional
             inputMode="numeric"
             hint="A bag of 1 kg has 1000 grams."
+            maxLength={digitsFor(NUMBERS.pack)}
             defaultValue={product?.packAmount ?? undefined}
             error={errors.packAmount}
           />

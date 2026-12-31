@@ -37,7 +37,8 @@ test.describe('R5, R4 from the farm to the shelf', () => {
 
     await page.goto('/farm/deliveries/new');
     await page.getByLabel('To which warehouse?').selectOption({ label: 'Brisbane, Rocklea' });
-    await page.getByLabel(`${name}, 1 kg`).fill('30');
+    await page.getByLabel(name).fill('30');
+    await expect(page.getByText('1 product, 30 packs, 30 kg')).toBeVisible();
     await page.getByRole('button', { name: 'Tell the warehouse' }).click();
     await expect(page).toHaveURL(/farm\/deliveries/);
     const [load] = (await api.ownDeliveries({})).data;

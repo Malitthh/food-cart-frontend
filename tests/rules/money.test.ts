@@ -16,9 +16,10 @@ describe('R1 money is written and read without losing a cent', () => {
     ['1,250', 125_000],
     [' 8 ', 800],
     ['0.05', 5],
+    ['$4', 400],
   ])('reads %j as %i cents', (text, cents) => expect(parseMoney(text)).toBe(cents));
 
-  it.each(['', '-3', '1.234', '1,25', '4.', '$4', 'four', '1e3'])('does not guess what %j means', (text) =>
+  it.each(['', '-3', '1.234', '1,25', '4.', '4$', 'four', '1e3'])('does not guess what %j means', (text) =>
     expect(parseMoney(text)).toBeNull(),
   );
 

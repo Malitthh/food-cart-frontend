@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { api } from '@/api/browser';
 import { homeOf } from '@/features/layout/menu';
 import { PASSWORD_HINT, SIGN_UP_AS, signInForm, signUpForm } from '@/lib/forms';
+import { LENGTHS } from '@/lib/limits';
 import { Field, PasswordField } from '@/ui/field';
 import { Notice } from '@/ui/notice';
 import { SubmitButton } from '@/ui/submit-button';
@@ -76,7 +77,13 @@ export function SignUpForm({ next, as }: Props & { as: As }) {
           </label>
         ))}
       </fieldset>
-      <Field name="name" label="Your name" autoComplete="name" error={errors.name} />
+      <Field
+        name="name"
+        label="Your name"
+        autoComplete="name"
+        maxLength={LENGTHS.name.max}
+        error={errors.name}
+      />
       <Field name="email" label="Email" type="email" autoComplete="username" error={errors.email} />
       <PasswordField
         name="password"

@@ -4,6 +4,7 @@ import { api } from '@/api/browser';
 import type { WatchedWarehouse } from '@/api/schemas';
 import { PlaceField } from '@/features/area/place-field';
 import { type FieldErrors, newWarehouseForm, warehouseForm } from '@/lib/forms';
+import { LENGTHS } from '@/lib/limits';
 import { AskButton } from '@/ui/ask-button';
 import { Field, Select } from '@/ui/field';
 
@@ -12,8 +13,20 @@ type FieldsProps = { warehouse?: WatchedWarehouse; errors: FieldErrors };
 function BuildingFields({ warehouse, errors }: FieldsProps) {
   return (
     <>
-      <Field name="name" label="Name" defaultValue={warehouse?.name} error={errors.name} />
-      <Field name="line1" label="Street and number" defaultValue={warehouse?.line1} error={errors.line1} />
+      <Field
+        name="name"
+        label="Name"
+        maxLength={LENGTHS.name.max}
+        defaultValue={warehouse?.name}
+        error={errors.name}
+      />
+      <Field
+        name="line1"
+        label="Street and number"
+        maxLength={LENGTHS.street.max}
+        defaultValue={warehouse?.line1}
+        error={errors.line1}
+      />
       <Field name="phone" label="Phone" type="tel" defaultValue={warehouse?.phone} error={errors.phone} />
     </>
   );

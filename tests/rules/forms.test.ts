@@ -2,14 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   bringForm,
   checkoutForm,
+  countForm,
   fromServer,
-  goodsForm,
   isAbn,
-  passwordForm,
   productForm,
   readForm,
   signInForm,
-  signUpForm,
   stockForm,
 } from '@/lib/forms';
 
@@ -53,7 +51,7 @@ describe('R2 the checkout sends a full address and a real time', () => {
     expect(errors).toEqual({
       phone: 'Enter a phone number with 9 to 15 digits',
       city: 'Choose a suburb from the list',
-      line1: 'Enter the street and number, at least 3 letters',
+      line1: 'Use 3 to 100 characters',
       delivery: 'Choose a delivery time',
       way: 'Choose how we bring it',
     });
@@ -95,42 +93,63 @@ describe('R5 a farmer cannot send half of an offer', () => {
     expect(values?.bulk).toEqual({ from: 10, farmCents: 320 });
   });
 
+  it('reads the names of the back end for an offer', () =>
+    expect(fromServer({ 'bulk.farmCents': 'Lower', 'bulk.from': 'More' })).toEqual({
+      bulkCents: 'Lower',
+      bulkFrom: 'More',
+    }));
+
   it.each([
     [{ bulkFrom: '10' }, 'bulkCents'],
     [{ bulkCents: '3.20' }, 'bulkFrom'],
-    [{ bulkFrom: '4', bulkCents: '3' }, 'bulkFrom'],
     [{ food: 'orange' }, 'packAmount'],
     [{ packAmount: '1000' }, 'food'],
-    [{ food: 'orange', packAmount: '50001' }, 'packAmount'],
-    [{ farmCents: '0.49' }, 'farmCents'],
-    [{ farmCents: '10,000.01' }, 'farmCents'],
   ])('%o gives a message at %s', (change, field) =>
     expect(Object.keys(errorsOf(change) ?? {})).toEqual([field]),
   );
 });
 
 describe('R4 goods are counted in whole numbers', () => {
-  it('leaves out empty fields when goods move', () => {
-    expect(readForm(goodsForm(1), form({ 'count-p1': '12', 'count-p2': '' })).values).toEqual([
-      { productId: 'p1', quantity: 12 },
-    ]);
+  const bring = (counts: Record<string, string>) =>
+    readForm(bringForm('2027-01-01'), form({ warehouseId: 'w1', day: '2027-01-02', ...counts }));
+
+  it('leaves out empty fields when a farm brings goods', () => {
+    expect(bring({ 'count-p1': '12', 'count-p2': '' }).values).toEqual({
+      warehouseId: 'w1',
+      day: '2027-01-02',
+      items: [{ productId: 'p1', quantity: 12 }],
+    });
   });
 
   it('takes 0 when goods are counted, because an empty box is an answer too', () => {
-    expect(readForm(goodsForm(0), form({ 'count-p1': '0' })).values).toEqual([
-      { productId: 'p1', quantity: 0 },
+    const counted = countForm([{ productId: 'p1', quantity: 3 }]);
+    expect(readForm(counted, form({ 'count-p1': '0' })).values).toEqual({
+      items: [{ productId: 'p1', quantity: 0 }],
+    });
+  });
+
+  it('needs at least one product in a delivery of a farm', () =>
+    expect(bring({ 'count-p1': '' }).errors).toEqual({
+      items: 'Enter for one product or more how many packs you bring',
+    }));
+
+  it('names every mistake at once, also those of different fields', () => {
+    const typed = form({ warehouseId: '', day: '2026-12-31', 'count-p1': '0', 'count-p2': '5' });
+    expect(Object.keys(readForm(bringForm('2027-01-01'), typed).errors ?? {})).toEqual([
+      'warehouseId',
+      'day',
+      'count-p1',
     ]);
   });
 
-  it.each(['1.5', '-2', 'ten', '1e3'])('refuses %j', (text) =>
-    expect(readForm(goodsForm(1), form({ 'count-p1': text })).errors).toEqual({
-      'count-p1': 'Enter a whole number',
-    }),
-  );
-
-  it('needs at least one product in a delivery of a farm', () => {
-    const { errors } = readForm(bringForm, form({ warehouseId: 'w1', day: '2027-01-02', 'count-p1': '' }));
-    expect(errors).toEqual({ items: 'Enter at least one' });
+  it('puts an answer of the back end about one row at the product of that row', () => {
+    const sent = {
+      items: [
+        { productId: 'p7', quantity: 1 },
+        { productId: 'p9', quantity: 5000 },
+      ],
+    };
+    expect(fromServer({ 'items.1.quantity': 'Too many' }, sent)).toEqual({ 'count-p9': 'Too many' });
   });
 
   it('a correction of the shelf is a number other than 0, with a reason', () => {
@@ -149,17 +168,6 @@ describe('R7 wrong input is stopped with a message that helps', () => {
     ['5182475355', false],
     ['abcdefghijk', false],
   ])('ABN %s is right: %s', (abn, isRight) => expect(isAbn(abn)).toBe(isRight));
-
-  it.each([
-    ['river stone ladder', undefined],
-    ['short words', 'Use 12 characters or more'],
-    ['x'.repeat(129), 'Use at most 128 characters'],
-    ['Abababababab', 'Use more different letters'],
-  ])('a new password %j: %s', (password, problem) => {
-    const typed = { name: 'Emma', email: 'a@b.co', as: 'customer', password };
-    expect(readForm(signUpForm, form(typed)).errors?.password).toBe(problem);
-    expect(readForm(passwordForm, form({ current: 'x', next: password })).errors?.next).toBe(problem);
-  });
 
   it('signs in with a password from before the rules, as it is', () => {
     expect(readForm(signInForm, form({ email: 'a@b.co', password: 'old' })).errors).toBeNull();

@@ -2,14 +2,13 @@
 
 import { api } from '@/api/browser';
 import type { Transfer } from '@/api/schemas';
-import { goodsForm } from '@/lib/forms';
+import { countForm, countName } from '@/lib/forms';
+import { digitsFor } from '@/lib/limits';
 import { AskButton } from '@/ui/ask-button';
 import { Button } from '@/ui/button';
 import { Confirm } from '@/ui/confirm';
 import { Field } from '@/ui/field';
 import { useAction } from '@/ui/use-action';
-
-const counted = goodsForm(0);
 
 /** Goods become stock only when somebody has counted them. */
 function Receive({ transfer }: { transfer: Transfer }) {
@@ -21,7 +20,7 @@ function Receive({ transfer }: { transfer: Transfer }) {
       button="Receive"
       label={`Receive ${number}`}
       title={`${number} from ${from.name}`}
-      schema={counted}
+      schema={countForm(items)}
       submit="Put it on the shelf"
       send={(counts) => api.receiveTransfer(id, counts)}
       done={`${number} is received`}
@@ -35,12 +34,13 @@ function Receive({ transfer }: { transfer: Transfer }) {
           {items.map(({ productId, name, unit, quantity }) => (
             <Field
               key={productId}
-              name={`count-${productId}`}
+              name={countName(productId)}
               label={`${name}, ${unit}`}
               hint={`${quantity} were sent.`}
               inputMode="numeric"
+              maxLength={digitsFor({ min: 0, max: quantity })}
               defaultValue={quantity}
-              error={errors[`count-${productId}`]}
+              error={errors[countName(productId)]}
             />
           ))}
         </>

@@ -3,6 +3,7 @@ import type { User } from '@/api/schemas';
 import type { Area } from '@/features/area/place';
 import { PlaceField } from '@/features/area/place-field';
 import type { FieldErrors } from '@/lib/forms';
+import { LENGTHS } from '@/lib/limits';
 import { Field } from '@/ui/field';
 
 type Props = {
@@ -17,14 +18,18 @@ export function AddressFields({ customer, area, errors, onPlace }: Props) {
   const known = customer.address;
   return (
     <section aria-labelledby="where" className="grid content-start gap-5">
-      <h2 id="where" className="text-heading">
-        Where do we deliver?
-      </h2>
+      <div>
+        <h2 id="where" className="text-heading">
+          Where do we deliver?
+        </h2>
+        <p className="mt-1 text-ink-soft">The driver calls your mobile if nobody opens the door.</p>
+      </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field
           name="name"
           label="Name"
           autoComplete="name"
+          maxLength={LENGTHS.name.max}
           defaultValue={known?.name ?? customer.name}
           error={errors.name}
         />
@@ -33,7 +38,6 @@ export function AddressFields({ customer, area, errors, onPlace }: Props) {
           label="Mobile"
           type="tel"
           autoComplete="tel"
-          hint="For the driver, if nobody opens the door."
           defaultValue={known?.phone ?? customer.phone}
           error={errors.phone}
         />
@@ -41,6 +45,7 @@ export function AddressFields({ customer, area, errors, onPlace }: Props) {
           name="line1"
           label="Street and number"
           autoComplete="address-line1"
+          maxLength={LENGTHS.street.max}
           defaultValue={known?.line1}
           error={errors.line1}
         />
@@ -49,6 +54,7 @@ export function AddressFields({ customer, area, errors, onPlace }: Props) {
           label="Unit or floor"
           optional
           autoComplete="address-line2"
+          maxLength={LENGTHS.streetMore.max}
           defaultValue={known?.line2}
           error={errors.line2}
         />

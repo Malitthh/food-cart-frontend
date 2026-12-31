@@ -3,7 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { api } from '@/api/browser';
 import type { Review } from '@/api/schemas';
-import { REVIEW_LENGTH, reviewForm } from '@/lib/forms';
+import { reviewForm } from '@/lib/forms';
+import { LENGTHS, lengthHint } from '@/lib/limits';
 import { TextArea } from '@/ui/field';
 import { Icon } from '@/ui/icon';
 import { Notice } from '@/ui/notice';
@@ -53,7 +54,7 @@ export function ReviewForm({ productId, review }: Props) {
         name="text"
         label="In your words"
         optional
-        maxLength={REVIEW_LENGTH}
+        hint={lengthHint(LENGTHS.review)}
         defaultValue={review?.text}
         error={errors.text}
       />

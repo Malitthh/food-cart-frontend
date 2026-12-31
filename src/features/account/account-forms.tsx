@@ -6,6 +6,7 @@ import { api } from '@/api/browser';
 import type { User } from '@/api/schemas';
 import { AddressFields } from '@/features/checkout/address-fields';
 import { addressForm, PASSWORD_HINT, passwordForm, profileForm } from '@/lib/forms';
+import { LENGTHS } from '@/lib/limits';
 import { Field, PasswordField } from '@/ui/field';
 import { Notice } from '@/ui/notice';
 import { SubmitButton } from '@/ui/submit-button';
@@ -21,9 +22,16 @@ export function ProfileForm({ user }: { user: Pick<User, 'name' | 'phone' | 'ema
     router.refresh();
   });
   return (
-    <form {...form} className="grid gap-5">
+    <form {...form} className="flex flex-1 flex-col gap-5">
       {problem && <Notice>{problem}</Notice>}
-      <Field name="name" label="Name" autoComplete="name" defaultValue={user.name} error={errors.name} />
+      <Field
+        name="name"
+        label="Name"
+        autoComplete="name"
+        maxLength={LENGTHS.name.max}
+        defaultValue={user.name}
+        error={errors.name}
+      />
       <Field
         name="phone"
         label="Mobile"
@@ -34,7 +42,7 @@ export function ProfileForm({ user }: { user: Pick<User, 'name' | 'phone' | 'ema
         error={errors.phone}
       />
       <p className="text-ink-soft">You sign in with {user.email}. Only an admin can change that.</p>
-      <SubmitButton busy={isBusy} className="w-fit">
+      <SubmitButton busy={isBusy} className="mt-auto w-fit">
         Save profile
       </SubmitButton>
     </form>
@@ -69,8 +77,8 @@ export function PasswordForm() {
     toast('Your password is changed. Other devices are signed out.');
   });
   return (
-    <div ref={box}>
-      <form {...form} className="grid gap-5">
+    <div ref={box} className="flex flex-1 flex-col">
+      <form {...form} className="flex flex-1 flex-col gap-5">
         {problem && <Notice>{problem}</Notice>}
         <PasswordField
           name="current"
@@ -85,7 +93,7 @@ export function PasswordForm() {
           hint={PASSWORD_HINT}
           error={errors.next}
         />
-        <SubmitButton busy={isBusy} className="w-fit">
+        <SubmitButton busy={isBusy} className="mt-auto w-fit">
           Change password
         </SubmitButton>
       </form>
