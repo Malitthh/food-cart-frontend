@@ -123,6 +123,11 @@ describe('R8 from a menu to the basket', () => {
       { onion: 2, carrot: 1 },
     ],
     [
+      'fewer people, who need the same packs',
+      () => userEvent.click(screen.getByRole('button', { name: 'One person less' })),
+      { onion: 1, carrot: 1 },
+    ],
+    [
       'a larger portion',
       () => userEvent.click(screen.getByRole('radio', { name: 'Large' })),
       { onion: 1, carrot: 1 },
