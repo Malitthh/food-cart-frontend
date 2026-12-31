@@ -6,6 +6,7 @@ import { getApi, orNotFound } from '@/api/server';
 import { getShelf } from '@/features/area/server';
 import { DishButton } from '@/features/menus/dish-card';
 import { EatingOut } from '@/features/menus/eating-out';
+import { MenuNews } from '@/features/menus/menu-news';
 import { PrintButton } from '@/features/menus/print-button';
 import { RecipeServings } from '@/features/menus/recipe-servings';
 import { aboutText, amountText, containsText, MAX_PEOPLE, MEAL_NAMES, peopleText } from '@/lib/amounts';
@@ -81,6 +82,7 @@ export default async function RecipePage(props: Props) {
             <DishButton dish={recipe} large />
             <PrintButton />
           </div>
+          <MenuNews id={recipe.id} />
         </div>
       </div>
       <div className="mt-12 grid items-start gap-x-14 gap-y-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">

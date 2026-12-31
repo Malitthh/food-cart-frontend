@@ -713,13 +713,13 @@
     margin-right: -1.25rem;
   }
 
-  /* On a small screen the menu is far below the dishes. */
+  /* On a small screen the menu is far below the dishes. It stays with them, so it never covers the menu itself. */
   .to-menu {
     position: sticky;
     z-index: 30;
     bottom: 5.5rem;
-    width: fit-content;
-    margin: 1.5rem auto 0;
+    justify-self: center;
+    margin-top: -1.5rem;
     box-shadow: var(--shadow-floating);
   }
 
@@ -744,6 +744,32 @@
   .steps :checked + span {
     color: var(--on-surface-soft);
     text-decoration: line-through;
+  }
+
+  .menu-product {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 0.6rem;
+    cursor: pointer;
+  }
+  .menu-product input {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--primary);
+  }
+  /* Left out: still there to come back, but it no longer asks for attention. */
+  .menu-product:has(input:not(:checked)) > span {
+    color: var(--on-surface-soft);
+    text-decoration: line-through;
+  }
+  .menu-product:has(input:not(:checked)) > img {
+    opacity: 0.5;
+  }
+  .menu-product:has(:focus-visible) {
+    border-radius: var(--radius-sm);
+    outline: 3px solid var(--primary);
   }
 
   .nutrition {

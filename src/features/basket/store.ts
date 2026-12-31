@@ -14,7 +14,11 @@ const line = z.object({
   seenCents: z.int(),
 });
 /** A dish that some of the food is for. Its name is here, so the basket can show it without a question. */
-const plannedMeal = meal.extend({ name: z.string() });
+const plannedMeal = meal.extend({
+  name: z.string(),
+  /** The food for it that should come. A basket from before this was a choice has everything. */
+  foods: z.array(z.string()).optional(),
+});
 const stored = z.object({
   lines: z.array(z.unknown()),
   /** Names one try to buy exactly these lines, so a double click or a lost answer never buys twice. */

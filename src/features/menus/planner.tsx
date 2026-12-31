@@ -3,10 +3,13 @@
 import type { ReactNode } from 'react';
 import { MEALS, type RecipeInList } from '@/api/schemas';
 import { MEAL_NAMES } from '@/lib/amounts';
+import { formatMoney } from '@/lib/money';
+import { chooseFrom, totalOf } from './choice';
 import { DishCard } from './dish-card';
 import { MenuPanel } from './menu-panel';
 import { ServingsField } from './servings';
 import { changeMenu, useMenu } from './store';
+import { useNeeds } from './use-needs';
 
 type Props = { dishes: RecipeInList[]; isVegetarian: boolean; shelf: string | null; filter: ReactNode };
 
@@ -14,6 +17,8 @@ type Props = { dishes: RecipeInList[]; isVegetarian: boolean; shelf: string | nu
 export function Planner({ dishes, isVegetarian, shelf, filter }: Props) {
   const menu = useMenu();
   const chosen = dishes.filter(({ id }) => menu.recipeIds.includes(id));
+  const found = useNeeds(menu, shelf);
+  const choices = chooseFrom(found.needs?.items ?? [], found.recipes ?? [], menu.leftOut);
   const query = `?people=${menu.people}&portion=${menu.portion}`;
   return (
     <>
@@ -40,14 +45,15 @@ export function Planner({ dishes, isVegetarian, shelf, filter }: Props) {
               </section>
             );
           })}
+          {chosen.length > 0 && (
+            <a href="#your-menu" className="btn btn-filled state to-menu lg:hidden">
+              Your menu, {chosen.length} {chosen.length === 1 ? 'dish' : 'dishes'}
+              {choices.length > 0 && <span className="tabular-nums">{formatMoney(totalOf(choices))}</span>}
+            </a>
+          )}
         </div>
-        <MenuPanel menu={menu} dishes={chosen} shelf={shelf} />
+        <MenuPanel menu={menu} dishes={chosen} shelf={shelf} found={found} choices={choices} />
       </div>
-      {chosen.length > 0 && (
-        <a href="#your-menu" className="btn btn-filled state to-menu lg:hidden">
-          Your menu, {chosen.length} {chosen.length === 1 ? 'dish' : 'dishes'}
-        </a>
-      )}
     </>
   );
 }

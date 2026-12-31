@@ -17,7 +17,7 @@ export function ShareBars({ caption, heading, rows }: { caption: string; heading
       <tbody>
         {rows.map(({ name, cents, note }) => (
           <tr key={name}>
-            <th scope="row" className="pt-2 pb-3 text-left font-semibold">
+            <th scope="row" className="pt-2 pb-3 text-left font-semibold wrap-anywhere">
               {name}
               {note && <span className="font-normal text-ink-soft">, {note}</span>}
               <span aria-hidden="true" className="mt-1.5 block h-2.5">

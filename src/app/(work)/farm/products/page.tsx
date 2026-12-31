@@ -40,7 +40,7 @@ export default async function OwnProductsPage({ searchParams }: { searchParams: 
         </ButtonLink>
       </PageHead>
       {offers.data.length > 0 && (
-        <section aria-labelledby="offers" className="mt-4 mb-10">
+        <section aria-labelledby="offers" className="mt-9 mb-10">
           <h2 id="offers" className="text-heading">
             Pipcart asks you for
           </h2>

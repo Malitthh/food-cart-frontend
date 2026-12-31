@@ -164,6 +164,8 @@ export const orderLine = z.object({
   name: z.string(),
   unit: z.string(),
   image: z.string(),
+  /** The photo that the product shows in the shop today, also for an old order. */
+  photoId: z.string().nullable(),
   farm: named,
   priceCents: cents,
   normalCents: cents,

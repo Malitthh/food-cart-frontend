@@ -84,6 +84,7 @@ describe('R8 cooking is compared with eating out only when every price is known'
 
   it('says nothing about packs when nothing is left of them', () => {
     expect(compareCosts({ ...sums, goodsCents: 2988 })?.packs).toBe('');
+    expect(compareCosts(sums, false)?.packs, 'some of it stays out').toBe('');
   });
 });
 

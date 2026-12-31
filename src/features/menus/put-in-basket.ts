@@ -26,6 +26,12 @@ export function raiseTo(items: MenuBasket['items'], old: BasketLine[]): Raise {
   };
 }
 
+/** What nobody wants for any of the dishes stays out. */
+export const wantedOf = (items: MenuBasket['items'], meals: Pick<PlannedMeal, 'foods'>[]) =>
+  items.filter(({ product }) =>
+    meals.some(({ foods }) => !foods || foods.includes(product.food ?? product.id)),
+  );
+
 /** Counts the dishes that are in the basket already too: two half onions are one onion. */
 export async function putMenuInBasket(meals: PlannedMeal[], at: string | null): Promise<string> {
   const { lines: old, meals: before } = basket.read();
@@ -34,7 +40,7 @@ export async function putMenuInBasket(meals: PlannedMeal[], at: string | null): 
     all.map(({ recipeId, people, portion }) => ({ recipeId, people, portion })),
     at,
   );
-  const { lines, news } = raiseTo(needs.items, old);
+  const { lines, news } = raiseTo(wantedOf(needs.items, all), old);
   basket.addMenu(lines, all);
   return news;
 }

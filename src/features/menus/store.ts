@@ -11,10 +11,12 @@ const menu = z.object({
   recipeIds: z.array(z.string()).max(MOST_DISHES),
   people: z.int().min(1).max(MAX_PEOPLE),
   portion: z.enum(PORTIONS),
+  /** Food that should not come, and the dishes that were on the menu when somebody said so. */
+  leftOut: z.record(z.string(), z.array(z.string())).catch({}),
 });
 export type Menu = z.infer<typeof menu>;
 
-const EMPTY: Menu = { recipeIds: [], people: 2, portion: 'normal' };
+const EMPTY: Menu = { recipeIds: [], people: 2, portion: 'normal', leftOut: {} };
 
 export function readMenu(text: string | null): Menu {
   try {
@@ -33,5 +35,13 @@ export function toggleDish(id: string) {
   const { recipeIds } = store.get();
   const isIn = recipeIds.includes(id);
   if (!isIn && recipeIds.length >= MOST_DISHES) return;
-  changeMenu({ recipeIds: isIn ? recipeIds.filter((entry) => entry !== id) : [...recipeIds, id] });
+  const next = isIn ? recipeIds.filter((entry) => entry !== id) : [...recipeIds, id];
+  // A new menu starts with everything.
+  changeMenu({ recipeIds: next, ...(next.length === 0 && { leftOut: {} }) });
+}
+
+export function bring(food: string, isWanted: boolean) {
+  const { recipeIds, leftOut } = store.get();
+  const { [food]: _old, ...others } = leftOut;
+  changeMenu({ leftOut: isWanted ? others : { ...others, [food]: recipeIds } });
 }

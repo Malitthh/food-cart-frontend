@@ -3,16 +3,20 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/api/browser';
 import { ApiError } from '@/api/client';
-import type { OwnProduct } from '@/api/schemas';
+import type { Order, OwnProduct } from '@/api/schemas';
 import * as uploads from '@/api/upload';
+import { BasketContents } from '@/features/basket/contents';
+import { BasketProvider } from '@/features/basket/provider';
+import { basket } from '@/features/basket/store';
 import { OfferCard } from '@/features/farm/offer-card';
+import { Bill } from '@/features/orders/bill';
 import * as cut from '@/features/photos/cut';
 import { ProductForm } from '@/features/products/product-form';
 import { ReviewButtons } from '@/features/staff/review-buttons';
 import { mayDelete } from '@/lib/products';
 import { Photo } from '@/ui/photo';
 import { ToastProvider } from '@/ui/toast';
-import { makeOwnProduct } from '../support/make';
+import { makeOrder, makeOwnProduct, makeQuote } from '../support/make';
 
 const router = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
@@ -262,11 +266,43 @@ describe('R5, R10 one form for a farm and for Pipcart', () => {
     });
   });
 
+  const srcIn = (box: Element) => box.querySelector('img')?.getAttribute('src') ?? '';
+
   it('shows the picture from the list when a photo does not load', () => {
     const { container } = render(<Photo image="carrot" photoId="x1" sizes="48px" />);
-    const src = () => container.querySelector('img')?.getAttribute('src') ?? '';
-    expect(src()).toMatch(/\/api\/v1\/photos\/x1$/);
+    expect(srcIn(container)).toMatch(/\/api\/v1\/photos\/x1$/);
     fireEvent.error(container.querySelector('img') as HTMLImageElement);
-    expect(src()).toContain('carrot');
+    expect(srcIn(container)).toContain('carrot');
+  });
+
+  const [line] = makeOrder().items;
+  const ORDER = makeOrder({
+    items: [
+      { ...line, productId: 'p1', name: 'Own', photoId: 'x1' },
+      { ...line, productId: 'p2', name: 'Listed', photoId: null },
+    ] as Order['items'],
+  });
+  const BILL = <Bill order={ORDER} now={new Date('2027-01-01T01:00:00.000Z')} />;
+  const BASKET = (
+    <BasketProvider area={null} isBusiness={false}>
+      <BasketContents />
+    </BasketProvider>
+  );
+
+  it.each([
+    ['the bill of an order', BILL],
+    ['the basket', BASKET],
+  ])('shows it in %s too, and the picture from the list when there is none or it fails', async (_, page) => {
+    basket.empty();
+    for (const { productId } of ORDER.items) basket.set(productId, 1, 450);
+    const items = ORDER.items.map((item) => ({ ...item, offer: null }));
+    vi.spyOn(api, 'quote').mockResolvedValue(makeQuote({ items }));
+    render(page);
+    const row = (name: string) => screen.getByText(name).closest('li') as HTMLElement;
+    await screen.findByText('Own');
+    expect(srcIn(row('Own'))).toMatch(/\/api\/v1\/photos\/x1$/);
+    expect(srcIn(row('Listed'))).toContain('orange');
+    fireEvent.error(row('Own').querySelector('img') as HTMLImageElement);
+    expect(srcIn(row('Own'))).toContain('orange');
   });
 });

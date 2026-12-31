@@ -4,8 +4,11 @@ import { formatMoney } from '@/lib/money';
 type Sums = Pick<MenuBasket, 'goodsCents' | 'costCents' | 'eatingOutCents' | 'savedCents' | 'missing'>;
 export type Comparison = { rows: { name: string; value: string }[]; packs: string };
 
-/** Eating out beside cooking. Nothing at all when we do not know every price: half a comparison is a wrong one. */
-export function compareCosts(sums: Sums): Comparison | null {
+/**
+ * Eating out beside cooking. Nothing at all when we do not know every price: half a comparison is a wrong one.
+ * When somebody leaves food out, the packs in the basket say nothing about the plates any more.
+ */
+export function compareCosts(sums: Sums, isWhole = true): Comparison | null {
   const { goodsCents, costCents, eatingOutCents, savedCents, missing } = sums;
   if (costCents === null || savedCents === null) return null;
   const rows = [
@@ -13,7 +16,7 @@ export function compareCosts(sums: Sums): Comparison | null {
     { name: 'Cooking this yourself', value: formatMoney(costCents) },
   ];
   if (savedCents > 0) rows.push({ name: 'You save', value: formatMoney(savedCents) });
-  return { rows, packs: missing.length > 0 ? '' : packsText(goodsCents, costCents) };
+  return { rows, packs: missing.length > 0 || !isWhole ? '' : packsText(goodsCents, costCents) };
 }
 
 /** The difference between the basket and the plates would look like a mistake without a word about packs. */

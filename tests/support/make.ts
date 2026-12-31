@@ -82,6 +82,7 @@ const makeLine = (change: Partial<OrderLine> = {}): Quote['items'][number] => ({
   name: 'Navel Orange',
   unit: '1 kg',
   image: 'orange',
+  photoId: null,
   farm: { id: 'f1', name: 'Rangeview Orchard' },
   priceCents: 450,
   normalCents: 450,

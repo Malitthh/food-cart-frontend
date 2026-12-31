@@ -63,6 +63,7 @@ function Line({ line, withOffers, limit }: { line: CheckedLine; withOffers: bool
     >
       <Photo
         image={product?.image ?? NO_PICTURE}
+        photoId={product?.photoId}
         sizes="72px"
         className={cx('row-span-2 w-full self-start rounded-md', isGone && 'opacity-75')}
       />

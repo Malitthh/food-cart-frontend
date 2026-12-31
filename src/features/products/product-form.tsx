@@ -31,7 +31,7 @@ function priceLine(who: string, typed: string, percent: number) {
 const foodLine = (food: Food | undefined) =>
   food?.nutrition
     ? `Customers then see ${food.nutrition.kcal ?? '–'} kcal per ${food.nutrition.per} and the rest of the label.`
-    : 'Then our menus can put your product in the basket.';
+    : 'Then our menus can put this product in the basket.';
 
 type Props = {
   product?: OwnProduct;
@@ -158,7 +158,7 @@ export function ProductForm({ product, terms, foods, farm = product?.farm.name, 
         </div>
         <fieldset className="grid gap-5 border-t border-line pt-5 sm:grid-cols-2">
           <legend className="float-left font-head text-heading font-bold sm:col-span-2">
-            Offer for restaurants, if you like
+            Offer for restaurants
           </legend>
           <Field
             name="bulkFrom"
@@ -183,7 +183,7 @@ export function ProductForm({ product, terms, foods, farm = product?.farm.name, 
         </fieldset>
         <fieldset className="grid gap-5 border-t border-line pt-5 sm:grid-cols-2">
           <legend className="float-left font-head text-heading font-bold sm:col-span-2">
-            For our recipes, if you like
+            For our recipes
           </legend>
           <Select
             name="food"

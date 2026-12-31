@@ -1,84 +1,67 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { api } from '@/api/browser';
+import { useState } from 'react';
 import { messageOf } from '@/api/client';
-import type { Meal, MenuBasket, Nutrition, RecipeInList } from '@/api/schemas';
-import { amountText, energyText, kcalText, peopleText, sumOf } from '@/lib/amounts';
+import type { MenuBasket, RecipeInList } from '@/api/schemas';
+import { useBasket } from '@/features/basket/store';
+import { amountText, energyText, kcalText, peopleText } from '@/lib/amounts';
 import { formatMoney } from '@/lib/money';
 import { Button, IconButton } from '@/ui/button';
 import { Notice } from '@/ui/notice';
 import { NutritionTable } from '@/ui/nutrition-table';
 import { Photo } from '@/ui/photo';
+import { type Choice, foodsOf, totalOf } from './choice';
 import { EatingOut } from './eating-out';
 import { putMenuInBasket } from './put-in-basket';
-import { type Menu, toggleDish } from './store';
+import { bring, type Menu, toggleDish } from './store';
+import type { Needs } from './use-needs';
 
-type Answer = { for: string; needs?: MenuBasket; perPerson?: Nutrition; problem?: string };
+const productsText = (count: number) => `${count} ${count === 1 ? 'product' : 'products'}`;
 
-/** Asks what the whole menu needs. Answers for an older menu are thrown away. */
-function useNeeds({ recipeIds, people, portion }: Menu, shelf: string | null) {
-  const [answer, setAnswer] = useState<Answer | null>(null);
-  const [isBusy, setBusy] = useState(false);
-  const key = JSON.stringify({ meals: recipeIds.map((recipeId) => ({ recipeId, people, portion })), shelf });
-  const isEmpty = recipeIds.length === 0;
-  useEffect(() => {
-    if (isEmpty) return;
-    let isCurrent = true;
-    const { meals, shelf: at } = JSON.parse(key) as { meals: Meal[]; shelf: string | null };
-    setBusy(true);
-    Promise.all([
-      api.menuBasket(meals, at),
-      ...meals.map(({ recipeId, ...servings }) => api.recipe(recipeId, servings)),
-    ])
-      .then(([needs, ...recipes]) => ({
-        needs,
-        perPerson: sumOf(recipes.map(({ nutrition }) => nutrition)),
-      }))
-      .catch((error: unknown) => ({ problem: messageOf(error) }))
-      .then((found) => {
-        if (!isCurrent) return;
-        setAnswer({ for: key, ...found });
-        setBusy(false);
-      });
-    return () => {
-      isCurrent = false;
-    };
-  }, [key, isEmpty]);
-  return { ...(isEmpty ? null : answer), isOld: isBusy || answer?.for !== key };
+type ProductProps = { choice: Choice; onChange: (isIn: boolean) => void };
+
+/** Ticked, it comes along. The whole row is the label, so there is one large target. */
+function Product({ choice: { product, quantity, left, unit, isIn }, onChange }: ProductProps) {
+  return (
+    <li>
+      <label className="menu-product">
+        <input type="checkbox" checked={isIn} onChange={(event) => onChange(event.target.checked)} />
+        <Photo
+          image={product.image}
+          photoId={product.photoId}
+          category={product.category}
+          sizes="48px"
+          className="size-12 rounded-sm"
+        />
+        <span className="flex-1 leading-snug">
+          <span className="font-semibold">
+            {quantity} × {product.name}
+          </span>
+          , <span className="whitespace-nowrap">{product.unit}</span>
+          {left > 0 && isIn && (
+            <span className="block text-[0.9375rem] text-ink-soft">{amountText(left, unit)} left over</span>
+          )}
+        </span>
+        <span className="font-semibold tabular-nums">{formatMoney(product.priceCents * quantity)}</span>
+      </label>
+    </li>
+  );
 }
 
-function Needs({ needs, isOld }: { needs: MenuBasket; isOld: boolean }) {
+type NeedsProps = { needs: MenuBasket; choices: Choice[]; isOld: boolean };
+
+function NeedsList({ needs, choices, isOld }: NeedsProps) {
   return (
     <div aria-busy={isOld || undefined} className={isOld ? 'grid gap-5 opacity-60' : 'grid gap-5'}>
       <section aria-labelledby="menu-products">
         <h3 id="menu-products" className="font-bold">
           We bring
         </h3>
+        <p className="text-[0.9375rem] text-ink-soft">Take the tick away from what you have at home.</p>
         <ul className="mt-1 divide-y divide-line">
-          {needs.items.map(({ product, quantity, left, unit }) => (
-            <li key={product.id} className="flex items-center gap-3 py-2.5">
-              <Photo
-                image={product.image}
-                photoId={product.photoId}
-                category={product.category}
-                sizes="48px"
-                className="size-12 rounded-sm"
-              />
-              <p className="flex-1 leading-snug">
-                <span className="font-semibold">
-                  {quantity} × {product.name}
-                </span>
-                , {product.unit}
-                {left > 0 && (
-                  <span className="block text-[0.9375rem] text-ink-soft">
-                    {amountText(left, unit)} left over
-                  </span>
-                )}
-              </p>
-              <p className="font-semibold tabular-nums">{formatMoney(product.priceCents * quantity)}</p>
-            </li>
+          {choices.map((choice) => (
+            <Product key={choice.food} choice={choice} onChange={(isIn) => bring(choice.food, isIn)} />
           ))}
         </ul>
       </section>
@@ -105,18 +88,30 @@ function Needs({ needs, isOld }: { needs: MenuBasket; isOld: boolean }) {
   );
 }
 
-type Props = { menu: Menu; dishes: RecipeInList[]; shelf: string | null };
+type Props = {
+  menu: Menu;
+  dishes: RecipeInList[];
+  shelf: string | null;
+  found: Needs;
+  choices: Choice[];
+};
 
 /** The chosen dishes and everything they need. It asks nothing: one button, and the food is in the basket. */
-export function MenuPanel({ menu, dishes, shelf }: Props) {
-  const { needs, perPerson, problem, isOld } = useNeeds(menu, shelf);
+export function MenuPanel({ menu, dishes, shelf, found, choices }: Props) {
+  const { needs, recipes = [], perPerson, problem, isOld } = found;
+  const inBasket = useBasket();
   const [news, setNews] = useState<{ text: string; isBad: boolean } | null>(null);
   const [isSending, setSending] = useState(false);
   const { people, portion } = menu;
+  const wanted = choices.filter(({ isIn }) => isIn).length;
+  const isPut = inBasket.meals.some(({ recipeId }) => menu.recipeIds.includes(recipeId));
 
   const put = async () => {
     setSending(true);
-    const meals = dishes.map(({ id, name }) => ({ recipeId: id, name, people, portion }));
+    const meals = recipes.map((recipe) => {
+      const { id: recipeId, name } = recipe;
+      return { recipeId, name, people, portion, foods: foodsOf(recipe, choices) };
+    });
     const text = await putMenuInBasket(meals, shelf).then(
       (done) => ({ text: done, isBad: false }),
       (error: unknown) => ({ text: messageOf(error), isBad: true }),
@@ -155,6 +150,13 @@ export function MenuPanel({ menu, dishes, shelf }: Props) {
                   </li>
                 ))}
               </ul>
+              {!isPut && (
+                <p className="-mt-2 text-[0.9375rem] text-ink-soft">
+                  {inBasket.lines.length === 0
+                    ? 'Nothing is in your basket yet.'
+                    : 'This menu is not in your basket yet.'}
+                </p>
+              )}
               {perPerson && (
                 <details className="border-t border-line pt-3">
                   <summary className="font-semibold">
@@ -166,18 +168,20 @@ export function MenuPanel({ menu, dishes, shelf }: Props) {
                 </details>
               )}
               {problem && <Notice>{problem}</Notice>}
-              {needs && <Needs needs={needs} isOld={isOld} />}
-              {needs && !isOld && <EatingOut needs={needs} dishes={dishes} />}
+              {needs && <NeedsList needs={needs} choices={choices} isOld={isOld} />}
+              {needs && !isOld && (
+                <EatingOut needs={needs} dishes={dishes} isWhole={wanted === choices.length} />
+              )}
             </div>
             <div className="mt-4 grid gap-3 border-t border-line pt-4 empty:hidden">
               {needs && needs.items.length > 0 && (
                 <>
                   <p className="flex justify-between text-heading font-bold tabular-nums">
                     <span>Food for {peopleText(people)}</span>
-                    <span>{formatMoney(needs.goodsCents)}</span>
+                    <span>{formatMoney(totalOf(choices))}</span>
                   </p>
-                  <Button busy={isSending} disabled={isOld} onClick={put}>
-                    Put it in the basket
+                  <Button busy={isSending} disabled={isOld || wanted === 0} onClick={put}>
+                    {wanted === 0 ? 'Choose a product' : `Add ${productsText(wanted)} to the basket`}
                   </Button>
                 </>
               )}

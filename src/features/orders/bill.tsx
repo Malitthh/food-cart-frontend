@@ -19,7 +19,7 @@ export function Bill({ order, now }: { order: Order; now: Date }) {
         <ul className="divide-y divide-line">
           {order.items.map((line) => (
             <li key={line.productId} className="flex items-center gap-4 py-3">
-              <Photo image={line.image} sizes="56px" className="size-14 rounded-md" />
+              <Photo image={line.image} photoId={line.photoId} sizes="56px" className="size-14 rounded-md" />
               <p className="flex-1 wrap-anywhere">
                 <span className="font-semibold">{line.name}</span>
                 <span className="block text-[0.9375rem] text-ink-soft tabular-nums">

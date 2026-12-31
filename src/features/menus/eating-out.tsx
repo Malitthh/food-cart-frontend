@@ -1,11 +1,11 @@
 import type { MenuBasket, RecipeInList } from '@/api/schemas';
 import { compareCosts } from './comparison';
 
-type Props = { needs: MenuBasket; dishes: Pick<RecipeInList, 'eatingOut'>[] };
+type Props = { needs: MenuBasket; dishes: Pick<RecipeInList, 'eatingOut'>[]; isWhole?: boolean };
 
 /** What the same meal costs elsewhere. A calm fact with its source, not an advertisement. */
-export function EatingOut({ needs, dishes }: Props) {
-  const comparison = compareCosts(needs);
+export function EatingOut({ needs, dishes, isWhole }: Props) {
+  const comparison = compareCosts(needs, isWhole);
   if (!comparison) return null;
   const sources = [...new Map(dishes.map(({ eatingOut }) => [eatingOut.dish, eatingOut])).values()];
   return (

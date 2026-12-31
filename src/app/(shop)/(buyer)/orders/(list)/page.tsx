@@ -41,7 +41,13 @@ function OrderRow({ order, now }: { order: Order; now: Date }) {
       </div>
       <div className="hidden gap-2 sm:flex">
         {order.items.slice(0, PICTURES_SHOWN).map((line) => (
-          <Photo key={line.productId} image={line.image} sizes="56px" className="size-14 rounded-md" />
+          <Photo
+            key={line.productId}
+            image={line.image}
+            photoId={line.photoId}
+            sizes="56px"
+            className="size-14 rounded-md"
+          />
         ))}
       </div>
     </li>
