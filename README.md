@@ -147,7 +147,7 @@ All of them are unit tests: a rule, a limit, or one part of a screen at a time, 
 - **Parts** in `tests/ui/`: a button is found by its name and used like a person would, and the test reads what the screen says.
 - **The repo itself** in `tests/repo/`: documents, credits for every photo, and colours that can be read.
 
-38 of the tests compare the limits of our forms with the back end. Without `food-cart-backend` next to this repo they are skipped, and `npm test` says so. Clone it as in the quick start, and they run too.
+38 of the tests compare the limits of our forms with the back end. They need `food-cart-backend` next to this repo, with its packages installed. Without it they are skipped, and `npm test` says so. Run `npm run demo` once, as in the quick start, and they run too.
 
 **What they do not prove:** how a page looks, how a screen reader sounds, whether the map loads, and whether the shop and the back end work together from the first click to the door. For that, take the walks above. [The test strategy](docs/TEST-STRATEGY.md) has the risks behind every test.
 
