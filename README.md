@@ -1,8 +1,6 @@
-# Pipcart
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-dark.svg">
-  <img src="public/brand/logo-light.svg" alt="" width="240">
+  <img src="public/brand/logo-light.svg" alt="Pipcart" width="240">
 </picture>
 
 A marketplace for fresh food around Brisbane, Australia. Farms sell, homes and restaurants buy, and Pipcart brings it to the door. This repo is **everything people see**: the shop, and a workplace each for farmers, drivers, the office and the admin.
@@ -20,16 +18,16 @@ A web shop can promise too much. The nearest warehouse is out of strawberries, t
 - **The office** accepts orders, plans runs, watches the shelves of each warehouse, and approves products and photos.
 - **The admin** watches the warehouses, reads the report of the last 30 days, pays the farmers, and decides who has which role.
 
-|                                                                                                                                           |                                                                                                                              |
-| ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| ![A menu of two dishes, with a list of the food to buy](docs/pictures/menu.webp)                                                          | ![A basket that the nearest warehouse cannot fill, with two ways to get it](docs/pictures/ways.webp)                         |
-| Two dishes become one list of packs, and you see what stays in the kitchen.                                                               | Not everything is near? Each way shows its time and price, and you choose.                                                   |
-| ![The page of an orchard, with a large photo and more photos below](docs/pictures/farm.webp)                                              | ![A photo of a farm that waits, with the buttons Accept and Decline](docs/pictures/photos.webp)                              |
-| A farm tells its story with its own photos.                                                                                               | No photo and no product reaches the shop before a person has looked at it.                                                   |
-| ![The orders of the office, sorted by delivery time, each with its next step](docs/pictures/orders.webp)                                  | ![A month of the office, with orders, runs and transfers on each day](docs/pictures/month.webp)                              |
-| The office sees which order needs a hand.                                                                                                 | Orders, runs and transfers, all in one month.                                                                                |
-| ![The four warehouses in a table with their stock, and on a map](docs/pictures/warehouses.webp)                                           | ![Fruit in the shop, in dark colours](docs/pictures/dark.webp)                                                               |
-| The admin sees where a shelf runs low.                                                                                                    | Every page has a dark side.                                                                                                  |
+|                                                                                                          |                                                                                                      |
+| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| ![A menu of two dishes, with a list of the food to buy](docs/pictures/menu.webp)                         | ![A basket that the nearest warehouse cannot fill, with two ways to get it](docs/pictures/ways.webp) |
+| Two dishes become one list of packs, and you see what stays in the kitchen.                              | Not everything is near? Each way shows its time and price, and you choose.                           |
+| ![The page of an orchard, with a large photo and more photos below](docs/pictures/farm.webp)             | ![A photo of a farm that waits, with the buttons Accept and Decline](docs/pictures/photos.webp)      |
+| A farm tells its story with its own photos.                                                              | No photo and no product reaches the shop before a person has looked at it.                           |
+| ![The orders of the office, sorted by delivery time, each with its next step](docs/pictures/orders.webp) | ![A month of the office, with orders, runs and transfers on each day](docs/pictures/month.webp)      |
+| The office sees which order needs a hand.                                                                | Orders, runs and transfers, all in one month.                                                        |
+| ![The four warehouses in a table with their stock, and on a map](docs/pictures/warehouses.webp)          | ![Fruit in the shop, in dark colours](docs/pictures/dark.webp)                                       |
+| The admin sees where a shelf runs low.                                                                   | Every page has a dark side.                                                                          |
 
 All farms, people and prices are made up. Nothing here is really sold. The prices, the stock and the rules live in the [back end](https://github.com/Malitthh/food-cart-backend).
 
