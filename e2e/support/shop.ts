@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import type { Api, BasketItem, Destination } from '@/api/endpoints';
 import type { DeliveryDay, Order, Product } from '@/api/schemas';
 import type { Actor } from './test';
-import { addressAt, expect, type Home } from './test';
+import { addressAt, expect, type Home, test } from './test';
 
 type Staff = { farmer: Actor; employee: Actor };
 type Wish = { stock: Record<string, number>; bulk?: { from: number; farmCents: number } };
@@ -38,13 +38,17 @@ export async function anyProduct(api: Api): Promise<Product> {
   return product;
 }
 
-/** A day far enough away that no other test books it full. */
-export function lateTime(days: DeliveryDay[]) {
-  for (const { day, windows } of days.toReversed()) {
-    const free = windows.find(({ open }) => open);
-    if (free) return { day, window: free.window };
-  }
-  throw new Error('No free delivery time');
+/**
+ * A delivery time has few places. Each worker has a day of its own, or one test takes the last place of another.
+ * Never today: its times close while the tests run.
+ */
+const ownDay = (days: number) => 1 + (test.info().parallelIndex % (days - 1));
+
+function freeTime(days: DeliveryDay[]) {
+  const own = days[ownDay(days.length)];
+  const free = own?.windows.find(({ open }) => open);
+  if (!own || !free) throw new Error('No free delivery time');
+  return { day: own.day, window: free.window };
 }
 
 /** Buys without the screens, for tests that are about what happens after it. */
@@ -56,7 +60,7 @@ export async function buy({ api }: Actor, items: BasketItem[], home: Home): Prom
     items,
     expectedCents: way.totalCents,
     address: addressAt(home),
-    delivery: lateTime(way.days),
+    delivery: freeTime(way.days),
     way: { kind: way.kind, warehouseId: way.warehouse.id, fromId: way.from?.id ?? null },
   };
   return api.placeOrder(order, randomUUID());
@@ -73,9 +77,11 @@ export async function totalOn(button: Locator) {
   return (await button.innerText()).match(/\$[\d.]+/)?.[0] ?? 'no total';
 }
 
-/** Takes the first time that is free, on whichever day that is. */
+/** The first free time on the day of this worker. */
 export async function chooseTime(page: Page) {
   const times = page.getByRole('radiogroup', { name: 'When do we come?' });
+  const days = times.getByRole('tab');
+  await days.nth(ownDay(await days.count())).click();
   await times.getByRole('radio', { disabled: false }).first().check();
 }
 
