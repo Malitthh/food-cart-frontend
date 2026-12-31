@@ -80,6 +80,13 @@ function subscribe(listener: () => void) {
 export const basket = {
   set: (productId: string, quantity: number, seenCents: number) =>
     save(withQuantity(load().lines, productId, quantity, seenCents)),
+  add: (more: BasketLine[]) =>
+    save(
+      more.reduce(
+        (lines, line) => withQuantity(lines, line.productId, line.quantity, line.seenCents),
+        load().lines,
+      ),
+    ),
   empty: () => save([]),
 };
 

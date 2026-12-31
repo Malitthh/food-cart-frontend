@@ -1,10 +1,11 @@
 import type { Order } from '@/api/schemas';
 import { Totals } from '@/features/basket/totals';
+import { timeName } from '@/lib/delivery';
 import { formatMoney } from '@/lib/money';
 import { Photo } from '@/ui/photo';
 
 /** What was bought, at the prices of that day, and where it goes. */
-export function Bill({ order }: { order: Order }) {
+export function Bill({ order, now }: { order: Order; now: Date }) {
   const { address } = order;
   return (
     <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[1.6fr_1fr]">
@@ -32,8 +33,9 @@ export function Bill({ order }: { order: Order }) {
       </section>
       <section aria-labelledby="bill-address">
         <h2 id="bill-address" className="text-heading">
-          Deliver to
+          Delivery
         </h2>
+        <p className="mt-2 font-semibold">{timeName(order.delivery, now)}</p>
         <address className="mt-2 leading-relaxed not-italic">
           {[
             address.name,

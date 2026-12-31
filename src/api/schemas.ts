@@ -8,6 +8,7 @@ export const ORDER_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 
 export const PRODUCT_STATUSES = ['draft', 'approved', 'rejected'] as const;
 export const VEHICLE_TYPES = ['bike', 'van', 'lorry'] as const;
 export const VEHICLE_STATUSES = ['free', 'on-delivery', 'off-road'] as const;
+export const WINDOWS = ['08-11', '11-14', '14-17', '17-20'] as const;
 export const SORTS = ['popular', 'name', 'price', '-price'] as const;
 
 const cents = z.int();
@@ -44,6 +45,7 @@ export const product = z.object({
   image: z.string(),
   status: z.enum(PRODUCT_STATUSES),
   supplier: z.object({ id: z.string(), name: z.string() }),
+  rating: z.object({ average: z.number().nullable(), count }),
 });
 
 /** What the owner and staff see on top: customers never get the cost price. */
@@ -52,6 +54,21 @@ export const ownProduct = product.extend({
   lowStockAt: count,
   sold: count,
   rejectionReason: z.string().nullable(),
+});
+
+export const review = z.object({
+  id: z.string(),
+  stars: z.int().min(1).max(5),
+  text: z.string(),
+  author: z.string(),
+  at: z.iso.datetime(),
+});
+export const ownReview = z.object({ allowed: z.boolean(), review: review.nullable() });
+
+export const deliveryTime = z.object({ day: z.iso.date(), window: z.enum(WINDOWS) });
+export const deliveryDay = z.object({
+  day: z.iso.date(),
+  windows: z.array(z.object({ window: z.enum(WINDOWS), left: count, open: z.boolean() })),
 });
 
 export const orderLine = z.object({
@@ -73,6 +90,7 @@ export const order = z.object({
   deliveryCents: cents,
   totalCents: cents,
   address,
+  delivery: deliveryTime,
   status: z.enum(ORDER_STATUSES),
   vehicle: z.object({ id: z.string(), plate: z.string() }).nullable(),
   history: z.array(
@@ -123,6 +141,9 @@ export type Address = z.infer<typeof address>;
 export type User = z.infer<typeof user>;
 export type Product = z.infer<typeof product>;
 export type OwnProduct = z.infer<typeof ownProduct>;
+export type Review = z.infer<typeof review>;
+export type DeliveryTime = z.infer<typeof deliveryTime>;
+export type DeliveryDay = z.infer<typeof deliveryDay>;
 export type OrderLine = z.infer<typeof orderLine>;
 export type Order = z.infer<typeof order>;
 export type Vehicle = z.infer<typeof vehicle>;

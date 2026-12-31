@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Query, Send } from './client';
-import type { Address, OrderStatus, Role } from './schemas';
+import type { Address, DeliveryTime, OrderStatus, Role } from './schemas';
 import * as shape from './schemas';
 
 /** Opens the `data` envelope that every answer comes in. */
@@ -25,6 +25,7 @@ const quote = z.object({
 export type Quote = z.infer<typeof quote>;
 
 export type BasketItem = { productId: string; quantity: number };
+export type NewOrder = { items: BasketItem[]; address: Address; delivery: DeliveryTime };
 export type StockChange = { change: number; reason: string };
 type Fields = Record<string, unknown>;
 
@@ -44,11 +45,19 @@ export function createApi(send: Send) {
     products: (query: Query) => read(pageOf(shape.product), '/products', query),
     product: (id: string) => read(one(shape.product), `/products/${encodeURIComponent(id)}`),
 
+    reviews: (id: string, query: Query) => read(pageOf(shape.review), `/products/${id}/reviews`, query),
+    ownReview: (id: string) => read(one(shape.ownReview), `/products/${id}/my-review`),
+    writeReview: (id: string, body: Fields) => send('POST', `/products/${id}/reviews`, { body }),
+    favourites: () => read(one(z.array(shape.product)), '/me/favourites'),
+    addFavourite: (id: string) => send('POST', `/me/favourites/${id}`),
+    removeFavourite: (id: string) => send('DELETE', `/me/favourites/${id}`),
+
+    deliveryDays: () => read(one(z.array(shape.deliveryDay)), '/delivery/slots'),
     quote: async (items: BasketItem[]) =>
       one(quote).parse(await send('POST', '/orders/quote', { body: { items } })),
-    placeOrder: async (items: BasketItem[], address: Address, key: string) =>
+    placeOrder: async (order: NewOrder, key: string) =>
       one(shape.order).parse(
-        await send('POST', '/orders', { body: { items, address }, headers: { 'Idempotency-Key': key } }),
+        await send('POST', '/orders', { body: order, headers: { 'Idempotency-Key': key } }),
       ),
     orders: (query: Query) => read(pageOf(shape.order), '/orders', query),
     order: (id: string) => read(one(shape.order), `/orders/${encodeURIComponent(id)}`),

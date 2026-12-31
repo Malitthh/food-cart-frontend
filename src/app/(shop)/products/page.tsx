@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { getApi, getVisitor } from '@/api/server';
+import { canBuy } from '@/features/layout/menu';
 import { FilterBar } from '@/features/shop/filter-bar';
 import { hrefFor } from '@/features/shop/links';
-import { ProductTile } from '@/features/shop/product-tile';
+import { GridPlaceholder, ProductGrid } from '@/features/shop/product-grid';
 import { CATEGORY_NAMES } from '@/lib/labels';
 import { type Filters, type RawParams, readFilters } from '@/lib/params';
 import { ButtonLink } from '@/ui/button';
@@ -19,50 +21,52 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 const PAGE_SIZE = 24;
-const FIRST_SCREEN = 6;
 
-export default async function ProductsPage({ searchParams }: Props) {
-  const filters = readFilters(await searchParams);
+async function Results({ filters }: { filters: Filters }) {
   const [api, visitor] = await Promise.all([getApi(), getVisitor()]);
   const { data, total, page, pageSize } = await api.products({ ...filters, pageSize: PAGE_SIZE });
-  const canBuy = visitor === null || visitor.role === 'customer';
-
+  if (data.length === 0) {
+    return (
+      <Empty
+        icon="search"
+        title="Nothing matches"
+        action={
+          <ButtonLink href="/products" look="line">
+            Show all food
+          </ButtonLink>
+        }
+      >
+        Try a shorter word, or another category.
+      </Empty>
+    );
+  }
   return (
-    <div className="wrap pt-10">
-      <div className="mb-5 flex flex-wrap items-baseline gap-x-4">
-        <h1 className="text-title">{titleOf(filters)}</h1>
-        <p role="status" className="text-ink-soft tabular-nums">
-          {total} {total === 1 ? 'product' : 'products'}
-        </p>
-      </div>
-      <FilterBar filters={filters} />
-      {data.length === 0 ? (
-        <Empty
-          icon="search"
-          title="Nothing matches"
-          action={
-            <ButtonLink href="/products" look="line">
-              Show all food
-            </ButtonLink>
-          }
-        >
-          Try a shorter word, or another category.
-        </Empty>
-      ) : (
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-9 pt-8 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-5">
-          {data.map((product, index) => (
-            <li key={product.id}>
-              <ProductTile product={product} canBuy={canBuy} eager={index < FIRST_SCREEN} />
-            </li>
-          ))}
-        </ul>
-      )}
+    <>
+      <p role="status" className="mb-4 text-ink-soft tabular-nums">
+        {total} {total === 1 ? 'product' : 'products'}
+      </p>
+      <ProductGrid products={data} canBuy={canBuy(visitor?.role)} isFirst />
       <Pager
         page={page}
         pageSize={pageSize}
         total={total}
         hrefOf={(next) => hrefFor(filters, { page: next })}
       />
+    </>
+  );
+}
+
+export default async function ProductsPage({ searchParams }: Props) {
+  const filters = readFilters(await searchParams);
+  return (
+    <div className="wrap pt-8">
+      <h1 className="mb-4 text-title">{titleOf(filters)}</h1>
+      <FilterBar filters={filters} />
+      <div className="pt-6">
+        <Suspense fallback={<GridPlaceholder count={PAGE_SIZE} />}>
+          <Results filters={filters} />
+        </Suspense>
+      </div>
     </div>
   );
 }

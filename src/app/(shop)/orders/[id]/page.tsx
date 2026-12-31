@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getApi, orNotFound, requireRole } from '@/api/server';
 import { Bill } from '@/features/orders/bill';
+import { BuyAgain } from '@/features/orders/buy-again-button';
 import { CancelOrder } from '@/features/orders/cancel-button';
+import { LiveOrder } from '@/features/orders/live-order';
 import { OrderProgress } from '@/features/orders/progress';
 import { formatDay } from '@/lib/dates';
 import type { RawParams } from '@/lib/params';
@@ -16,6 +18,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const { id } = await params;
   await requireRole(['customer'], `/orders/${id}`);
   const order = await orNotFound((await getApi()).order(id));
+  const now = new Date();
   const isNew = (await searchParams).placed === 'yes' && order.status === 'pending';
 
   return (
@@ -37,9 +40,11 @@ export default async function OrderPage({ params, searchParams }: Props) {
           Thank you. Your order is in. Keep the number {order.number} if you want to ask about it.
         </Notice>
       )}
-      <OrderProgress order={order} />
-      <div className="mt-12">
-        <Bill order={order} />
+      <LiveOrder id={order.id} status={order.status} />
+      <OrderProgress order={order} now={now} />
+      <div className="mt-10 grid gap-10">
+        <Bill order={order} now={now} />
+        <BuyAgain items={order.items} />
       </div>
     </div>
   );

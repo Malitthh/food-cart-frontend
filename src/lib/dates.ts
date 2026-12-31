@@ -3,11 +3,17 @@ const timeZone = 'Australia/Brisbane';
 
 const day = new Intl.DateTimeFormat('en-AU', { timeZone, day: 'numeric', month: 'long', year: 'numeric' });
 const shortDay = new Intl.DateTimeFormat('en-AU', { timeZone: 'UTC', day: 'numeric', month: 'short' });
+const weekday = new Intl.DateTimeFormat('en-AU', {
+  timeZone: 'UTC',
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+});
 const moment = new Intl.DateTimeFormat('en-AU', {
   timeZone,
   day: 'numeric',
   month: 'short',
-  hour: '2-digit',
+  hour: 'numeric',
   minute: '2-digit',
 });
 const isoDay = new Intl.DateTimeFormat('en-CA', {
@@ -24,6 +30,10 @@ export const formatMoment = (iso: string) => moment.format(new Date(iso));
 
 /** "2026-01-31" -> "31 Jan". A plain day has no zone, so it is read and printed in UTC. */
 export const formatPlainDay = (plain: string) => shortDay.format(new Date(`${plain}T00:00:00Z`));
+
+/** "2027-01-02" -> "Sat 2 Jan". */
+export const formatWeekday = (plain: string) =>
+  weekday.format(new Date(`${plain}T00:00:00Z`)).replace(',', '');
 
 /** Today in Brisbane, moved by some days, as "2026-01-31". */
 export const plainDay = (now: Date, shift = 0) => isoDay.format(new Date(now.getTime() + shift * DAY_MS));

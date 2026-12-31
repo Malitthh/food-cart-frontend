@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import { BasketProvider } from '@/features/basket/provider';
-import { THEME_SCRIPT } from '@/features/layout/theme-script';
+import { FIRST_PAINT_SCRIPT } from '@/features/layout/first-paint';
 import { BRAND } from '@/lib/brand';
 import { ToastProvider } from '@/ui/toast';
 import '@/styles/globals.css';
@@ -16,6 +16,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#ffffff' },
     { media: '(prefers-color-scheme: dark)', color: '#16181a' },
@@ -28,7 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${yaldevi.variable} ${figtree.variable}`} suppressHydrationWarning>
       <body>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed text of our own, no input in it */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: FIRST_PAINT_SCRIPT }} />
         <a href="#content" className="sr-only z-50 bg-surface p-3 focus:not-sr-only focus:fixed">
           Skip to the content
         </a>

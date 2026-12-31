@@ -5,10 +5,14 @@ import { type RawParams, safeNext } from '@/lib/params';
 export const metadata: Metadata = { title: 'Sign in' };
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<RawParams> }) {
-  const next = safeNext((await searchParams).next);
+  const params = await searchParams;
+  const next = safeNext(params.next);
   return (
     <>
-      <h1 className="mb-8 text-title">Welcome back</h1>
+      <h1 className="text-title">Welcome back</h1>
+      <p className="mt-2 mb-8 text-ink-soft empty:mb-0">
+        {params.why === 'favourite' && 'Sign in to keep your favourites. We bring you back to the product.'}
+      </p>
       <SignInForm next={next} />
     </>
   );

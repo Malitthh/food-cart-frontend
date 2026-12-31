@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { deliveryTime } from '@/api/schemas';
 import { parseMoney } from './money';
 
 // The same limits as the back end, so most mistakes are caught before anything is sent.
@@ -37,7 +38,13 @@ export const REASON_LENGTH = { min: 3, max: 200 };
 export const signInForm = z.object({ email, password: z.string().min(1, 'Enter your password') });
 export const signUpForm = z.object({ name, email, password: newPassword });
 
-export const addressForm = z.object({
+/** One radio button carries a whole time, like "2027-01-02 08-11". */
+const delivery = z
+  .string('Choose a delivery time')
+  .transform((value) => ({ day: value.slice(0, 10), window: value.slice(11) }))
+  .pipe(deliveryTime);
+
+const address = z.object({
   name,
   phone,
   line1: text('the street and number', 3, 100),
@@ -48,6 +55,10 @@ export const addressForm = z.object({
     .trim()
     .regex(/^\d{4}$/, 'Enter the 4 digits of the postcode'),
 });
+
+export const checkoutForm = address
+  .extend({ delivery })
+  .transform(({ delivery, ...address }) => ({ delivery, address }));
 
 export const profileForm = z.object({ name, phone: phoneOrEmpty });
 
@@ -71,6 +82,12 @@ export const productForm = z.object({
   image: z.string().min(1, 'Choose a picture'),
 });
 export const newProductForm = productForm.extend({ stock: wholeNumber(MAX_STOCK) });
+
+export const REVIEW_LENGTH = 500;
+export const reviewForm = z.object({
+  stars: z.coerce.number('Choose the number of stars').int().min(1).max(5),
+  text: z.string().trim().max(REVIEW_LENGTH, `Use at most ${REVIEW_LENGTH} letters`),
+});
 
 const reason = text('a reason', REASON_LENGTH.min, REASON_LENGTH.max);
 export const reasonForm = z.object({ reason });

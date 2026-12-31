@@ -33,7 +33,7 @@ export default async function StaffOrderPage({ params }: { params: Promise<{ id:
           <MoveOrder order={order} freeVehicles={vehicles.data} />
         </div>
       </div>
-      <Bill order={order} />
+      <Bill order={order} now={new Date()} />
       <section aria-labelledby="history" className="mt-12 max-w-2xl">
         <h2 id="history" className="mb-2 text-heading">
           What happened

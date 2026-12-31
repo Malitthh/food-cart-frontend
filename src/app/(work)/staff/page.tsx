@@ -7,14 +7,14 @@ import { ORDER_STATUSES, type Order, type Vehicle } from '@/api/schemas';
 import { getApi, requireRole } from '@/api/server';
 import { MoveOrder } from '@/features/staff/move-order';
 import { formatMoment, formatWait } from '@/lib/dates';
+import { compareTimes, dayName, timeName } from '@/lib/delivery';
 import { ORDER_NAMES } from '@/lib/labels';
 import { formatMoney } from '@/lib/money';
-import { oneOf, pageParam, type RawParams, textParam } from '@/lib/params';
+import { dayParam, oneOf, pageParam, type RawParams, textParam } from '@/lib/params';
 import { Empty } from '@/ui/empty';
 import { FilterLinks } from '@/ui/filter-links';
 import { Pager } from '@/ui/pager';
 import { SearchForm } from '@/ui/search-form';
-import { OrderTag } from '@/ui/tag';
 
 export const metadata: Metadata = { title: 'Orders' };
 
@@ -23,10 +23,10 @@ const OPEN = ['pending', 'processing', 'shipped'];
 /** When the order got into its state. That is how long it waits for us. */
 const sinceOf = (order: Order) => order.history.at(-1)?.at ?? order.createdAt;
 
-/** Open orders fit on one list, and the one that waits longest is the next job. The back end sorts the other way. */
+/** Open orders fit on one list, and the one that is due first is the next job. The back end sorts by newest. */
 async function waitingOrders(api: Api, query: Query) {
   const data = await allPages((page) => api.staffOrders({ ...query, ...page }));
-  data.sort((a, b) => sinceOf(a).localeCompare(sinceOf(b)));
+  data.sort((a, b) => compareTimes(a.delivery, b.delivery) || sinceOf(a).localeCompare(sinceOf(b)));
   return { data, page: 1, pageSize: data.length || 1, total: data.length };
 }
 
@@ -45,8 +45,15 @@ function OrderRow({ order, freeVehicles, now }: { order: Order; freeVehicles: Ve
           {formatMoment(order.createdAt)}
         </span>
       </th>
-      <td data-label="Waiting" className="font-semibold tabular-nums">
-        {OPEN.includes(order.status) ? formatWait(sinceOf(order), now) : <OrderTag status={order.status} />}
+      <td data-label="Due" className="tabular-nums">
+        <span>
+          <span className="font-semibold">{timeName(order.delivery, now)}</span>
+          {OPEN.includes(order.status) && (
+            <span className="block text-[0.875rem] text-ink-soft">
+              waits {formatWait(sinceOf(order), now)}
+            </span>
+          )}
+        </span>
       </td>
       <td data-label="To pack">
         <ul className="max-w-md text-[0.9375rem] tabular-nums">
@@ -85,17 +92,19 @@ export default async function StaffOrdersPage({ searchParams }: { searchParams: 
   const params = await searchParams;
   const q = textParam(params.q);
   const status = oneOf(ORDER_STATUSES, params.status) ?? 'pending';
+  const day = dayParam(params.day);
   const api = await getApi();
-  const [orders, summary, vehicles] = await Promise.all([
+  const [orders, summary, vehicles, days] = await Promise.all([
     OPEN.includes(status)
-      ? waitingOrders(api, { q, status })
-      : api.staffOrders({ q, status, page: pageParam(params.page) }),
+      ? waitingOrders(api, { q, status, day })
+      : api.staffOrders({ q, status, day, page: pageParam(params.page) }),
     api.summary(),
     api.vehicles({ status: 'free' }),
+    api.deliveryDays(),
   ]);
   const counts = { ...summary, delivered: undefined, cancelled: undefined };
   const hrefOf = (change: Record<string, string | number | undefined>) =>
-    `/staff${toQuery({ q, status, ...change })}`;
+    `/staff${toQuery({ q, status, day, ...change })}`;
   const now = new Date();
 
   return (
@@ -111,11 +120,26 @@ export default async function StaffOrdersPage({ searchParams }: { searchParams: 
             isActive: status === entry,
           }))}
         />
-        <SearchForm action="/staff" label="Order number or customer" value={q} keep={{ status }} />
+        <SearchForm action="/staff" label="Order number or customer" value={q} keep={{ status, day }} />
+      </div>
+      <div className="mb-4">
+        <FilterLinks
+          label="Day of delivery"
+          entries={[
+            { label: 'All days', href: hrefOf({ day: undefined }), isActive: day === undefined },
+            ...days.map((entry) => ({
+              label: dayName(entry.day, now),
+              href: hrefOf({ day: entry.day }),
+              isActive: day === entry.day,
+            })),
+          ]}
+        />
       </div>
       {orders.data.length === 0 ? (
         <Empty icon="receipt" title={`Nothing is ${ORDER_NAMES[status].toLowerCase()}`}>
-          {q ? 'Try another number or name.' : 'New orders show up when you open this page again.'}
+          {q || day
+            ? 'Try another day, number or name.'
+            : 'New orders show up when you open this page again.'}
         </Empty>
       ) : (
         <table className="stack-table align-rows">
@@ -123,7 +147,7 @@ export default async function StaffOrdersPage({ searchParams }: { searchParams: 
           <thead>
             <tr>
               <th scope="col">Order</th>
-              <th scope="col">{OPEN.includes(status) ? 'Waiting' : 'State'}</th>
+              <th scope="col">Due</th>
               <th scope="col">To pack</th>
               <th scope="col">Deliver to</th>
               <th scope="col" className="num">

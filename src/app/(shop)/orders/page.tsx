@@ -5,6 +5,7 @@ import { getApi, requireRole } from '@/api/server';
 import { StepLine } from '@/features/orders/step-line';
 import { stepOf, WORDS } from '@/features/orders/steps';
 import { formatDay } from '@/lib/dates';
+import { timeInSentence } from '@/lib/delivery';
 import { formatMoney } from '@/lib/money';
 import { pageParam, type RawParams } from '@/lib/params';
 import { ButtonLink } from '@/ui/button';
@@ -16,7 +17,8 @@ export const metadata: Metadata = { title: 'My orders' };
 
 const PICTURES_SHOWN = 4;
 
-function OrderRow({ order }: { order: Order }) {
+function OrderRow({ order, now }: { order: Order; now: Date }) {
+  const isOpen = order.status !== 'delivered' && order.status !== 'cancelled';
   const names = order.items.map((line) => line.name).join(', ');
   return (
     <li className="relative grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-1 py-5">
@@ -28,7 +30,10 @@ function OrderRow({ order }: { order: Order }) {
           </Link>
         </h2>
         <p className="text-ink-soft tabular-nums">
-          {order.number}, {formatDay(order.createdAt)}, {formatMoney(order.totalCents)}
+          {order.number}, {formatMoney(order.totalCents)},{' '}
+          {isOpen
+            ? `comes ${timeInSentence(order.delivery, now)}`
+            : `ordered on ${formatDay(order.createdAt)}`}
         </p>
         <p className="truncate text-[0.9375rem] text-ink-soft">{names}</p>
       </div>
@@ -46,8 +51,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const { data, page, pageSize, total } = await (await getApi()).orders({
     page: pageParam((await searchParams).page),
   });
+  const now = new Date();
   return (
-    <div className="wrap max-w-5xl pt-10">
+    <div className="wrap max-w-5xl pt-8">
       <h1 className="mb-3 text-title">My orders</h1>
       {data.length === 0 ? (
         <Empty
@@ -60,7 +66,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       ) : (
         <ul className="divide-y divide-line">
           {data.map((order) => (
-            <OrderRow key={order.id} order={order} />
+            <OrderRow key={order.id} order={order} now={now} />
           ))}
         </ul>
       )}

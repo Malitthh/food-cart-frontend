@@ -5,14 +5,16 @@ import { cx } from '@/lib/cx';
 import { formatMoney } from '@/lib/money';
 import { NO_PICTURE } from '@/lib/pictures';
 import { Button, ButtonLink } from '@/ui/button';
+import { changeSmoothly } from '@/ui/change-smoothly';
 import { Empty } from '@/ui/empty';
 import { Icon } from '@/ui/icon';
 import { Photo } from '@/ui/photo';
+import { RollingNumber } from '@/ui/rolling-number';
 import { type CheckedLine, stopsTheOrder, type Trouble } from './check';
 import { useBasketState } from './provider';
 import { Stepper } from './stepper';
 import { basket } from './store';
-import { Totals } from './totals';
+import { FreeDelivery, Totals } from './totals';
 
 function explain(trouble: Trouble): string {
   switch (trouble.kind) {
@@ -30,11 +32,19 @@ function explain(trouble: Trouble): string {
 function Line({ line }: { line: CheckedLine }) {
   const { productId, product, quantity, trouble } = line;
   const name = product?.name ?? 'This product';
-  const setQuantity = (next: number) => basket.set(productId, next, product?.priceCents ?? 0);
+  const setQuantity = (next: number) => {
+    const change = () => basket.set(productId, next, product?.priceCents ?? 0);
+    // A row that leaves makes the others move up, so the eye can follow them.
+    if (next === 0) changeSmoothly(change);
+    else change();
+  };
   const isGone = trouble?.kind === 'gone' || trouble?.kind === 'sold-out';
 
   return (
-    <li className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-x-4 gap-y-2 py-4">
+    <li
+      className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-x-4 gap-y-2 py-4"
+      style={{ viewTransitionName: `line-${productId}` }}
+    >
       <Photo
         image={product?.image ?? NO_PICTURE}
         sizes="72px"
@@ -49,7 +59,9 @@ function Line({ line }: { line: CheckedLine }) {
         </p>
       </div>
       <p className="self-start font-semibold tabular-nums">
-        {product && !isGone && formatMoney(product.lineCents)}
+        {product && !isGone && (
+          <RollingNumber value={product.lineCents}>{formatMoney(product.lineCents)}</RollingNumber>
+        )}
       </p>
       <div className="col-span-2 flex flex-wrap items-center gap-3">
         {isGone ? (
@@ -132,6 +144,7 @@ export function BasketContents({ onLeave }: { onLeave?: () => void }) {
         ))}
       </ul>
       <div className="grid gap-4 border-t border-line bg-surface-low p-6">
+        <FreeDelivery goodsCents={checked.quote.goodsCents} />
         <Totals amounts={checked.quote} isOld={isChecking} />
         {isStopped ? (
           <p className="font-medium text-error" role="status">
