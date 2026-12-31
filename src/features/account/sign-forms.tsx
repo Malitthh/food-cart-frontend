@@ -1,12 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { api } from '@/api/browser';
 import { homeOf } from '@/features/layout/menu';
-import { SIGN_UP_AS, signInForm, signUpForm } from '@/lib/forms';
+import { PASSWORD_HINT, SIGN_UP_AS, signInForm, signUpForm } from '@/lib/forms';
 import { Button } from '@/ui/button';
-import { Field } from '@/ui/field';
+import { Field, PasswordField } from '@/ui/field';
 import { Notice } from '@/ui/notice';
 import { useSubmit } from '@/ui/use-submit';
 
@@ -15,30 +14,27 @@ type Props = { next: string | undefined };
 const withNext = (path: string, next: string | undefined) =>
   next ? `${path}?next=${encodeURIComponent(next)}` : path;
 
-function useArrival(next: string | undefined) {
-  const router = useRouter();
-  return async () => {
-    const { role } = await api.me();
-    router.replace(next ?? homeOf(role));
-    // The header was drawn for a guest. This draws it again for the person who just came in.
-    router.refresh();
-  };
+/**
+ * Takes a person who has just signed in to the page they wanted, or to the start page of their role.
+ * A full page load, because the router still remembers which pages were closed to the guest.
+ */
+export async function arrive(next: string | undefined) {
+  const { role } = await api.me();
+  window.location.replace(next ?? homeOf(role));
 }
 
 export function SignInForm({ next }: Props) {
-  const arrive = useArrival(next);
   const { errors, problem, isBusy, form } = useSubmit(signInForm, async (values) => {
     await api.signIn(values);
-    await arrive();
+    await arrive(next);
   });
   return (
     <form {...form} className="grid gap-5">
       {problem && <Notice>{problem}</Notice>}
       <Field name="email" label="Email" type="email" autoComplete="username" error={errors.email} />
-      <Field
+      <PasswordField
         name="password"
         label="Password"
-        type="password"
         autoComplete="current-password"
         error={errors.password}
       />
@@ -63,10 +59,9 @@ const CHOICES: Record<As, { title: string; text: string }> = {
 };
 
 export function SignUpForm({ next, as }: Props & { as: As }) {
-  const arrive = useArrival(next);
   const { errors, problem, isBusy, form } = useSubmit(signUpForm, async (values) => {
     await api.signUp(values);
-    await arrive();
+    await arrive(next);
   });
   return (
     <form {...form} className="grid gap-5">
@@ -85,12 +80,11 @@ export function SignUpForm({ next, as }: Props & { as: As }) {
       </fieldset>
       <Field name="name" label="Your name" autoComplete="name" error={errors.name} />
       <Field name="email" label="Email" type="email" autoComplete="username" error={errors.email} />
-      <Field
+      <PasswordField
         name="password"
         label="Password"
-        type="password"
         autoComplete="new-password"
-        hint="At least 8 characters."
+        hint={PASSWORD_HINT}
         error={errors.password}
       />
       <Button type="submit" busy={isBusy}>

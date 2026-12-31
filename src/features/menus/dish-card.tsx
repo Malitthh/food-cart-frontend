@@ -8,19 +8,20 @@ import { Icon } from '@/ui/icon';
 import { Photo } from '@/ui/photo';
 import { toggleDish, useMenu } from './store';
 
-/** The choice is a pressed button, so a screen reader hears "Pumpkin soup, on my menu, pressed". */
+/** In a list of dishes the button also says which one it is: "Add to menu, pumpkin soup". */
 export function DishButton({ dish, large }: { dish: Pick<RecipeInList, 'id' | 'name'>; large?: boolean }) {
   const isIn = useMenu().recipeIds.includes(dish.id);
+  const text = isIn ? 'On your menu' : 'Add to menu';
   return (
     <button
       type="button"
       aria-pressed={isIn}
-      aria-label={large ? undefined : `${dish.name}, on my menu`}
+      aria-label={large ? undefined : `${text}, ${dish.name}`}
       onClick={() => toggleDish(dish.id)}
       className={`btn state ${isIn ? 'btn-soft' : 'btn-filled'} ${large ? '' : 'btn-small'}`}
     >
       <Icon name={isIn ? 'check' : 'add'} size={20} />
-      {isIn ? 'On your menu' : 'Add to menu'}
+      {text}
     </button>
   );
 }

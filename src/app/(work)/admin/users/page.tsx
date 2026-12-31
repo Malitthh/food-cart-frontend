@@ -3,13 +3,14 @@ import { toQuery } from '@/api/client';
 import { ROLES } from '@/api/schemas';
 import { getApi, requireRole } from '@/api/server';
 import { AddUser, UserButtons } from '@/features/admin/user-buttons';
+import { PeopleSearch } from '@/features/staff/people-form';
+import { searchedPerson } from '@/features/staff/people-search';
 import { formatDay } from '@/lib/dates';
 import { ROLE_NAMES } from '@/lib/labels';
-import { oneOf, pageParam, type RawParams, textParam } from '@/lib/params';
+import { oneOf, pageParam, type RawParams } from '@/lib/params';
 import { Empty } from '@/ui/empty';
 import { FilterLinks } from '@/ui/filter-links';
 import { Pager } from '@/ui/pager';
-import { SearchForm } from '@/ui/search-form';
 import { Tag } from '@/ui/tag';
 
 export const metadata: Metadata = { title: 'Users and roles' };
@@ -17,11 +18,11 @@ export const metadata: Metadata = { title: 'Users and roles' };
 export default async function UsersPage({ searchParams }: { searchParams: Promise<RawParams> }) {
   const visitor = await requireRole(['admin']);
   const params = await searchParams;
-  const q = textParam(params.q);
+  const q = await searchedPerson(params);
   const role = oneOf(ROLES, params.role);
   const users = await (await getApi()).users({ q, role, page: pageParam(params.page), pageSize: 24 });
   const hrefOf = (change: Record<string, string | number | undefined>) =>
-    `/admin/users${toQuery({ q, role, ...change })}`;
+    `/admin/users${toQuery({ role, found: q && 'yes', ...change })}`;
 
   return (
     <>
@@ -41,7 +42,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
             })),
           ]}
         />
-        <SearchForm action="/admin/users" label="Name or email" value={q} keep={{ role }} />
+        <PeopleSearch list="/admin/users" label="Name or email" value={q} keep={{ role }} />
       </div>
       {users.data.length === 0 ? (
         <Empty icon="users" title="Nobody found">

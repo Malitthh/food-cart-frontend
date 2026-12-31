@@ -25,7 +25,7 @@ export function Hero() {
           your door
         </h1>
         <p className="mt-2.5 max-w-sm text-[1.0625rem] leading-snug md:mt-4 md:text-[1.1875rem]">
-          Pick your fruit and vegetables, choose a time, and we bring them.
+          Fruit, fish, meat, spices, or a whole menu. Choose a time, and we bring it.
         </p>
         <NextDelivery className="mt-2 font-semibold min-[100rem]:hidden" />
         <ButtonLink href="/products" look="accent" className="mt-4.5 min-h-13 px-7 md:mt-6.5">

@@ -26,6 +26,7 @@ export function readMenu(text: string | null): Menu {
 
 const store = createLocalStore('shop.menu', readMenu);
 export const useMenu = store.use;
+export const forgetMenu = store.clear;
 export const changeMenu = (change: Partial<Menu>) => store.set({ ...store.get(), ...change });
 
 export function toggleDish(id: string) {

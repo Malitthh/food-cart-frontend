@@ -14,7 +14,7 @@ export function Bill({ order, now }: { order: Order; now: Date }) {
     <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[1.6fr_1fr]">
       <section aria-labelledby="bill-items">
         <h2 id="bill-items" className="text-heading">
-          What you ordered
+          What is in it
         </h2>
         <ul className="divide-y divide-line">
           {order.items.map((line) => (
@@ -32,7 +32,7 @@ export function Bill({ order, now }: { order: Order; now: Date }) {
         </ul>
         {order.meals.length > 0 && (
           <p className="border-t border-line py-4">
-            Your recipes:{' '}
+            Recipes for it:{' '}
             {order.meals.map(({ recipeId, name, people, portion }, index) => (
               <Fragment key={recipeId}>
                 {index > 0 && ', '}

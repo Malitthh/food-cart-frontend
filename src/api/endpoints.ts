@@ -37,11 +37,13 @@ export function createApi(send: Send) {
     saveProfile: (body: Fields) => send('PATCH', '/me', { body }),
     savePlus: (active: boolean) => send('PUT', '/me/plus', { body: { active } }),
     changePassword: (body: Fields) => send('POST', '/me/password', { body }),
+    closeAccount: (body: Fields) => send('POST', '/me/close', { body }),
 
     products: (query: Query) => read(pageOf(shape.product), '/products', query),
     product: (id: string, query: Query = {}) =>
       read(one(shape.product), `/products/${encodeURIComponent(id)}`, query),
     prices: () => read(one(shape.prices), '/prices'),
+    terms: () => read(one(shape.terms), '/terms'),
     places: (q: string) => read(one(z.array(shape.place)), '/places', { q }),
     warehouses: () => read(one(z.array(shape.warehouse)), '/warehouses'),
     nearest: ({ city, postalCode }: Destination) =>

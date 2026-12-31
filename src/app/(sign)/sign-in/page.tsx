@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { demoAccounts } from '@/features/account/demo';
+import { DemoList } from '@/features/account/demo-list';
 import { SignInForm } from '@/features/account/sign-forms';
 import { type RawParams, safeNext } from '@/lib/params';
 
@@ -7,6 +9,7 @@ export const metadata: Metadata = { title: 'Sign in' };
 export default async function SignInPage({ searchParams }: { searchParams: Promise<RawParams> }) {
   const params = await searchParams;
   const next = safeNext(params.next);
+  const accounts = demoAccounts();
   return (
     <>
       <h1 className="text-title">Welcome back</h1>
@@ -14,6 +17,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         {params.why === 'favourite' && 'Sign in to keep your favourites. We bring you back to the product.'}
       </p>
       <SignInForm next={next} />
+      {accounts.length > 0 && <DemoList accounts={accounts} next={next} />}
     </>
   );
 }

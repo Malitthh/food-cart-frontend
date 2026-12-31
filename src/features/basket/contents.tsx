@@ -28,7 +28,7 @@ function explain(trouble: Trouble): string {
     case 'sold-out':
       return 'Sold out. Remove it to continue.';
     case 'too-many':
-      return `Only ${trouble.available} left.`;
+      return `You can have up to ${trouble.available} today.`;
     case 'apart':
       return 'No warehouse has this together with the rest. Order it on its own.';
     case 'price-changed':

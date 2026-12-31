@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { ROLES } from '@/api/schemas';
 import { getApi, requireRole } from '@/api/server';
 import { AddressForm, PasswordForm, ProfileForm } from '@/features/account/account-forms';
+import { CloseAccount } from '@/features/account/close-account';
 import { PlusCard } from '@/features/account/plus-card';
 import { canBuy } from '@/features/layout/menu';
 
@@ -30,6 +31,11 @@ export default async function AccountPage() {
         {canBuy(role) && <AddressForm user={{ name, phone, address }} />}
         {prices && <PlusCard plus={plus} prices={prices} />}
       </div>
+      {canBuy(role) && (
+        <div className="mt-14">
+          <CloseAccount />
+        </div>
+      )}
     </div>
   );
 }

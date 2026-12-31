@@ -48,10 +48,17 @@ export function filtersToQuery(filters: Filters, change: Partial<Filters> = {}) 
   };
 }
 
-/** Where to go after signing in. Only a path of this shop, or a link could send people to a false copy. */
+const HERE = 'http://here.invalid';
+
+/**
+ * Where to go after signing in. Only a path of this shop, or a link could send people to a false copy.
+ * The parser of the browser reads it, so tricks like "/\\evil" and "/..//evil" mean here what they mean there.
+ */
 export function safeNext(value: RawParams[string]): string | undefined {
-  const path = textParam(value, 200);
-  return /^\/(?![/\\])[\w\-/?=&.%]*$/.test(path) ? path : undefined;
+  const text = textParam(value, 200);
+  if (!text.startsWith('/') || !URL.canParse(text, HERE)) return undefined;
+  const { origin, pathname, search } = new URL(text, HERE);
+  return origin === HERE && !pathname.startsWith('//') ? pathname + search : undefined;
 }
 
 /** A day like "2026-01-31" from an address, or nothing when it is not a real day. */

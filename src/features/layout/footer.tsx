@@ -11,7 +11,8 @@ export async function Footer() {
       <div className="wrap grid gap-x-12 gap-y-6 py-10 text-[0.9375rem] sm:grid-cols-[1fr_auto]">
         <p className="max-w-prose text-ink-soft">
           {prices &&
-            `Delivery starts at ${formatMoney(prices.startCents)} and is free near our warehouses from ${formatMoney(prices.freeFromCents)} of goods. `}
+            `Delivery starts at ${formatMoney(prices.startCents)} and is free near our warehouses ` +
+              `from ${formatMoney(prices.freeFromCents)} of goods. `}
           You pay in cash at your door. {BRAND} is a practice project: nothing here is really sold.
         </p>
         <nav aria-label="About the shop">

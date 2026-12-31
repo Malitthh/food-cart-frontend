@@ -20,5 +20,6 @@ export function compareCosts(sums: Sums): Comparison | null {
 function packsText(goodsCents: number, costCents: number): string {
   const stays = goodsCents - costCents;
   if (stays <= 0) return '';
-  return `You pay ${formatMoney(goodsCents)} today, because packs hold more than one meal. ${formatMoney(stays)} of it stays in your kitchen.`;
+  const today = `You pay ${formatMoney(goodsCents)} today, because packs hold more than one meal.`;
+  return `${today} ${formatMoney(stays)} of it stays in your kitchen.`;
 }

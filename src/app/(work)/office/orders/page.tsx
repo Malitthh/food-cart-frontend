@@ -6,17 +6,18 @@ import { allPages } from '@/api/pages';
 import { ORDER_STATUSES, type Order } from '@/api/schemas';
 import { getApi } from '@/api/server';
 import { AcceptOrder } from '@/features/staff/order-buttons';
+import { PeopleSearch } from '@/features/staff/people-form';
+import { searchedPerson } from '@/features/staff/people-search';
 import { WarehouseLinks, warehouseParam } from '@/features/staff/warehouse-links';
 import { formatMoment, formatWait, plainDay } from '@/lib/dates';
 import { compareTimes, dayName, timeName } from '@/lib/delivery';
 import { ORDER_NAMES } from '@/lib/labels';
 import { formatMoney } from '@/lib/money';
-import { dayParam, oneOf, pageParam, type RawParams, textParam } from '@/lib/params';
+import { dayParam, oneOf, pageParam, type RawParams } from '@/lib/params';
 import { ButtonLink } from '@/ui/button';
 import { Empty } from '@/ui/empty';
 import { FilterLinks } from '@/ui/filter-links';
 import { Pager } from '@/ui/pager';
-import { SearchForm } from '@/ui/search-form';
 
 export const metadata: Metadata = { title: 'Orders' };
 
@@ -116,7 +117,7 @@ function OrderRow({ order, now }: { order: Order; now: Date }) {
 
 export default async function StaffOrdersPage({ searchParams }: { searchParams: Promise<RawParams> }) {
   const params = await searchParams;
-  const q = textParam(params.q);
+  const q = await searchedPerson(params);
   const status = oneOf(ORDER_STATUSES, params.status) ?? 'pending';
   const day = dayParam(params.day);
   const warehouseId = warehouseParam(params);
@@ -130,7 +131,7 @@ export default async function StaffOrdersPage({ searchParams }: { searchParams: 
   ]);
   const counts = { ...summary, delivered: undefined, cancelled: undefined };
   const hrefOf = (change: Record<string, string | number | undefined>) =>
-    `/office/orders${toQuery({ q, status, day, warehouseId, ...change })}`;
+    `/office/orders${toQuery({ status, day, warehouseId, found: q && 'yes', ...change })}`;
   const now = new Date();
   const days = Array.from({ length: DAYS_AHEAD }, (_, index) => plainDay(now, index));
 
@@ -147,8 +148,8 @@ export default async function StaffOrdersPage({ searchParams }: { searchParams: 
             isActive: status === entry,
           }))}
         />
-        <SearchForm
-          action="/office/orders"
+        <PeopleSearch
+          list="/office/orders"
           label="Order number or customer"
           value={q}
           keep={{ status, day, warehouseId }}

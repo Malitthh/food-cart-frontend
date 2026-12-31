@@ -59,7 +59,7 @@ export default async function RecipePage(props: Props) {
           Menus
         </Link>
       </p>
-      <div className="mt-4 grid gap-x-14 gap-y-6 md:grid-cols-[1fr_1.3fr]">
+      <div className="mt-4 grid gap-x-14 gap-y-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <Photo
           image={image}
           shape="dish"
@@ -83,7 +83,7 @@ export default async function RecipePage(props: Props) {
           </div>
         </div>
       </div>
-      <div className="mt-12 grid items-start gap-x-14 gap-y-10 md:grid-cols-[1fr_1.3fr]">
+      <div className="mt-12 grid items-start gap-x-14 gap-y-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <div className="grid gap-8">
           <section aria-labelledby="food">
             <h2 id="food" className="mb-3 text-heading">

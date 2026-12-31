@@ -132,6 +132,7 @@ export const meal = z.object({
 export const deliveryTime = z.object({ day: z.iso.date(), window: z.enum(WINDOWS) });
 export const deliveryDay = z.object({
   day: z.iso.date(),
+  /** `left` stops at 3, which means "3 or more". */
   windows: z.array(z.object({ window: z.enum(WINDOWS), left: count, open: z.boolean() })),
 });
 
@@ -177,7 +178,8 @@ export const order = z.object({
     z.object({
       status: z.enum(ORDER_STATUSES),
       at: z.iso.datetime(),
-      by: z.object({ name: z.string(), role: z.enum(ROLES) }),
+      /** Buyers do not learn the names of our staff. */
+      by: z.object({ name: z.string().nullable(), role: z.enum(ROLES) }),
     }),
   ),
   createdAt: z.iso.datetime(),
@@ -218,9 +220,8 @@ export const quote = z.object({
   ways: z.array(way),
 });
 
+/** What everybody may know about our prices. */
 export const prices = z.object({
-  sharePercent: z.number(),
-  bulkSharePercent: z.number(),
   startCents: cents,
   startKm: count,
   kmCents: cents,
@@ -228,6 +229,11 @@ export const prices = z.object({
   freeKm: count,
   plus: z.object({ cents, days: count, freeFromCents: cents }),
   transfer: z.object({ startCents: cents, kmCents: cents }),
+});
+/** What we agree with farmers. Only farmers and admins get it, so no page of the shop may show it. */
+export const terms = z.object({
+  sharePercent: z.number(),
+  bulkSharePercent: z.number(),
   bonus: z.object({ percent: z.number(), aboveCents: cents }),
 });
 
@@ -299,13 +305,15 @@ export const openPayout = z.object({ farm: named, unpaidCents: cents, orders: co
 
 const stop = z.object({
   kind: z.enum(['warehouse', 'home']),
-  name: z.string(),
-  phone: z.string(),
-  line1: z.string(),
-  line2: z.string(),
+  // After the run the driver no longer sees who lives where.
+  name: z.string().nullable(),
+  phone: z.string().nullable(),
+  line1: z.string().nullable(),
+  line2: z.string().nullable(),
   city: z.string(),
   postalCode: z.string(),
-  ...point,
+  lat: z.number().nullable(),
+  lng: z.number().nullable(),
   orders: z.array(
     z.object({
       id: z.string(),
@@ -439,6 +447,7 @@ export type Member = z.infer<typeof member>;
 export type Way = z.infer<typeof way>;
 export type Quote = z.infer<typeof quote>;
 export type Prices = z.infer<typeof prices>;
+export type Terms = z.infer<typeof terms>;
 export type Warehouse = z.infer<typeof warehouse>;
 export type WatchedWarehouse = z.infer<typeof watchedWarehouse>;
 export type Nearest = z.infer<typeof nearest>;

@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { api } from '@/api/browser';
-import { CATEGORIES, type Food, type OwnProduct, type Prices } from '@/api/schemas';
+import { CATEGORIES, type Food, type OwnProduct, type Terms } from '@/api/schemas';
 import { productForm } from '@/lib/forms';
 import { CATEGORY_NAMES } from '@/lib/labels';
 import { formatMoney, moneyForInput, parseMoney, withShare } from '@/lib/money';
@@ -30,10 +30,10 @@ const foodLine = (food: Food | undefined) =>
     ? `Customers then see ${food.nutrition.kcal ?? '–'} kcal per ${food.nutrition.per} and the rest of the label.`
     : 'Then our menus can put your product in the basket.';
 
-type Props = { product?: OwnProduct; prices: Prices; foods: Food[] };
+type Props = { product?: OwnProduct; terms: Terms; foods: Food[] };
 
 /** One form for a new product and for an old one. Stock is not in it: it comes when the farmer brings goods. */
-export function ProductForm({ product, prices, foods }: Props) {
+export function ProductForm({ product, terms, foods }: Props) {
   const router = useRouter();
   const toast = useToast();
   const [image, setImage] = useState(product?.image ?? NO_PICTURE);
@@ -81,7 +81,7 @@ export function ProductForm({ product, prices, foods }: Props) {
             label="What you get, in dollars"
             inputMode="decimal"
             hint={
-              priceLine(price, prices.sharePercent) ?? 'We add our share. You see here what customers pay.'
+              priceLine(price, terms.sharePercent) ?? 'We add our share. You see here what customers pay.'
             }
             value={price}
             onChange={(event) => setPrice(event.target.value)}
@@ -113,7 +113,7 @@ export function ProductForm({ product, prices, foods }: Props) {
             label="What you get for one"
             optional
             inputMode="decimal"
-            hint={priceLine(bulkPrice, prices.bulkSharePercent)}
+            hint={priceLine(bulkPrice, terms.bulkSharePercent)}
             value={bulkPrice}
             onChange={(event) => setBulkPrice(event.target.value)}
             error={errors.bulkCents}

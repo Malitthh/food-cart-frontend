@@ -13,6 +13,9 @@ type Details = Omit<z.infer<typeof errorBody>['error'], 'message'>;
 
 /** An answer the back end chose to give. `message` is written for a person and safe to show. */
 export class ApiError extends Error {
+  /** All that Next.js tells the browser about an error on the server: never the message, only this word. */
+  readonly digest: string;
+
   constructor(
     message: string,
     readonly status: number,
@@ -20,6 +23,7 @@ export class ApiError extends Error {
   ) {
     super(message);
     this.name = 'ApiError';
+    this.digest = details.code;
   }
 }
 

@@ -12,7 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: BRAND,
     short_name: BRAND,
-    description: 'Order fruit, vegetables, dairy and rice, choose a time, and pay in cash at your door.',
+    description:
+      'Fresh food and menus from farms around Brisbane. Choose a time, and pay in cash at your door.',
     start_url: '/',
     display: 'standalone',
     background_color: '#ffffff',

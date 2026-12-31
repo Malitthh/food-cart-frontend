@@ -22,6 +22,10 @@
   },
   "overrides": [
     {
+      "includes": ["scripts/*.mjs"],
+      "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
+    },
+    {
       "includes": ["src/styles/motion.css"],
       "linter": { "rules": { "complexity": { "noImportantStyles": "off" } } }
     }

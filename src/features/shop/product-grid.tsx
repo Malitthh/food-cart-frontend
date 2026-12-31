@@ -8,7 +8,10 @@ const GRID =
 
 type Props = { products: Product[]; buyer: Buyer; place?: string; isFirst?: boolean };
 
-/** `isFirst` is for the list at the top of a page: its first photos load at once. `place` is the warehouse of the visitor. */
+/**
+ * `isFirst` is for the list at the top of a page: its first photos load at once.
+ * `place` is the warehouse of the visitor.
+ */
 export function ProductGrid({ products, buyer, place, isFirst }: Props) {
   return (
     <ul className={GRID}>

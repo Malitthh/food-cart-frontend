@@ -22,8 +22,10 @@ export function wayTitle({ kind, warehouse, from }: Way): string {
 }
 
 export function wayText({ kind, warehouse, from, km, transferKm }: Way): string {
-  if (kind === 'transfer' && from)
-    return `${from.name} sends the missing food ${transferKm} km to ${warehouse.name}. From there it is ${km} km to you.`;
+  if (kind === 'transfer' && from) {
+    const first = `${from.name} sends the missing food ${transferKm} km to ${warehouse.name}.`;
+    return `${first} From there it is ${km} km to you.`;
+  }
   return `It is ${km} km to you.`;
 }
 

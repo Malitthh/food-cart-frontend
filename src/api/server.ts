@@ -1,5 +1,5 @@
 import 'server-only';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { forbidden, notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 import { apiUrl } from './address';
@@ -8,11 +8,18 @@ import { createApi } from './endpoints';
 import type { Role, User } from './schemas';
 import { SESSION_COOKIE } from './session';
 
-/** For server components. Passes on the visitor's own session, so the back end decides what they may see. */
+/**
+ * For server components. Passes on the visitor's own session, so the back end decides what they may see,
+ * and their address, or the limit for one visitor would count all visitors together.
+ */
 export const getApi = cache(async () => {
   const session = (await cookies()).get(SESSION_COOKIE);
+  const address = (await headers()).get('x-forwarded-for');
   return createApi(
-    createSend(`${apiUrl()}/api/v1`, session ? { cookie: `${SESSION_COOKIE}=${session.value}` } : {}),
+    createSend(`${apiUrl()}/api/v1`, {
+      ...(session && { cookie: `${SESSION_COOKIE}=${session.value}` }),
+      ...(address && { 'x-forwarded-for': address }),
+    }),
   );
 });
 

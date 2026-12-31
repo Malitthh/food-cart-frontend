@@ -45,7 +45,7 @@ export function ProductTile({ product, buyer, place, eager }: Props) {
         <Rating rating={rating} />
         <StockNote product={product} place={place} />
       </div>
-      <div className="mt-auto grid grid-cols-1 items-center gap-1.5 pt-2 @min-[12rem]:flex @min-[12rem]:min-h-13 @min-[12rem]:justify-between">
+      <div className="tile-price">
         <p className="leading-tight tabular-nums">
           <span className="text-lg font-bold">{formatMoney(priceCents)}</span>
           {bulk && buyer === 'restaurant' && (

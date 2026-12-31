@@ -5,7 +5,10 @@ import type { z } from 'zod';
 import { ApiError, messageOf } from '@/api/client';
 import { type FieldErrors, fromServer, readForm } from '@/lib/forms';
 
-/** One form, one path: read it, check it, send it, and put every answer where the person can act on it. */
+/**
+ * One form, one path: read it, check it, send it, and put every answer where the person can act on it.
+ * Without "post", a form that is sent before this script has loaded would write its fields into the address.
+ */
 export function useSubmit<T extends z.ZodType>(schema: T, send: (values: z.output<T>) => Promise<unknown>) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [problem, setProblem] = useState<string | null>(null);
@@ -43,5 +46,10 @@ export function useSubmit<T extends z.ZodType>(schema: T, send: (values: z.outpu
     }
   };
 
-  return { errors, problem, isBusy, form: { ref: form, onSubmit, noValidate: true } };
+  return {
+    errors,
+    problem,
+    isBusy,
+    form: { ref: form, onSubmit, noValidate: true, method: 'post' as const },
+  };
 }

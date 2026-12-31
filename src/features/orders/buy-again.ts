@@ -16,7 +16,7 @@ export function planAgain(items: Order['items'], quote: Quote, inBasket: BasketL
     if (!today) plan.missing.push(`${name} is no longer sold.`);
     else if (available === 0) plan.missing.push(`${name} is sold out.`);
     else {
-      if (problem) plan.missing.push(`Only ${available} of ${quantity} ${name} left.`);
+      if (problem) plan.missing.push(`You can have ${available} of ${quantity} ${name} today.`);
       const already = inBasket.find((line) => line.productId === productId)?.quantity ?? 0;
       const wanted = Math.max(already, Math.min(quantity, available));
       plan.lines.push({ productId, quantity: wanted, seenCents: today.priceCents });

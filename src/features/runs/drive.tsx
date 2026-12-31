@@ -30,6 +30,7 @@ type Props = { runId: string; stop: Stop; index: number; count: number };
 export function NextStop({ runId, stop, index, count }: Props) {
   const { run, isBusy } = useAction();
   const { kind, name, line1, line2, city, postalCode, phone, orders, cashCents } = stop;
+  const cash = cashCents === null ? '' : ` and you have ${formatMoney(cashCents)}`;
   const isWarehouse = kind === 'warehouse';
   const finish = () =>
     run(() => api.finishStop(runId, index), isWarehouse ? 'Loaded. Have a good drive.' : `${name} is done`);
@@ -49,10 +50,12 @@ export function NextStop({ runId, stop, index, count }: Props) {
         ))}
       </address>
       <div className="mt-4 flex flex-wrap gap-3">
-        <a href={`tel:${phone.replaceAll(' ', '')}`} className="btn btn-line state">
-          <Icon name="phone" size={20} />
-          {phone}
-        </a>
+        {phone && (
+          <a href={`tel:${phone.replaceAll(' ', '')}`} className="btn btn-line state">
+            <Icon name="phone" size={20} />
+            {phone}
+          </a>
+        )}
         <a href={mapLink(stop)} target="_blank" rel="noreferrer" className="btn btn-line state">
           <Icon name="pin" size={20} />
           Open the map
@@ -88,7 +91,7 @@ export function NextStop({ runId, stop, index, count }: Props) {
       >
         {isWarehouse
           ? 'All customers of this run then see that their food is on its way.'
-          : `The food is at the door${cashCents === null ? '' : ` and you have ${formatMoney(cashCents)}`}. You cannot undo this.`}
+          : `The food is at the door${cash}. You cannot undo this.`}
       </Confirm>
     </section>
   );

@@ -19,12 +19,18 @@ export function StopList({ stops }: Pick<Run, 'stops'>) {
             {index + 1}
           </span>
           <div>
-            <p className="font-semibold">{stop.kind === 'warehouse' ? `Load at ${stop.name}` : stop.name}</p>
+            <p className="font-semibold">
+              {stop.kind === 'warehouse' ? `Load at ${stop.name}` : (stop.name ?? 'A home')}
+            </p>
             <p className="text-[0.9375rem] text-ink-soft">
               {[stop.line1, stop.line2, `${stop.city} ${stop.postalCode}`].filter(Boolean).join(', ')}
             </p>
             <p className="text-[0.9375rem] text-ink-soft tabular-nums">
-              {stop.orders.map((order) => order.number).join(', ')}
+              {stop.orders.map((order) => (
+                <span key={order.id} className="mr-3 inline-block">
+                  {order.number}
+                </span>
+              ))}
             </p>
           </div>
           <div className="text-right text-[0.9375rem]">
@@ -39,15 +45,13 @@ export function StopList({ stops }: Pick<Run, 'stops'>) {
   );
 }
 
+/** Homes of a finished run have no point any more, so they are not on the map. */
 export const stopPoints = (stops: Stop[]): MapPlace[] =>
-  stops.map((stop, index) => ({
-    id: stopKey(stop),
-    name: stop.name,
-    kind: stop.kind,
-    lat: stop.lat,
-    lng: stop.lng,
-    number: index + 1,
-  }));
+  stops.flatMap(({ lat, lng, ...stop }, index) =>
+    lat === null || lng === null
+      ? []
+      : [{ id: stopKey(stop), name: stop.name ?? '', kind: stop.kind, lat, lng, number: index + 1 }],
+  );
 
 /** One stop has all orders of one door, so its first order names it. */
-export const stopKey = ({ kind, orders }: Stop) => `${kind} ${orders[0]?.id}`;
+export const stopKey = ({ kind, orders }: Pick<Stop, 'kind' | 'orders'>) => `${kind} ${orders[0]?.id}`;

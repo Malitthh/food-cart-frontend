@@ -6,7 +6,6 @@ import { parseMoney } from './money';
 // The same limits as the back end, so most mistakes are caught before anything is sent.
 
 const PHONE = /^\+?\d(?:[ -]?\d){8,14}$/;
-const bytes = (text: string) => new TextEncoder().encode(text).length;
 
 const text = (what: string, min: number, max: number) =>
   z.string().trim().min(min, `Enter ${what}, at least ${min} letters`).max(max, `Use at most ${max} letters`);
@@ -15,10 +14,20 @@ const name = text('a name', 3, 60);
 const email = z.string().trim().toLowerCase().pipe(z.email('Enter an email address, like name@example.com'));
 const phone = z.string().trim().regex(PHONE, 'Enter a phone number with 9 to 15 digits');
 const phoneOrEmpty = z.union([z.literal(''), phone], 'Enter a phone number with 9 to 15 digits');
+
+const PASSWORD_LENGTH = { min: 12, max: 128 };
+const FEWEST_DIFFERENT_SIGNS = 6;
+export const PASSWORD_HINT = `${PASSWORD_LENGTH.min} characters or more. Three or four words are easy to remember.`;
+/** The back end also refuses names and common guesses, and says so at the same field. */
 const newPassword = z
   .string()
-  .refine((value) => bytes(value) >= 8, 'Use at least 8 characters')
-  .refine((value) => bytes(value) <= 72, 'Use at most 72 characters');
+  .min(PASSWORD_LENGTH.min, `Use ${PASSWORD_LENGTH.min} characters or more`)
+  .max(PASSWORD_LENGTH.max, `Use at most ${PASSWORD_LENGTH.max} characters`)
+  .refine(
+    (value) => new Set(value.toLowerCase()).size >= FEWEST_DIFFERENT_SIGNS,
+    'Use more different letters',
+  );
+
 const MAX_FARM_CENTS = 10_000_00;
 const money = z.string().transform((value, context) => {
   const cents = parseMoney(value);
@@ -110,14 +119,11 @@ export const warehouseForm = z.object({
 
 export const profileForm = z.object({ name, phone: phoneOrEmpty });
 
-export const passwordForm = z
-  .object({
-    current: z.string().min(1, 'Enter your password of today'),
-    next: newPassword,
-    again: z.string(),
-  })
-  .refine((form) => form.next === form.again, { path: ['again'], message: 'The two new passwords differ' })
-  .transform(({ current, next }) => ({ current, next }));
+export const passwordForm = z.object({
+  current: z.string().min(1, 'Enter your password of today'),
+  next: newPassword,
+});
+export const closeForm = z.object({ password: z.string().min(1, 'Enter your password') });
 
 const orEmpty = <T extends z.ZodType>(schema: T) => z.union([z.literal('').transform(() => null), schema]);
 

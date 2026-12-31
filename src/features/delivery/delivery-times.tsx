@@ -8,13 +8,13 @@ import { Icon } from '@/ui/icon';
 
 type Window = DeliveryDay['windows'][number];
 
-/** From this many on, the number of free places helps nobody. */
-const FEW_PLACES = 3;
+/** The back end never says more than this, because the rest is nobody's business. */
+const ENOUGH = 3;
 
 function note({ open, left }: Window) {
   if (left === 0) return 'Full';
   if (!open) return 'Too late';
-  return left <= FEW_PLACES ? `${left} ${left === 1 ? 'place' : 'places'} left` : '';
+  return left < ENOUGH ? `Only ${left} left` : '';
 }
 
 type Props = { days: DeliveryDay[]; now: Date; error: string | undefined };

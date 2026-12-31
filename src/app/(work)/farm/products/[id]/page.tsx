@@ -10,9 +10,9 @@ export const metadata: Metadata = { title: 'Edit a product' };
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const api = await getApi();
-  const [product, prices, foods] = await Promise.all([
+  const [product, terms, foods] = await Promise.all([
     orNotFound(api.ownProduct(id)),
-    api.prices(),
+    api.terms(),
     api.foods(),
   ]);
 
@@ -28,7 +28,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           Rejected: {product.rejectionReason} Change it and save, and our staff will look again.
         </Notice>
       )}
-      <ProductForm product={product} prices={prices} foods={foods} />
+      <ProductForm product={product} terms={terms} foods={foods} />
     </>
   );
 }

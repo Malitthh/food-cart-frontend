@@ -111,6 +111,15 @@
     box-shadow: 0 0 0 2px var(--surface);
   }
 
+  /* A printed recipe or order is only that. */
+  @media print {
+    header,
+    footer,
+    nav {
+      display: none;
+    }
+  }
+
   button:not(:disabled),
   summary,
   select,

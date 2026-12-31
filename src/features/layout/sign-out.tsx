@@ -1,19 +1,17 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { api } from '@/api/browser';
 import { messageOf } from '@/api/client';
+import { leave } from '@/features/account/leave';
 import { Icon } from '@/ui/icon';
 import { useToast } from '@/ui/toast';
 
 export function SignOutButton({ className }: { className?: string }) {
-  const router = useRouter();
   const toast = useToast();
   const signOut = async () => {
     try {
       await api.signOut();
-      router.push('/');
-      router.refresh();
+      await leave();
     } catch (error) {
       toast(messageOf(error), true);
     }

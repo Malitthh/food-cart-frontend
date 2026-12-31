@@ -75,6 +75,7 @@ export const basket = {
   add: (more: BasketLine[]) => save(setAll(more)),
   addMenu: (more: BasketLine[], meals: PlannedMeal[]) => save(setAll(more), meals),
   empty: () => save([]),
+  forget: store.clear,
 };
 
 export const useBasket = store.use;

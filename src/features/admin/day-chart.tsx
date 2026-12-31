@@ -17,7 +17,8 @@ const CORNER = 4;
 const barPath = (x: number, y: number, width: number, height: number) => {
   const r = Math.min(CORNER, width / 2, height);
   const base = y + height;
-  return `M${x} ${base}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + width - r}Q${x + width} ${y} ${x + width} ${y + r}V${base}Z`;
+  const right = x + width;
+  return `M${x} ${base}V${y + r}Q${x} ${y} ${x + r} ${y}H${right - r}Q${right} ${y} ${right} ${y + r}V${base}Z`;
 };
 
 const ordersText = (count: number) => `${count} ${count === 1 ? 'order' : 'orders'}`;

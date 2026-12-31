@@ -1,34 +1,26 @@
 import type { NextConfig } from 'next';
 
-const MAP_HOST = 'https://tiles.openfreemap.org';
-const isDev = process.env.NODE_ENV === 'development';
+const TWO_YEARS_S = 2 * 365 * 24 * 60 * 60;
 
-/** Next.js writes small scripts into every page, so those are allowed. Nothing comes from another host but the map. */
-const policy = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  `connect-src 'self' ${MAP_HOST}${isDev ? ' ws:' : ''}`,
-  "worker-src 'self' blob:",
-  "frame-ancestors 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "object-src 'none'",
-];
-
+/** For every answer, also for pictures. The policy for scripts is another one for each page: see src/proxy.ts. */
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-  { key: 'Content-Security-Policy', value: policy.join('; ') },
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
 ];
+/** Browsers ignore it on http, so `npm start` on your own computer keeps working. */
+const onlyHttps = { key: 'Strict-Transport-Security', value: `max-age=${TWO_YEARS_S}` };
+const isProduction = process.env.NODE_ENV === 'production';
 
 const config: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
   experimental: { agentUpgrade: false, authInterrupts: true },
-  headers: async () => [{ source: '/(.*)', headers: securityHeaders }],
+  headers: async () => [
+    { source: '/(.*)', headers: isProduction ? [...securityHeaders, onlyHttps] : securityHeaders },
+  ],
 };
 
 export default config;

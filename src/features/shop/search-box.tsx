@@ -81,7 +81,7 @@ export function SearchBox({ shelf, className }: { shelf: string | undefined; cla
         {...list.list}
         role="listbox"
         aria-label="Suggestions"
-        className="absolute inset-x-0 top-full z-50 mt-1.5 max-h-[60dvh] overflow-y-auto rounded-lg border border-line bg-surface p-1.5 text-ink shadow-floating"
+        className="suggestions top-full z-50 mt-1.5 max-h-[60dvh]"
       >
         {products.map((product, index) => (
           <div key={product.id} {...list.option(index)}>

@@ -25,7 +25,7 @@ export function WorkFrame({ visitor, children }: { visitor: User | null; childre
   return (
     <div className={hasMenu ? 'flex flex-1 flex-col lg:flex-row' : 'flex flex-1 flex-col'}>
       {hasMenu && person && (
-        <aside className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col gap-5 border-r border-line bg-surface-low px-3 py-4 max-lg:hidden">
+        <aside className="work-side max-lg:hidden">
           <div className="px-3">{title}</div>
           <SideMenu person={person} />
         </aside>

@@ -5,9 +5,9 @@ import { useRef } from 'react';
 import { api } from '@/api/browser';
 import type { User } from '@/api/schemas';
 import { AddressFields } from '@/features/checkout/address-fields';
-import { addressForm, passwordForm, profileForm } from '@/lib/forms';
+import { addressForm, PASSWORD_HINT, passwordForm, profileForm } from '@/lib/forms';
 import { Button } from '@/ui/button';
-import { Field } from '@/ui/field';
+import { Field, PasswordField } from '@/ui/field';
 import { Notice } from '@/ui/notice';
 import { useToast } from '@/ui/toast';
 import { useSubmit } from '@/ui/use-submit';
@@ -72,27 +72,18 @@ export function PasswordForm() {
     <div ref={box}>
       <form {...form} className="grid gap-5">
         {problem && <Notice>{problem}</Notice>}
-        <Field
+        <PasswordField
           name="current"
           label="Password now"
-          type="password"
           autoComplete="current-password"
           error={errors.current}
         />
-        <Field
+        <PasswordField
           name="next"
           label="New password"
-          type="password"
           autoComplete="new-password"
-          hint="At least 8 characters."
+          hint={PASSWORD_HINT}
           error={errors.next}
-        />
-        <Field
-          name="again"
-          label="New password again"
-          type="password"
-          autoComplete="new-password"
-          error={errors.again}
         />
         <Button type="submit" busy={isBusy} className="w-fit">
           Change password

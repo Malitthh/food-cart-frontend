@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Payouts' };
 
 export default async function PayoutsPage() {
   const api = await getApi();
-  const [payouts, { bonus }] = await Promise.all([api.openPayouts(), api.prices()]);
+  const [payouts, { bonus }] = await Promise.all([api.openPayouts(), api.terms()]);
   return (
     <>
       <PageHead title="Payouts" />

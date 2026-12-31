@@ -37,6 +37,12 @@ export function createLocalStore<T>(key: string, parse: (text: string | null) =>
       localStorage.setItem(key, JSON.stringify(value));
       announce();
     },
+    /** Leaves nothing behind in the browser, not even an empty value. */
+    clear() {
+      current = empty;
+      localStorage.removeItem(key);
+      announce();
+    },
     use: () => useSyncExternalStore(subscribe, get, () => empty),
   };
 }

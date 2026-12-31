@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
+import { NONCE_HEADER } from '@/api/session';
 import { FIRST_PAINT_SCRIPT } from '@/features/layout/first-paint';
 import { BRAND } from '@/lib/brand';
 import { ToastProvider } from '@/ui/toast';
@@ -11,7 +13,7 @@ const figtree = localFont({ src: '../fonts/figtree.woff2', weight: '300 900', va
 
 export const metadata: Metadata = {
   title: { default: `${BRAND}: fresh food, brought to your door`, template: `%s | ${BRAND}` },
-  description: 'Order fruit, vegetables, dairy and rice online and pay in cash at your door.',
+  description: 'Fresh food and menus from farms around Brisbane. Order online and pay in cash at your door.',
 };
 
 export const viewport: Viewport = {
@@ -22,13 +24,14 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
   return (
     // The theme script changes this element before React starts.
     <html lang="en" className={`${yaldevi.variable} ${figtree.variable}`} suppressHydrationWarning>
       <body>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed text of our own, no input in it */}
-        <script dangerouslySetInnerHTML={{ __html: FIRST_PAINT_SCRIPT }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: FIRST_PAINT_SCRIPT }} />
         <a href="#content" className="sr-only z-50 bg-surface p-3 focus:not-sr-only focus:fixed">
           Skip to the content
         </a>

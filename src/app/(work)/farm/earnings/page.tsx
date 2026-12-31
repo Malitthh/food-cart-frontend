@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: 'Earnings' };
 export default async function EarningsPage() {
   const api = await getApi();
   const [{ comingCents, unpaidCents, paidCents, sales, payouts }, { bonus, sharePercent }] =
-    await Promise.all([api.earnings(), api.prices()]);
+    await Promise.all([api.earnings(), api.terms()]);
   return (
     <>
       <PageHead title="Earnings" />

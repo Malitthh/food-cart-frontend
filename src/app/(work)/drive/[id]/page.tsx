@@ -41,12 +41,14 @@ export default async function DriverRunPage({ params }: { params: Promise<{ id: 
           Order of stops
         </h2>
         <StopList stops={run.stops} />
-        <PlacesMap
-          places={stopPoints(run.stops)}
-          isRoute
-          label="The stops of this run"
-          className="mt-5 h-80"
-        />
+        {run.status !== 'done' && (
+          <PlacesMap
+            places={stopPoints(run.stops)}
+            isRoute
+            label="The stops of this run"
+            className="mt-5 h-80"
+          />
+        )}
       </section>
     </div>
   );

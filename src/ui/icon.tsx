@@ -49,7 +49,10 @@ export type IconName =
   | 'printer'
   | Category;
 
-/** Phosphor, bold weight, for the whole product. Decoration only: the words next to it, or the button's label, say what it means. */
+/**
+ * Phosphor, bold weight, for the whole product.
+ * Decoration only: the words next to it, or the button's label, say what it means.
+ */
 export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
   return (
     <svg width={size} height={size} fill="currentColor" aria-hidden="true" className="shrink-0">

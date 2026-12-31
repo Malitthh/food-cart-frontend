@@ -60,12 +60,7 @@ export function PlaceField({ name, label, hint, error, value, onChoose }: Props)
       <span role="status" className="sr-only">
         {list.isOpen && `${places.length} ${places.length === 1 ? 'place' : 'places'}`}
       </span>
-      <div
-        {...list.list}
-        role="listbox"
-        aria-label="Places"
-        className="absolute inset-x-0 top-20 z-20 max-h-64 overflow-y-auto rounded-lg border border-line bg-surface p-1.5 text-ink shadow-floating"
-      >
+      <div {...list.list} role="listbox" aria-label="Places" className="suggestions top-20 z-20 max-h-64">
         {places.map((place, index) => (
           <div key={nameOf({ city: place.name, postalCode: place.postalCode })} {...list.option(index)}>
             <span className="flex-1 font-semibold">{place.name}</span>

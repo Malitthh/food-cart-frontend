@@ -1,6 +1,6 @@
 'use client';
 
-import { type MouseEvent, type ReactNode, useEffect, useId, useRef } from 'react';
+import { type MouseEvent, type ReactNode, type SyntheticEvent, useEffect, useId, useRef } from 'react';
 import { cx } from '@/lib/cx';
 import { IconButton } from './button';
 
@@ -25,6 +25,10 @@ export function Dialog({ open, onClose, title, sheet, children }: Props) {
     else dialog.close();
   }, [open]);
 
+  // The end of a dialog inside this one arrives here too, and must not close both.
+  const closeItself = (event: SyntheticEvent) => {
+    if (event.target === event.currentTarget) onClose();
+  };
   const closeFromBackdrop = (event: MouseEvent) => {
     if (event.target === event.currentTarget) onClose();
   };
@@ -34,7 +38,7 @@ export function Dialog({ open, onClose, title, sheet, children }: Props) {
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      onClose={onClose}
+      onClose={closeItself}
       onClick={closeFromBackdrop}
       className={sheet ? 'sheet' : 'dialog'}
     >
