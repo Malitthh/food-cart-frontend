@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import type { Page } from '@playwright/test';
-import type { BasketItem, Destination } from '@/api/endpoints';
+import type { Locator, Page } from '@playwright/test';
+import type { Api, BasketItem, Destination } from '@/api/endpoints';
 import type { DeliveryDay, Order, Product } from '@/api/schemas';
 import type { Actor } from './test';
 import { addressAt, expect, type Home } from './test';
@@ -31,6 +31,13 @@ export async function sell({ farmer, employee }: Staff, { stock, bulk }: Wish): 
   return employee.api.product(own.id);
 }
 
+/** Any product of the demo that is on the shelf. The tests must not know its name: names change. */
+export async function anyProduct(api: Api): Promise<Product> {
+  const [product] = (await api.products({ category: 'fruit', inStock: true })).data;
+  if (!product) throw new Error('The demo has no fruit');
+  return product;
+}
+
 /** A day far enough away that no other test books it full. */
 export function lateTime(days: DeliveryDay[]) {
   for (const { day, windows } of days.toReversed()) {
@@ -47,6 +54,7 @@ export async function buy({ api }: Actor, items: BasketItem[], home: Home): Prom
   if (!way) throw new Error('Nobody can bring this');
   const order = {
     items,
+    expectedCents: way.totalCents,
     address: addressAt(home),
     delivery: lateTime(way.days),
     way: { kind: way.kind, warehouseId: way.warehouse.id, fromId: way.from?.id ?? null },
@@ -57,6 +65,12 @@ export async function buy({ api }: Actor, items: BasketItem[], home: Home): Prom
 export async function choosePlace(page: Page, label: string, { city, postalCode }: Home) {
   await page.getByRole('combobox', { name: label }).fill(postalCode);
   await page.getByRole('option', { name: city }).click();
+}
+
+/** "$13.90", as the button says it. The button rests while the shop asks for the price. */
+export async function totalOn(button: Locator) {
+  await expect(button).toBeEnabled();
+  return (await button.innerText()).match(/\$[\d.]+/)?.[0] ?? 'no total';
 }
 
 /** Takes the first time that is free, on whichever day that is. */

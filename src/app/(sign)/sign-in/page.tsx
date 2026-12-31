@@ -2,22 +2,24 @@ import type { Metadata } from 'next';
 import { demoAccounts } from '@/features/account/demo';
 import { DemoList } from '@/features/account/demo-list';
 import { SignInForm } from '@/features/account/sign-forms';
-import { type RawParams, safeNext } from '@/lib/params';
+import { oneOf, type RawParams, safeNext } from '@/lib/params';
 
 export const metadata: Metadata = { title: 'Sign in' };
+
+const REASONS = {
+  favourite: 'Sign in to keep your favourites. We bring you back to the product.',
+  again: 'You are signed out, so nothing was ordered. Your basket is still here. Please sign in again.',
+};
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<RawParams> }) {
   const params = await searchParams;
   const next = safeNext(params.next);
+  const why = oneOf(['favourite', 'again'], params.why);
   const accounts = demoAccounts();
   return (
     <>
       <h1 className="text-title">Welcome back</h1>
-      {params.why === 'favourite' && (
-        <p className="mt-2 text-ink-soft">
-          Sign in to keep your favourites. We bring you back to the product.
-        </p>
-      )}
+      {why && <p className="mt-2 text-ink-soft">{REASONS[why]}</p>}
       <div className="mt-8">
         <SignInForm next={next} />
       </div>

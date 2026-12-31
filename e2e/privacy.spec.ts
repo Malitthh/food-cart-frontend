@@ -1,12 +1,10 @@
-import { addTo } from './support/shop';
+import { addTo, anyProduct } from './support/shop';
 import { emailOf, expect, NEW_FARM, PASSWORD, test } from './support/test';
 
 test.describe('R3 nothing private stays behind or leaks', () => {
   test('signing out leaves nothing in the browser, and the way back shows nothing', async ({ join }) => {
     const { page, api } = await join('customer', NEW_FARM);
-    const [apple] = (await api.products({ q: 'apple', inStock: true })).data;
-    if (!apple) throw new Error('The demo has no apple');
-    await addTo(page, apple);
+    await addTo(page, await anyProduct(api));
     await page.goto('/account');
     await page.getByRole('button', { name: 'Grace', exact: true }).click();
     await page.getByRole('button', { name: 'Sign out' }).click();
@@ -26,9 +24,7 @@ test.describe('R3 nothing private stays behind or leaks', () => {
 
   test('the browser stores only what a guest could have too', async ({ join }) => {
     const { page, api } = await join('customer', NEW_FARM);
-    const [apple] = (await api.products({ q: 'apple', inStock: true })).data;
-    if (!apple) throw new Error('The demo has no apple');
-    await addTo(page, apple);
+    await addTo(page, await anyProduct(api));
     await page.goto('/checkout');
     await expect(page.getByLabel('Street and number')).toHaveValue('12 Example Lane');
     const stored = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));

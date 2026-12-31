@@ -1,14 +1,15 @@
 import { formatMoney } from '@/lib/money';
-import { addTo, buy, choosePlace, chooseTime, sell } from './support/shop';
+import { addTo, anyProduct, buy, choosePlace, chooseTime, sell, totalOn } from './support/shop';
 import { emailOf, expect, NEW_FARM, PASSWORD, test } from './support/test';
 
 test.describe('R1, R2 buying food', () => {
   test('a guest finds food, joins at the checkout and gets what the screen said', async ({ open }) => {
     const { page, api } = await open('guest');
     await page.goto('/');
-    await page.getByRole('combobox', { name: 'Search the shop' }).fill('full cream');
-    await page.getByRole('option', { name: /Full Cream Milk/ }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Full Cream Milk');
+    const { name: food } = await anyProduct(api);
+    await page.getByRole('combobox', { name: 'Search the shop' }).fill(food);
+    await page.getByRole('option', { name: food }).first().click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(food);
     await page.getByRole('button', { name: 'Add to basket' }).click();
     await page.getByRole('button', { name: 'One more' }).click();
 
@@ -31,7 +32,7 @@ test.describe('R1, R2 buying food', () => {
     await page.getByLabel('Street and number').fill('12 Example Lane');
     await chooseTime(page);
     const order = page.getByRole('button', { name: /^Order for/ });
-    const total = (await order.innerText()).match(/\$[\d.]+/)?.[0] ?? 'no total';
+    const total = await totalOn(order);
     await order.click();
 
     await expect(page.getByRole('heading', { name: 'Thank you, Harriet' })).toBeVisible();
@@ -39,9 +40,83 @@ test.describe('R1, R2 buying food', () => {
     await expect(page.getByRole('button', { name: 'Basket, 0 items' })).toBeVisible();
     const [saved] = (await api.orders({})).data;
     expect(saved?.items.map(({ name, quantity }) => ({ name, quantity }))).toEqual([
-      { name: 'Full Cream Milk', quantity: 2 },
+      { name: food, quantity: 2 },
     ]);
     expect(formatMoney(saved?.totalCents ?? 0)).toBe(total);
+  });
+
+  test('a price that changes while the form is open is shown first, and never just charged', async ({
+    open,
+    join,
+  }) => {
+    const staff = { farmer: await open('farmer'), employee: await open('employee') };
+    const apple = await sell(staff, { stock: { Brisbane: 5 } });
+    const { page, api } = await join('customer', NEW_FARM);
+    await addTo(page, apple);
+    await page.goto('/checkout');
+    await chooseTime(page);
+    const button = page.getByRole('button', { name: /^Order for/ });
+    const before = await totalOn(button);
+
+    await staff.farmer.api.changeProduct(apple.id, { farmCents: 900 });
+    await staff.employee.api.approveProduct(apple.id);
+    await button.click();
+    const news = page.getByRole('alert').filter({ hasText: 'A price changed' });
+    await expect(news).toContainText(`It was ${before}, and now it is $`);
+    const after = await totalOn(button);
+    expect(after).not.toBe(before);
+    await expect(news).toContainText(`now it is ${after}.`);
+    expect((await api.orders({})).total).toBe(0);
+
+    await button.click();
+    await expect(page.getByText(`${after} in cash at the door`)).toBeVisible();
+    expect((await api.orders({})).data.map(({ totalCents }) => formatMoney(totalCents))).toEqual([after]);
+  });
+
+  test('a customer who is signed out meanwhile signs in again and finds the basket', async ({
+    open,
+    join,
+  }) => {
+    const staff = { farmer: await open('farmer'), employee: await open('employee') };
+    const apple = await sell(staff, { stock: { Brisbane: 5 } });
+    const { page, api } = await join('customer', NEW_FARM);
+    const { email } = await api.me();
+    await addTo(page, apple);
+    await page.goto('/checkout');
+    await chooseTime(page);
+
+    const phone = await open('guest');
+    await phone.api.signIn({ email, password: PASSWORD });
+    const password = `${PASSWORD}-new`;
+    await phone.api.changePassword({ current: PASSWORD, next: password });
+    await page.getByRole('button', { name: /^Order for/ }).click();
+
+    await expect(page.getByText('nothing was ordered')).toBeVisible();
+    await page.getByLabel('Email').fill(email);
+    await page.getByRole('textbox', { name: 'Password' }).fill(password);
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(page).toHaveURL(/\/checkout$/);
+    await chooseTime(page);
+    await page.getByRole('button', { name: /^Order for/ }).click();
+    await expect(page.getByRole('heading', { name: /^Thank you/ })).toBeVisible();
+    expect((await api.orders({})).total).toBe(1);
+  });
+
+  test('an order that pays for Pipcart Plus stays while another one uses it', async ({ open, join }) => {
+    const staff = { farmer: await open('farmer'), employee: await open('employee') };
+    const apple = await sell(staff, { stock: { Brisbane: 30 } });
+    const customer = await join('customer', NEW_FARM);
+    await customer.api.savePlus(true);
+    // Enough for free delivery with Plus, and too little without it.
+    const items = [{ productId: apple.id, quantity: 10 }];
+    const [first, second] = [await buy(customer, items, NEW_FARM), await buy(customer, items, NEW_FARM)];
+    expect(first.plusCents).toBeGreaterThan(0);
+
+    await customer.page.goto(`/orders/${first.id}`);
+    await customer.page.getByRole('button', { name: 'Cancel this order' }).click();
+    await customer.page.getByRole('button', { name: 'Yes, cancel it' }).click();
+    await expect(customer.page.getByText(`${second.number} already uses it`)).toBeVisible();
+    expect((await customer.api.order(first.id)).status).toBe('pending');
   });
 
   test('pressing the button twice buys once', async ({ open, join }) => {
@@ -58,9 +133,7 @@ test.describe('R1, R2 buying food', () => {
 
   test('a mistake in the form is shown at its field, and nothing is lost', async ({ join }) => {
     const { page, api } = await join('customer');
-    const [apple] = (await api.products({ q: 'apple', inStock: true })).data;
-    if (!apple) throw new Error('The demo has no apple');
-    await addTo(page, apple);
+    await addTo(page, await anyProduct(api));
     await page.goto('/checkout');
     await page.getByLabel('Mobile').fill('12');
     await page.getByRole('button', { name: /^Order/ }).click();

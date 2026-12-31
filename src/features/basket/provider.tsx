@@ -3,7 +3,7 @@
 import { createContext, type ReactNode, use, useEffect, useMemo, useState } from 'react';
 import { api } from '@/api/browser';
 import { messageOf } from '@/api/client';
-import type { Destination } from '@/api/endpoints';
+import type { BasketItem, Destination } from '@/api/endpoints';
 import type { Quote, Role, Way } from '@/api/schemas';
 import type { Area } from '@/features/area/place';
 import { chosenWay } from '@/lib/ways';
@@ -46,7 +46,8 @@ export function useBasketState() {
 
 const PAUSE_MS = 200;
 
-type Question = { items: { productId: string; quantity: number }[]; to: Destination | undefined };
+/** `round` makes the same basket a new question, and until its answer comes nobody can order at the old price. */
+type Question = { items: BasketItem[]; to: Destination | undefined; round: number };
 type Props = { area: Area | null; role: Role | undefined; children: ReactNode };
 
 /** Asks the back end what the basket costs today, once, for the header, the side sheet and the checkout. */
@@ -70,11 +71,11 @@ export function BasketProvider({ area, role, children }: Props) {
     () => ({
       items: lines.map(({ productId, quantity }) => ({ productId, quantity })),
       to: (JSON.parse(toKey) as Destination | null) ?? undefined,
+      round,
     }),
-    [lines, toKey],
+    [lines, toKey, round],
   );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new `round` asks the same question again
   useEffect(() => {
     if (question.items.length === 0) return;
     let isCurrent = true;
@@ -90,7 +91,7 @@ export function BasketProvider({ area, role, children }: Props) {
       isCurrent = false;
       clearTimeout(timer);
     };
-  }, [question, round]);
+  }, [question]);
 
   const state = useMemo<BasketState>(() => {
     const isEmpty = lines.length === 0;

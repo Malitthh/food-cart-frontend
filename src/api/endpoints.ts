@@ -18,6 +18,8 @@ export type NewOrder = {
   address: Destination & { name: string; phone: string; line1: string; line2: string };
   delivery: DeliveryTime;
   way: WayChoice;
+  /** The total on the button. When it is not true any more, the back end asks again before it charges. */
+  expectedCents: number;
   reference?: string;
   meals?: Meal[];
 };

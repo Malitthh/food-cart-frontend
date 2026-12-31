@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { layoutFaults } from './support/layout';
 import { PAGES, PEOPLE } from './support/pages';
+import { anyProduct } from './support/shop';
 import { expect, test } from './support/test';
 
 const WIDTHS = [320, 360, 768, 1024, 1280, 1920];
@@ -36,17 +37,18 @@ test.describe('R6 everybody can use every page', () => {
   }
 
   test('the way to the basket works with the keyboard alone', async ({ open }) => {
-    const { page } = await open('guest');
+    const { page, api } = await open('guest');
+    const { name: food } = await anyProduct(api);
     await page.goto('/');
     await page.keyboard.press('Tab');
     await expect(page.getByRole('link', { name: 'Skip to the content' })).toBeFocused();
     await page.keyboard.press('Enter');
     await page.getByRole('combobox', { name: 'Search the shop' }).focus();
-    await page.keyboard.type('full cream');
-    await expect(page.getByRole('option', { name: /Full Cream Milk/ })).toBeVisible();
+    await page.keyboard.type(food);
+    await expect(page.getByRole('option', { name: food }).first()).toBeVisible();
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Full Cream Milk');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(food);
     await page.getByRole('button', { name: 'Add to basket' }).focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('button', { name: 'One more' })).toBeFocused();

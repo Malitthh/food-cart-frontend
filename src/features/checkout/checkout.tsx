@@ -22,8 +22,10 @@ import { Notice } from '@/ui/notice';
 import { useSubmit } from '@/ui/use-submit';
 import { AddressFields } from './address-fields';
 
-/** The stock, the ways or the free times are not what this page still shows. */
-const OUT_OF_DATE = ['OUT_OF_STOCK', 'NOT_FOR_SALE', 'WAY_CHANGED', 'SLOT_FULL'];
+/** The stock, the price, the ways or the free times are not what this page still shows. */
+const OUT_OF_DATE = ['OUT_OF_STOCK', 'NOT_FOR_SALE', 'WAY_CHANGED', 'SLOT_FULL', 'PRICE_CHANGED'];
+/** The account was closed, or its password changed, while this page was open. The basket stays. */
+const SIGN_IN_AGAIN = '/sign-in?next=%2Fcheckout&why=again';
 
 type Props = { customer: Pick<User, 'name' | 'phone' | 'address' | 'role'>; now: Date };
 
@@ -32,6 +34,7 @@ export function Checkout({ customer, now }: Props) {
   const { checked, count, lines, meals, orderKey, isChecking, checkAgain, area, setDestination, chooseWay } =
     state;
   const [isSending, setSending] = useState(false);
+  const [oldCents, setOldCents] = useState<number | null>(null);
   const isBought = useRef(false);
   useEffect(
     () => () => {
@@ -43,17 +46,21 @@ export function Checkout({ customer, now }: Props) {
   );
   const router = useRouter();
   const { errors, problem, form } = useSubmit(checkoutForm, async (choice) => {
+    if (!checked?.way) return;
+    const expectedCents = checked.way.totalCents;
     const items = lines.map(({ productId, quantity }) => ({ productId, quantity }));
     setSending(true);
     try {
       const dishes = meals.map(({ recipeId, people, portion }) => ({ recipeId, people, portion }));
-      const order = await api.placeOrder({ items, meals: dishes, ...choice }, orderKey);
+      const order = await api.placeOrder({ items, meals: dishes, expectedCents, ...choice }, orderKey);
       isBought.current = true;
       router.replace(`/orders/${order.id}?placed=yes`);
     } catch (error) {
       setSending(false);
       if (!(error instanceof ApiError)) throw error;
       const { code } = error.details;
+      if (error.status === 401) return window.location.replace(SIGN_IN_AGAIN);
+      setOldCents(code === 'PRICE_CHANGED' ? expectedCents : null);
       if (OUT_OF_DATE.includes(code)) checkAgain();
       // The form keeps everything else. Only the time has to be chosen again.
       if (code === 'SLOT_FULL')
@@ -76,11 +83,20 @@ export function Checkout({ customer, now }: Props) {
 
   const quote = checked?.quote;
   const way = checked?.way;
+  const newCents = way?.totalCents;
+  const isNewPrice = oldCents !== null && newCents !== undefined && newCents !== oldCents;
   const isStopped = checked?.lines.some((line) => stopsTheOrder(line.trouble)) ?? true;
   return (
     <form {...form} className="grid gap-x-16 gap-y-10 lg:grid-cols-[1.3fr_1fr]">
       <div className="grid content-start gap-10">
-        {(problem ?? state.problem) && <Notice>{problem ?? state.problem}</Notice>}
+        {(problem ?? state.problem) && (
+          <Notice>
+            {problem ?? state.problem}
+            {problem &&
+              isNewPrice &&
+              ` It was ${formatMoney(oldCents)}, and now it is ${formatMoney(newCents)}.`}
+          </Notice>
+        )}
         <AddressFields customer={customer} area={area} errors={errors} onPlace={setDestination} />
         {quote?.problem === 'TOO_FAR' && (
           <Notice kind="info">

@@ -61,6 +61,23 @@ describe('R2 the times to choose from', () => {
       'Full',
     ]);
   });
+
+  const NOON = new Date('2026-05-02T12:00:00+10:00');
+  const showTimes = (day: string, open: boolean[]) => {
+    const windows = WINDOWS.map((window, index) => ({ window, left: 3, open: open[index] ?? false }));
+    render(<DeliveryTimes days={[{ day, windows }]} now={NOON} error={undefined} />);
+    return screen.getAllByRole('radio').map((radio) => radio.closest('label')?.lastChild?.textContent);
+  };
+  const NO_ROOM = 'Not enough room for this basket';
+
+  it('tells a time that is over from a time without room for this basket', () => {
+    expect(showTimes('2026-05-02', [false, false, true, false])).toEqual(['Closed', 'Closed', '', NO_ROOM]);
+  });
+
+  it('never calls a time full when only this basket is too big for it', () => {
+    expect(showTimes('2026-05-03', [])).toEqual([NO_ROOM, NO_ROOM, NO_ROOM, NO_ROOM]);
+    expect(screen.getByRole('status')).toHaveTextContent('No time has enough room for this basket.');
+  });
 });
 
 describe('R2 a button that is working cannot be pressed twice', () => {

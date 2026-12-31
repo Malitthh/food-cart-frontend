@@ -3,23 +3,26 @@
 import { type KeyboardEvent, useId, useState } from 'react';
 import type { DeliveryDay } from '@/api/schemas';
 import { cx } from '@/lib/cx';
+import { plainDay } from '@/lib/dates';
 import { dayName, nextTime, windowName } from '@/lib/delivery';
 import { Icon } from '@/ui/icon';
+import { Notice } from '@/ui/notice';
 
 type Window = DeliveryDay['windows'][number];
 
 /** The back end never says more than this, because the rest is nobody's business. */
 const ENOUGH = 3;
 
-function note({ open, left }: Window) {
+/** The times of a day close one after the other, so a closed time after an open one has too little room. */
+function note({ open, left }: Window, isLate: boolean) {
   if (left === 0) return 'Full';
-  if (!open) return 'Too late';
+  if (!open) return isLate ? 'Closed' : 'Not enough room for this basket';
   return left < ENOUGH ? `Only ${left} left` : '';
 }
 
 type Props = { days: DeliveryDay[]; now: Date; error: string | undefined };
 
-/** Days as tabs, and the four times of a day. A time that is full or too late stays in view, so people see why. */
+/** Days as tabs, and the four times of a day. A time that is full or closed stays in view, so people see why. */
 export function DeliveryTimes({ days, now, error }: Props) {
   const id = useId();
   const [shown, setShown] = useState(nextTime(days)?.day ?? days[0]?.day);
@@ -50,6 +53,11 @@ export function DeliveryTimes({ days, now, error }: Props) {
           <Icon name="warning" size={18} />
           {error}
         </p>
+      )}
+      {!nextTime(days) && (
+        <Notice kind="info" className="mt-4">
+          No time has enough room for this basket. Please take something out, or order again tomorrow.
+        </Notice>
       )}
       <div role="tablist" aria-label="Day" className="mt-4 flex border-b border-line" onKeyDown={onKeyDown}>
         {days.map(({ day }) => {
@@ -85,7 +93,8 @@ export function DeliveryTimes({ days, now, error }: Props) {
           hidden={day !== shown}
         >
           <div className="grid gap-3 pt-4 grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
-            {windows.map((entry) => {
+            {windows.map((entry, index) => {
+              const isLate = day === plainDay(now) && !windows.slice(0, index).some(({ open }) => open);
               const value = `${day} ${entry.window}`;
               return (
                 <label key={value} className="choice">
@@ -98,7 +107,7 @@ export function DeliveryTimes({ days, now, error }: Props) {
                     onChange={() => setChosen(value)}
                   />
                   <span className="flex-1 font-semibold">{windowName(entry.window)}</span>
-                  <span className="text-[0.9375rem]">{note(entry)}</span>
+                  <span className="text-[0.9375rem]">{note(entry, isLate)}</span>
                 </label>
               );
             })}
