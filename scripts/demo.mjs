@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { isInstalled } from './installed.mjs';
 
 // Starts the back end and the shop together, with the people of the demo. Ctrl+C stops both.
 const SHOP_PORT = process.env.PORT ?? '3000';
@@ -35,7 +36,7 @@ function start(program, words, cwd, env = {}, shell = false) {
 
 /** `npm` is a script on Windows, and scripts need a shell. The words are fixed, so nothing can slip in. */
 async function install(folder) {
-  if (existsSync(resolve(folder, 'node_modules'))) return;
+  if (isInstalled(folder)) return;
   console.log(`Installing ${folder}`);
   if ((await start('npm ci', [], folder, {}, true)) !== 0) stopAll(`npm ci failed in ${folder}.`);
 }
