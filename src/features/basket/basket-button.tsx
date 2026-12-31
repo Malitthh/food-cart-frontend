@@ -1,0 +1,22 @@
+'use client';
+
+import { BasketIcon, useBasketWords } from './basket-icon';
+import { useBasketState } from './provider';
+
+/** For wide screens. On a phone the bar at the bottom has the basket. */
+export function BasketButton() {
+  const { setOpen } = useBasketState();
+  const { count, sum, spoken } = useBasketWords();
+  return (
+    <button
+      type="button"
+      onClick={() => setOpen(true)}
+      aria-label={spoken}
+      className="head-link state -mr-2.5 gap-4 max-md:hidden"
+    >
+      <BasketIcon count={count} />
+      {/* As wide as most sums, so the header stands still when the first product comes in. */}
+      <span className="min-w-16 text-left tabular-nums">{count === 0 ? 'Basket' : (sum ?? '…')}</span>
+    </button>
+  );
+}

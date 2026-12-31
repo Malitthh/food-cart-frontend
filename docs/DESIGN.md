@@ -1,0 +1,112 @@
+# Design
+
+How Pipcart looks, and why. Read this before you add a screen.
+
+## The idea
+
+A market stall, not a warehouse shelf. The food is the colourful thing, so everything around it is quiet: white ground, few lines, no decoration.
+
+**The logo** is a hand cart whose wheel is a slice of orange. The pips in the slice gave the shop its name. The wheel is the only thing that plays: it rolls in once when you arrive, turns when you point at it, and rolls while a page is loading.
+
+## Colours
+
+Beetroot leads, orange points. Both come from the stall too.
+
+| Role      | Light     | Dark      | Use it for                                                             |
+| --------- | --------- | --------- | ---------------------------------------------------------------------- |
+| `brand`   | `#8a1148` | `#79003d` | The band with the categories                                           |
+| `primary` | `#8d124b` | `#ffa8c2` | The one thing to do next, links, what is chosen                        |
+| `orange`  | `#f57c14` | `#f57c14` | The wheel, the count on the basket, stars, the button on the big photo |
+| `leaf`    | `#2b7131` | `#80c682` | Done, free, delivered                                                  |
+| `error`   | `#c22923` | `#ffa498` | Something needs a change                                               |
+| `tile`    | `#f5f3ef` | `#f5f3ef` | Behind every photo, the same in both themes                            |
+
+At work everybody has a colour of their own, so one look tells whose screen this is. It replaces `primary`, and nothing else: the logo, the band and the shop stay the same for all.
+
+| Who    | Light     | Dark      | Why                                      |
+| ------ | --------- | --------- | ---------------------------------------- |
+| Shop   | `#8d124b` | `#ffa8c2` | Beetroot, for everybody who buys         |
+| Farmer | `#1f6b36` | `#a9d8b0` | Sage, like leaves                        |
+| Driver | `#1b5a92` | `#a6cdf2` | Sky, calm on the road                    |
+| Office | `#5b3fa8` | `#c9bbf2` | Lavender, far from all colours of states |
+| Admin  | `#0f6864` | `#8fd6cf` | Teal                                     |
+
+- `data-role` on the frame of a work page sets the colour. A component never asks for the role.
+- A state looks the same for everybody, with a sign and a word: a farmer's green is not "delivered".
+- Charts have five colours of their own, `chart-1` to `chart-5`, also the same for everybody.
+- Text on orange is always dark. White on orange cannot be read.
+- Colour never says something alone. A word or a sign says it too.
+- A new colour starts in `scripts/make-theme.mjs`, then run `npm run theme`. A test measures every pair of text and ground: at least 4.5 to 1.
+
+## Type
+
+**Yaldevi** for headings and large prices: a little uneven, like a hand-written price tag. Its dollar sign is taller than its digits, so a large amount is always `<BigMoney>`, with a small one. **Figtree** for everything else, because small numbers stay clear. Numbers in columns have equal width.
+
+## Pictures and signs
+
+- A photo shows a real product or a dish. It is square, on the `tile` colour, and never cut off, at no size. Dishes are 4 to 3.
+- A photo of a farm shows a place, so it may fill its frame: 16 to 9 for the first one, 3 to 2 for the rest. The farmer cuts it before it goes up, and chooses the order.
+- A farmer may give a product a photo of its own. They cut it square, and it wins over ours everywhere: tile, basket, order. Customers see it when the office has approved it.
+- Categories and buttons have a drawn sign, all from one set: [Phosphor](https://phosphoricons.com), bold.
+- No photo yet? A quiet tile with the sign of the category, never a picture of something else.
+- A new photo gets the name of the key in the back end: `public/pictures/prawns.webp`, or `public/pictures/dishes/pumpkin-soup.webp`. The next build finds it.
+- Each photo has its source and licence in the credits, [food](../public/pictures/CREDITS.md) or [farms](../public/pictures/CREDITS-FARMS.md). A test fails without one.
+
+## In line
+
+A crooked row looks broken, even when everything in it works.
+
+- Fields side by side share three rows: label, field, hint. A long hint on the left never pushes the field on the right. `<div className="field-row">` around the fields does it.
+- A field and its button have one height and stand in one line.
+- The prices of a row of products share a line. What only some of them have, such as a bulk price, stands above it.
+- An order number, a time, a date and an amount never break in the middle.
+- The last column of a table holds its buttons, and they end at the right edge.
+- What a person decides with stays in view: the sum stands beside a long basket and beside the checkout.
+
+## Calendar
+
+Everybody who works with dates has one: buyers, farmers, drivers, the office and the admin.
+
+- It opens on the month. A driver starts with the week, because that is what they plan.
+- A day shows the first two things and says how many more there are. A click on the day lists all of them.
+- On a phone a day shows one dot for each kind, and the words stand in the list below.
+- A kind has a sign and a word, so nobody needs its colour.
+- A list stays the first view where it was one. "List" and "Calendar" show the same orders.
+
+## Movement
+
+Movement answers a question: _did it work, where did it go, is it still busy?_ If it answers none, leave it out.
+
+- 150 ms for a press, 200 ms for something small, 300 ms for a panel or a page. All times are in `src/styles/motion.css`.
+- Only position and transparency move, so old phones keep up.
+- Nothing repeats, except the cart while you wait.
+- Adding food moves nothing across the screen. The button turns into a counter, and the count in the header changes.
+- People who asked their device for less movement get none.
+
+## Two kinds of screens
+
+|            | Shop                                   | Work areas                                                   |
+| ---------- | -------------------------------------- | ------------------------------------------------------------ |
+| Who        | Customers, restaurants                 | Farmers, drivers, office, admin                              |
+| Want       | To look around and decide              | To finish the next task                                      |
+| So         | Large photos, space, one strong button | A side menu, dense tables, numbers in line                   |
+| On a phone | A bar at the bottom                    | Each row of a table becomes a small card with its own labels |
+
+The driver has one more rule: one stop at a time, large letters, one button. They hold a box in the other hand.
+
+## Words
+
+- Say what happens: "Order for $13.24", not "Submit".
+- Say what a person can do: "Gold Coast has no Farm Strawberry today. You can still have it all."
+- Do not choose for people. When food must come from farther away, each way shows its time and its price, and none is ticked.
+- Food facts are facts. We show calories and never call a food good or bad.
+- An unknown value is a dash, never a zero.
+- Before something is lost, say its name and what will happen.
+
+## Before you call a screen done
+
+1. It works at 320 px and at 1920 px, and you looked at both.
+2. You used it with the keyboard alone, and you always saw where you were.
+3. The empty list, the slow answer and the error each have words and a next step.
+4. A form that fails keeps what was typed and jumps to the first wrong field.
+5. Its labels, headings and buttons make sense when you hear them without seeing the page.

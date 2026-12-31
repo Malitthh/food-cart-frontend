@@ -1,0 +1,389 @@
+/* Days in weeks: the large calendar, and the small one that opens at a date field. */
+@layer components {
+  .day-grid {
+    width: 100%;
+    border-collapse: separate;
+    table-layout: fixed;
+  }
+  .day-grid th {
+    padding-block: 0.35rem;
+    color: var(--on-surface-soft);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .day {
+    position: relative;
+    display: grid;
+    align-content: center;
+    width: 100%;
+    min-height: 2.75rem;
+    border-radius: var(--radius-md);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .day-face {
+    display: grid;
+    justify-items: center;
+    min-width: 0;
+  }
+  .day:focus-visible {
+    z-index: 1;
+    outline: 3px solid var(--primary);
+    outline-offset: 1px;
+  }
+  @media (hover: hover) {
+    .day:hover:not([aria-disabled="true"]) {
+      background: var(--surface-high);
+    }
+  }
+  .is-outside:not([aria-selected="true"]) .day-number {
+    color: var(--on-surface-soft);
+  }
+  .day[aria-current] .day-number {
+    font-weight: 800;
+    text-decoration: underline 2px;
+    text-underline-offset: 0.25em;
+  }
+  .day[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+  [data-inside] .day {
+    border-radius: 0;
+    background: var(--primary-soft);
+    color: var(--on-primary-soft);
+  }
+  [aria-selected="true"] .day,
+  [aria-selected="true"] .day:hover {
+    border-radius: var(--radius-md);
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  /* A field, a button and the month that opens under them. */
+  .day-pick {
+    position: relative;
+    display: grid;
+  }
+  .day-open {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    margin-block: auto;
+  }
+  .day-panel {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    left: 0;
+    z-index: 40;
+    width: 20.5rem;
+    max-width: calc(100vw - 2rem);
+    padding: 0.9rem;
+    border: 1px solid var(--outline-soft);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-floating);
+    font-size: 1rem;
+    font-weight: 400;
+    white-space: normal;
+  }
+  .day-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.25rem;
+  }
+  /* It opens inside the page: under the filters from the right edge, on a phone from the left one. */
+  .filter-selects {
+    position: relative;
+  }
+  .filter-selects .day-pick {
+    position: static;
+  }
+  .filter-selects .day-panel {
+    right: 0;
+    left: auto;
+  }
+  @container work (max-width: 39.99rem) {
+    .filter-selects .day-panel {
+      right: auto;
+      left: 0;
+    }
+  }
+  .range-open {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: auto;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .calendar {
+    container: calendar / inline-size;
+  }
+  .calendar-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
+  }
+  .calendar-head h2 {
+    grid-column: 1 / -1;
+  }
+  /* On the smallest phones the choice of view takes the next line. */
+  @container calendar (max-width: 21rem) {
+    .calendar-head {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
+    }
+  }
+  .calendar-steps {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .calendar-days {
+    display: grid;
+    align-items: start;
+    gap: 1.5rem 2.5rem;
+  }
+  .calendar[aria-busy="true"] .calendar-days {
+    opacity: 0.6;
+  }
+  .day-lines {
+    display: none;
+  }
+  .day-dots {
+    display: flex;
+    gap: 3px;
+    height: 0.4rem;
+  }
+  .day-dots > span {
+    width: 0.4rem;
+    border-radius: 50%;
+    background: var(--primary);
+  }
+  .day-dots > [data-alarm] {
+    background: var(--orange);
+  }
+  [aria-selected="true"] .day-dots > span {
+    background: var(--on-primary);
+  }
+
+  .day-list li {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.2rem 0.85rem;
+    padding-block: 1rem;
+  }
+  .day-list li + li {
+    border-top: 1px solid var(--outline-soft);
+  }
+  .day-list li > svg {
+    margin-top: 0.1rem;
+    color: var(--primary);
+  }
+  .day-time {
+    color: var(--on-surface-soft);
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .day-plan {
+    position: relative;
+    display: inline-block;
+    padding-block: 0.35rem;
+    color: var(--on-orange-soft);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+  .week-table {
+    display: none;
+  }
+
+  @container calendar (min-width: 40rem) {
+    .calendar-head {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 1rem;
+    }
+    .calendar-head h2 {
+      grid-column: auto;
+    }
+    [data-view="month"] .calendar-grid {
+      border-spacing: 0;
+    }
+    [data-view="month"] .calendar-grid th {
+      padding-left: 0.6rem;
+      text-align: left;
+    }
+    [data-view="month"] .calendar-grid td {
+      height: 6.25rem;
+      border-top: 1px solid var(--outline-soft);
+      vertical-align: top;
+    }
+    [data-view="month"] .calendar-grid .day {
+      align-content: start;
+      height: 100%;
+      min-height: 6.25rem;
+      padding: 0.45rem 0.35rem 0.45rem 0.6rem;
+      border-radius: 0;
+    }
+    [data-view="month"] .day-face {
+      justify-items: start;
+      gap: 0.25rem;
+    }
+    [data-view="month"] .day-dots {
+      display: none;
+    }
+    [data-view="month"] .day-lines {
+      display: grid;
+      width: 100%;
+      gap: 0.1rem;
+      font-size: 0.8125rem;
+      line-height: 1.35;
+    }
+    [data-view="month"] [aria-selected="true"] .day {
+      background: var(--primary-soft);
+      color: var(--on-primary-soft);
+    }
+    [data-view="month"] [aria-selected="true"] .day-number {
+      margin: -0.15rem 0 -0.1rem -0.4rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: var(--radius-sm);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+    }
+    /* Quieter by its colour: with less opacity the orange words would be too pale to read. */
+    [data-view="month"] .is-outside:not([aria-selected="true"]) .day-lines {
+      color: var(--on-surface-soft);
+    }
+    .day-lines > span {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      min-width: 0;
+    }
+    .day-lines > span > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .day-lines > [data-alarm] {
+      color: var(--on-orange-soft);
+      font-weight: 600;
+    }
+    .day-list {
+      max-width: 40rem;
+    }
+  }
+
+  @container calendar (min-width: 62rem) {
+    [data-view="month"] .calendar-days {
+      grid-template-columns: minmax(0, 1fr) 19rem;
+    }
+    /* Beside the first week, not beside the names of the weekdays. */
+    [data-view="month"] .day-list {
+      padding-top: 2.15rem;
+    }
+  }
+
+  /* A week needs room for seven columns with words. Below that it is one line of days and the list of one day. */
+  @container calendar (min-width: 52rem) {
+    [data-view="week"] .calendar-days {
+      display: none;
+    }
+    .week-table {
+      display: table;
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .week-table thead a {
+      position: relative;
+      display: block;
+      padding: 0.4rem 0.5rem;
+      border-radius: var(--radius-md);
+      color: var(--on-surface-soft);
+      font-weight: 600;
+    }
+    .week-table thead [aria-hidden] {
+      display: flex;
+      align-items: baseline;
+      gap: 0.4rem;
+    }
+    .week-table thead .day-number {
+      color: var(--on-surface);
+      font-size: 1.125rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .week-table tbody th {
+      padding: 0.7rem 0.75rem 0.7rem 0;
+      color: var(--on-surface-soft);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-align: left;
+      vertical-align: top;
+      white-space: nowrap;
+    }
+    .week-table thead th:first-child {
+      width: 6.75rem;
+    }
+    .week-table thead [aria-current] a,
+    .week-table thead [aria-current] .day-number {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .week-table td {
+      height: 6rem;
+      padding: 0.35rem 0.25rem;
+      vertical-align: top;
+    }
+    .week-table tbody tr {
+      border-top: 1px solid var(--outline-soft);
+    }
+    .week-table [data-today] {
+      background: var(--surface-low);
+    }
+    .week-entry {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.35rem;
+      padding: 0.4rem 0.45rem;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+      color: var(--on-primary-soft);
+      font-size: 0.875rem;
+      line-height: 1.3;
+    }
+    .week-entry + .week-entry {
+      margin-top: 0.25rem;
+    }
+    .week-entry svg {
+      margin-top: 0.1rem;
+    }
+    .week-entry :is(strong, span > span) {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+    .week-entry[data-alarm] {
+      background: var(--orange-soft);
+      color: var(--on-orange-soft);
+    }
+    .week-more {
+      display: block;
+      padding: 0.35rem 0.45rem;
+      color: var(--primary);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+  }
+}

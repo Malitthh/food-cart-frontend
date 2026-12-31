@@ -1,0 +1,847 @@
+@layer components {
+  /* State layer: hover, focus and press tint any surface with its own text colour. */
+  .state {
+    position: relative;
+    isolation: isolate;
+  }
+  .state::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity var(--time-tap);
+  }
+  .state:hover::before {
+    opacity: 0.08;
+  }
+  .state:active::before {
+    opacity: 0.14;
+  }
+  .state:is(:disabled, [aria-disabled="true"])::before {
+    opacity: 0;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: var(--control-height);
+    padding: 0.5rem 1.15rem;
+    border-radius: var(--radius-md);
+    font-weight: 650;
+    line-height: 1.2;
+    text-align: center;
+    transition: scale var(--time-tap) var(--curve-out);
+  }
+  .btn:where(:not([aria-disabled="true"])):active {
+    scale: 0.98;
+  }
+  .btn:is(:disabled, [aria-disabled="true"]) {
+    background: var(--surface-high);
+    color: var(--on-surface-soft);
+    cursor: not-allowed;
+  }
+  /* A button that waits keeps its colour, so it still looks like the one that was pressed. */
+  .btn-filled[aria-busy="true"] {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .btn-danger[aria-busy="true"] {
+    background: var(--error);
+    color: var(--on-error);
+  }
+  .btn[aria-busy="true"] {
+    cursor: progress;
+  }
+  .btn:has(> .btn-face) {
+    display: inline-grid;
+  }
+  .btn-face {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  /* Waiting, inside a button. A whole page that waits has the cart of the loader. */
+  .ring {
+    width: 1.1em;
+    height: 1.1em;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: round 700ms linear infinite;
+  }
+  .basket-count {
+    position: absolute;
+    top: -0.45rem;
+    /* From its right end, so 99+ grows over the basket and never into the sum beside it. */
+    right: -0.55rem;
+    min-width: 1.2rem;
+    padding-inline: 0.25rem;
+    border-radius: 99px;
+    background: var(--orange);
+    color: var(--on-orange);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.2rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .btn-filled {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .btn-soft {
+    background: var(--primary-soft);
+    color: var(--on-primary-soft);
+  }
+  .btn-line {
+    box-shadow: inset 0 0 0 1.5px var(--outline);
+    color: var(--on-surface);
+  }
+  .btn-line:focus-visible {
+    box-shadow: inset 0 0 0 1.5px var(--outline);
+  }
+  .btn-danger {
+    background: var(--error);
+    color: var(--on-error);
+  }
+  .btn-accent {
+    background: var(--orange);
+    color: var(--on-orange);
+  }
+  /* On a photograph, beside the accent button. */
+  .btn-photo {
+    box-shadow: inset 0 0 0 1.5px #fff;
+    color: #fff;
+  }
+  .icon-after {
+    transition: translate var(--time-small) var(--curve-out);
+  }
+  @media (hover: hover) {
+    .btn-accent:hover {
+      background: var(--orange-hover);
+    }
+    .btn-accent.state:hover::before {
+      opacity: 0;
+    }
+    .btn:hover > .icon-after {
+      translate: 3px;
+    }
+  }
+  .btn-small {
+    min-height: 2.5rem;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.9375rem;
+  }
+
+  @media (pointer: coarse), (max-width: 64rem) {
+    .btn-small {
+      min-height: 2.75rem;
+    }
+  }
+
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-md);
+  }
+
+  /* It stands on a light photo in both themes, so it brings its own white and never changes with the theme. */
+  .heart {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: #1a1417;
+  }
+  .heart > span {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .heart:hover > span {
+    background: #f3ecef;
+  }
+  .heart.text-heart {
+    color: #8a1148;
+  }
+
+  .control {
+    width: 100%;
+    min-height: var(--control-height);
+    padding: 0.5rem 0.85rem;
+    border: 1.5px solid var(--outline);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--on-surface);
+  }
+  .control::placeholder {
+    color: var(--on-surface-soft);
+    opacity: 1;
+  }
+  .control[aria-invalid="true"] {
+    border-color: var(--error);
+    border-width: 2px;
+  }
+  .control:is(select, .select-look) {
+    appearance: none;
+    padding-right: 2.4rem;
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(-45deg, transparent 50%, currentColor 50%);
+    background-position:
+      right 1.2rem center,
+      right 0.85rem center;
+    background-size: 0.38rem 0.38rem;
+    background-repeat: no-repeat;
+  }
+
+  /* Controls of different kinds in one line. They have one height, and a wider gap stands between the groups. */
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+  }
+  .control-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .control-row .chips {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+  .chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: var(--control-height);
+    padding-inline: 0.9rem;
+    border: 1.5px solid var(--outline);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .chip[aria-current] {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--on-primary-soft);
+  }
+
+  .date-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: auto;
+    min-width: 10.75rem;
+    white-space: nowrap;
+  }
+  .date-label {
+    color: var(--on-surface-soft);
+  }
+  .date-read {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  /* The field of the browser lies over the date, and takes its place while somebody types. */
+  .date-field {
+    position: absolute;
+    inset: 0;
+    padding-inline: 3.4rem 0.6rem;
+    border-radius: inherit;
+    opacity: 0;
+  }
+  .date-box:focus-within .date-field {
+    opacity: 1;
+  }
+  .date-box:focus-within .date-read {
+    visibility: hidden;
+  }
+
+  /* The crossing link covers the whole tile, so the picture is clickable and the reader hears one link. */
+  .cover-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+  }
+  .cover-link:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .cover-link:focus-visible::after {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+  }
+
+  .wrap {
+    width: 100%;
+    --gutter: max(clamp(1rem, 4vw, 3rem), env(safe-area-inset-left), env(safe-area-inset-right));
+    max-width: 100rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    /* A page with a --measure is narrower on the right only, so every page starts below the logo. */
+    padding-right: max(var(--gutter), min(100%, 100rem) - var(--measure, 100rem));
+  }
+
+  /*
+   * A part of a window that scrolls. Its bar stands inside the padding on the right, `--box-pad`, so what is in it
+   * stays in line with what is below. Relative, because words for screen readers are out of the flow and would make
+   * the window around it longer.
+   */
+  .scroll-box {
+    --bar: 0.75rem;
+    position: relative;
+    min-height: 0;
+    padding-right: calc(var(--box-pad, var(--bar)) - var(--bar));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+  /* The bar of a phone lies on top and takes no room. */
+  @media (hover: none) {
+    .scroll-box {
+      --bar: 0rem;
+    }
+  }
+
+  .sheet {
+    margin: auto 0 0 auto;
+    width: min(28rem, 100%);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    overflow: hidden;
+    background: var(--surface);
+    color: var(--on-surface);
+    box-shadow: var(--shadow-floating);
+  }
+  .sheet[open] {
+    animation: from-right var(--time-move) var(--curve-out);
+  }
+  .dialog {
+    margin: auto;
+    width: min(32rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--on-surface);
+    box-shadow: var(--shadow-floating);
+  }
+  .dialog[open] {
+    animation: rise var(--time-small) var(--curve-out);
+  }
+  .sheet::backdrop,
+  .dialog::backdrop {
+    background: rgb(20 10 15 / 0.5);
+  }
+  @media (max-width: 40rem) {
+    .sheet {
+      width: 100%;
+      height: auto;
+      max-height: 90dvh;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+    .sheet[open] {
+      animation-name: from-below;
+    }
+  }
+
+  .skeleton {
+    border-radius: var(--radius-md);
+    background: var(--surface-high);
+  }
+
+  /* The colours of the two logo files, for light and for dark places. */
+  .logo {
+    --logo-cart: light-dark(#8a1148, #fff);
+    --logo-hole: light-dark(#fff, #8a1148);
+    --logo-wheel: light-dark(#f57c14, #ff9a3d);
+    --logo-word: light-dark(#d9540b, #ffb066);
+  }
+
+  /* White on the photograph, and dark around it, so the focus shows on every part of it. */
+  .on-photo :focus-visible {
+    outline-color: #fff;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px #1a0e14;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    width: 100%;
+    margin-top: 1.75rem;
+  }
+  .hero-actions .btn {
+    flex: 1 1 auto;
+    min-height: 3.25rem;
+    padding-inline: 1.5rem;
+    font-size: 1.0625rem;
+  }
+  .hero-actions .btn-accent {
+    padding-right: 1.25rem;
+  }
+  @media (max-width: 29.99rem) {
+    .hero-actions .btn {
+      padding-inline: 0.9rem 0.75rem;
+    }
+  }
+  @media (min-width: 40rem) {
+    .hero-actions .btn {
+      flex: none;
+    }
+  }
+
+  /* Dark only behind the words. On a phone they stand at the bottom, on a wide screen on the left. */
+  .hero-shade {
+    background:
+      linear-gradient(0deg, rgb(26 14 20 / 0.84), rgb(26 14 20 / 0.66) 50%, rgb(26 14 20 / 0) 88%),
+      linear-gradient(90deg, rgb(26 14 20 / 0.72), rgb(26 14 20 / 0.6) 60%, rgb(26 14 20 / 0) 92%);
+  }
+  /* The photo starts a little to the right, so the leaves stay away from the title. The shade hides its edge. */
+  @media (min-width: 48rem) {
+    .hero-photo {
+      left: 14%;
+    }
+    .hero-shade {
+      background: linear-gradient(
+        90deg,
+        #1a0e14 14%,
+        rgb(26 14 20 / 0.72) 30%,
+        rgb(26 14 20 / 0.5) 44%,
+        rgb(26 14 20 / 0) 62%
+      );
+    }
+  }
+
+  /* The browser draws this cross in its own blue. */
+  ::-webkit-search-cancel-button {
+    filter: grayscale(1);
+  }
+
+  /* A radio button with its words in one large target. */
+  .field {
+    display: grid;
+    align-content: start;
+    gap: 0.375rem;
+  }
+  /* Fields side by side share three lines: labels, controls, and what is said under them. */
+  .field-row {
+    display: grid;
+    gap: 0.375rem 1.25rem;
+    margin-bottom: -0.875rem;
+  }
+  .field-row > .field {
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    padding-bottom: 0.875rem;
+  }
+  @media (min-width: 40rem) {
+    .field-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    padding: 0.5rem 1rem;
+    border: 1.5px solid var(--outline);
+    border-radius: var(--radius-md);
+  }
+  .choice input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--primary);
+  }
+  .choice:has(:checked) {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--on-primary-soft);
+  }
+  .choice:has(:disabled) {
+    border-color: var(--outline-soft);
+    background: var(--surface-low);
+    color: var(--on-surface-soft);
+  }
+  .choice:has(:focus-visible) {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  /* One way to bring an order. The label covers the whole card, so there is one large target. */
+  .way-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1rem;
+    border: 1.5px solid var(--outline);
+    border-radius: var(--radius-md);
+  }
+  .way-card label::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .way-card input {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.15rem;
+    accent-color: var(--primary);
+  }
+  .way-card:has(:checked) {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--on-primary-soft);
+  }
+  .way-card:has(:focus-visible) {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  /* Every star up to the chosen one is full, because :has() can look ahead. */
+  .star-choice {
+    display: flex;
+    margin-left: -0.5rem;
+  }
+  .star-choice label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-md);
+    color: var(--orange);
+  }
+  .star-choice input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+  .star-choice label:has(:focus-visible) {
+    outline: 3px solid var(--primary);
+  }
+  .star-choice:not(:has(:checked)) label,
+  .star-choice label:has(:checked) ~ label {
+    color: var(--outline);
+  }
+
+  /* The way of an order: a line, four stops, and the cart of the logo standing on it. */
+  .track {
+    position: relative;
+    height: 3.5rem;
+    margin-top: 1rem;
+    border-bottom: 4px solid var(--outline-soft);
+  }
+  .track-done {
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    height: 4px;
+    background: var(--primary);
+    transform-origin: left;
+  }
+  .track-stop {
+    position: absolute;
+    bottom: -8px;
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    border-radius: 50%;
+  }
+  .track-cart .logo,
+  .track-cart {
+    position: absolute;
+    bottom: 0;
+  }
+
+  .places-map {
+    flex: 1;
+    min-height: 16rem;
+    overflow: hidden;
+    border: 1px solid var(--outline-soft);
+    border-radius: var(--radius-lg);
+    background: var(--surface-low);
+  }
+  .map-pin {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #8a1148;
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  }
+  .map-pin-farm {
+    background: #f57c14;
+    color: #1a1417;
+  }
+
+  /* A list of goods: photo, name and pack, and the number at the right. On a phone the number stands below. */
+  .bring-rows {
+    border-block: 1px solid var(--outline-soft);
+  }
+  .bring-rows > li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+    padding-block: 0.6rem;
+  }
+  .bring-rows > li + li {
+    border-top: 1px solid var(--outline-soft);
+  }
+  .bring-rows > li > :nth-child(n + 3) {
+    grid-column: 2;
+  }
+  .bring-number {
+    display: grid;
+    grid-template-columns: 5.5rem 5.5rem 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (width >= 48rem) {
+    .bring-rows > li {
+      grid-template-columns: 3rem 1fr 20rem;
+    }
+    .bring-rows > li > .bring-number {
+      grid-column: 3;
+      grid-template-columns: 5.5rem 6rem 1fr;
+    }
+    .bring-rows > li > .bring-number ~ p {
+      grid-column: 3;
+    }
+  }
+
+  /* Sums side by side. Lines between them, no boxes. */
+  .big-money {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  /* Its top stands on the line of the digits' top. */
+  .big-money-sign {
+    margin-right: 0.08em;
+    color: var(--on-surface-soft);
+    font-size: 0.6em;
+    font-weight: 600;
+    line-height: 0;
+    vertical-align: 0.32em;
+  }
+
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 1rem 2rem;
+    border-block: 1px solid var(--outline-soft);
+    padding-block: 1rem;
+  }
+  /* Four stand two by two or all in a row, never three and one. */
+  .figures:has(> :nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @container work (min-width: 56rem) {
+    .figures:has(> :nth-child(4)) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* A few choices side by side. The radio buttons are there for the keyboard, the box shows the choice. */
+  .segments {
+    display: flex;
+    border-radius: var(--radius-md);
+    background: var(--surface-high);
+  }
+  .segment {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    padding-inline: 1.1rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .segments input {
+    position: absolute;
+    opacity: 0;
+  }
+  .segment:is(:has(:checked), [aria-current]) {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .segment:has(:focus-visible) {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .menu-side {
+    display: flex;
+    flex-direction: column;
+    scroll-margin-top: 12rem;
+  }
+  .menu-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-radius: var(--radius-lg);
+    background: var(--surface-low);
+    padding: 1.25rem;
+  }
+  /* Beside the dishes it stays in view, and its list scrolls between the title and the button. */
+  @media (min-width: 64rem) {
+    .menu-side {
+      max-height: calc(100dvh - var(--head-height) - 2rem);
+    }
+  }
+
+  .menu-scroll {
+    --box-pad: 1.25rem;
+    display: grid;
+    flex: 1;
+    align-content: start;
+    gap: 1.25rem;
+    margin-right: -1.25rem;
+  }
+
+  /* On a small screen the menu is far below the dishes. It stays with them, so it never covers the menu itself. */
+  .to-menu {
+    position: sticky;
+    z-index: 30;
+    bottom: 5.5rem;
+    justify-self: center;
+    margin-top: -1.5rem;
+    box-shadow: var(--shadow-floating);
+  }
+
+  .steps {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .step {
+    display: flex;
+    gap: 0.9rem;
+    padding-block: 0.6rem;
+    line-height: 1.55;
+    cursor: pointer;
+  }
+  .steps input {
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin-top: 0.12rem;
+    accent-color: var(--primary);
+  }
+  .steps :checked + span {
+    color: var(--on-surface-soft);
+    text-decoration: line-through;
+  }
+
+  .menu-product {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 0.6rem;
+    cursor: pointer;
+  }
+  .menu-product input {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--primary);
+  }
+  /* Left out: still there to come back, but it no longer asks for attention. */
+  .menu-product:has(input:not(:checked)) > span {
+    color: var(--on-surface-soft);
+    text-decoration: line-through;
+  }
+  .menu-product:has(input:not(:checked)) > img {
+    opacity: 0.5;
+  }
+  .menu-product:has(:focus-visible) {
+    border-radius: var(--radius-sm);
+    outline: 3px solid var(--primary);
+  }
+
+  .nutrition {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+  .nutrition caption {
+    text-align: left;
+  }
+  .nutrition :is(th, td) {
+    padding-block: 0.4rem;
+    border-bottom: 1px solid var(--outline-soft);
+  }
+  .nutrition tbody th {
+    text-align: left;
+  }
+  .nutrition :is(td, thead th) {
+    text-align: right;
+  }
+
+  /* The list that opens under a field while somebody types. */
+  .suggestions {
+    position: absolute;
+    inset-inline: 0;
+    overflow-y: auto;
+    padding: 0.375rem;
+    border: 1px solid var(--outline-soft);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--on-surface);
+    box-shadow: var(--shadow-floating);
+  }
+
+  /* A narrow tile puts the button under the price. */
+  .tile-price {
+    display: grid;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+
+    @container (min-width: 12rem) {
+      display: flex;
+      justify-content: space-between;
+      min-height: 3.25rem;
+    }
+  }
+  /* As high as the add button beside it, or the prices of a row would not be in line. */
+  .tile-price .btn-small {
+    min-height: 2.75rem;
+  }
+}

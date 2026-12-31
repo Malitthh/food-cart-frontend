@@ -1,5 +1,180 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "./theme.css";
+@import "./components.css";
+@import "./frame.css";
+@import "./work.css";
+@import "./photos.css";
+@import "./calendar.css";
+@import "./motion.css";
 
-/* If you got any warnings in VS Code, please follow this url https://flaviocopes.com/fix-unknown-at-rule-tailwind/  */
+/* Only our own roles exist as classes: `bg-primary` works, `bg-blue-500` does not. */
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --font-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  --shadow-raised: 0 1px 2px rgb(20 10 15 / 0.12), 0 6px 20px rgb(20 10 15 / 0.1);
+  --shadow-floating: 0 2px 6px rgb(20 10 15 / 0.16), 0 16px 48px rgb(20 10 15 / 0.2);
+
+  --text-display: clamp(2.35rem, 1.9rem + 2.9vw, 3.875rem);
+  --text-display--line-height: 1.02;
+  --text-title: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem);
+  --text-title--line-height: 1.08;
+  --text-heading: 1.375rem;
+  --text-heading--line-height: 1.2;
+
+  --ease-out: var(--curve-out);
+}
+
+@theme inline {
+  --font-head: var(--font-yaldevi), "Trebuchet MS", sans-serif;
+  --font-text: var(--font-figtree), system-ui, sans-serif;
+
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary-soft: var(--on-primary-soft);
+  --color-chart: var(--chart-1);
+  --color-moving-soft: var(--moving-soft);
+  --color-on-moving-soft: var(--on-moving-soft);
+  --color-leaf: var(--leaf);
+  --color-leaf-soft: var(--leaf-soft);
+  --color-on-leaf-soft: var(--on-leaf-soft);
+  --color-tile: var(--tile);
+  --color-on-tile: var(--on-tile);
+  --color-heart: var(--heart);
+  --color-field: var(--field);
+  --color-orange: var(--orange);
+  --color-on-orange: var(--on-orange);
+  --color-orange-soft: var(--orange-soft);
+  --color-on-orange-soft: var(--on-orange-soft);
+  --color-error: var(--error);
+  --color-on-error: var(--on-error);
+  --color-error-soft: var(--error-soft);
+  --color-on-error-soft: var(--on-error-soft);
+  --color-surface: var(--surface);
+  --color-surface-low: var(--surface-low);
+  --color-surface-high: var(--surface-high);
+  --color-ink: var(--on-surface);
+  --color-ink-soft: var(--on-surface-soft);
+  --color-outline: var(--outline);
+  --color-line: var(--outline-soft);
+  --color-inverse: var(--inverse);
+  --color-on-inverse: var(--on-inverse);
+}
+
+@layer base {
+  :root {
+    /* A field and the button beside it have the same height. */
+    --control-height: 2.75rem;
+    color-scheme: light dark;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  html {
+    background: var(--surface);
+    color: var(--on-surface);
+    font-family: var(--font-figtree), system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
+    /* What gets the focus must not hide under the header or the bar. */
+    scroll-padding-block: 11rem 6rem;
+  }
+
+  /* Quiet scroll bars: a rounded line without a track and arrows. Firefox knows only the short form. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--outline) transparent;
+    }
+  }
+  ::-webkit-scrollbar {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+  ::-webkit-scrollbar-thumb {
+    min-height: 3rem;
+    border: 3px solid transparent;
+    border-radius: 1rem;
+    background: var(--outline) content-box;
+  }
+  ::-webkit-scrollbar-thumb:is(:hover, :active) {
+    background-color: var(--on-surface-soft);
+  }
+
+  /* Behind an open window the page stands still, and nothing moves when its scroll bar goes. */
+  html:has(dialog:modal) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+    /* No window reaches into the free strip of the bar, so it takes the colour of the dimmed page itself. */
+    background: color-mix(in srgb, var(--surface), rgb(20 10 15));
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    line-height: 1.5;
+    /* A name can be one very long word. */
+    overflow-wrap: break-word;
+  }
+  html:has(dialog:modal) body {
+    background: var(--surface);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-yaldevi), "Trebuchet MS", sans-serif;
+    font-weight: 700;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Two rings, so the focus shows on white, on beetroot and on a photograph. */
+  :focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+
+  /* A printed recipe or order is only that. */
+  @media print {
+    header,
+    footer,
+    nav {
+      display: none;
+    }
+  }
+
+  button:not(:disabled),
+  summary,
+  select,
+  label:has(input:not(:disabled)) {
+    cursor: pointer;
+  }
+}
