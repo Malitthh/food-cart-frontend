@@ -29,6 +29,13 @@ export type IconName =
   | 'lock'
   | 'all'
   | 'no-photo'
+  | 'home'
+  | 'heart'
+  | 'heart-full'
+  | 'star'
+  | 'star-full'
+  | 'clock'
+  | 'again'
   | Category;
 
 /** Phosphor, bold weight, for the whole product. Decoration only: the words next to it, or the button's label, say what it means. */

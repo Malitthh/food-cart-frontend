@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { cx } from '@/lib/cx';
 import { Icon, type IconName } from './icon';
 
-type Look = 'filled' | 'soft' | 'line' | 'danger' | 'light' | 'text';
+type Look = 'filled' | 'soft' | 'line' | 'danger' | 'accent' | 'text';
 type Shared = { look?: Look; small?: boolean; icon?: IconName };
 
 const classes = (look: Look, small?: boolean, extra?: string) =>

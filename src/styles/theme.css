@@ -4,7 +4,10 @@
   --on-brand: #ffffff;
   --tile: light-dark(#f4f6fb, #e6e8ec);
   --on-tile: light-dark(#5d5e62, #5d5e62);
-  --turmeric: light-dark(#ecb232, #ecb232);
+  --heart: light-dark(#8a1148, #8a1148);
+  --turmeric: light-dark(#f2a900, #f2a900);
+  --on-turmeric: #1a1417;
+  --field: light-dark(#f4f1f2, #2f3034);
   --primary: light-dark(#8d124b, #ffa8c2);
   --on-primary: light-dark(#ffffff, #560029);
   --primary-soft: light-dark(#fee8ee, #452e35);

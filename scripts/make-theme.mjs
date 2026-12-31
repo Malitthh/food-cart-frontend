@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { colourAt } from './colour.mjs';
 
 const BEET = '#8a1148';
+const ORANGE = '#f2a900';
 
 const SEEDS = {
   beet: { hue: 0, chroma: 0.16 },
@@ -55,7 +56,11 @@ export function themeCss() {
     // Under every product photograph. Pale in the dark theme too, or a dark eggplant would disappear.
     role('tile', tone('neutral', 97), tone('neutral', 92)),
     role('on-tile', tone('neutral', 40), tone('neutral', 40)),
-    role('turmeric', tone('turmeric', 76), tone('turmeric', 76)),
+    // On that tile, so the same in both themes.
+    role('heart', BEET, BEET),
+    role('turmeric', ORANGE, ORANGE),
+    '  --on-turmeric: #1a1417;',
+    role('field', '#f4f1f2', tone('neutral', 20)),
     ...Object.entries(ROLES).map(([name, [seed, light, dark]]) =>
       role(name, tone(seed, light), tone(seed, dark)),
     ),

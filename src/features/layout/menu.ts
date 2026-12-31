@@ -1,11 +1,10 @@
 import type { Role } from '@/api/schemas';
 import type { IconName } from '@/ui/icon';
 
-type Entry = { href: string; label: string; icon: IconName };
+export type Entry = { href: string; label: string; icon: IconName };
 
-const ORDER_BOARD: Entry = { href: '/staff', label: 'Orders', icon: 'receipt' };
 const STAFF: Entry[] = [
-  ORDER_BOARD,
+  { href: '/staff', label: 'Orders', icon: 'receipt' },
   { href: '/staff/products', label: 'Products', icon: 'box' },
   { href: '/staff/vehicles', label: 'Vehicles', icon: 'van' },
 ];
@@ -24,6 +23,13 @@ export const WORK_MENU: Record<Role, Entry[]> = {
     { href: '/admin/report', label: 'Sales', icon: 'chart' },
   ],
 };
+
+export const FAVOURITES: Entry = { href: '/favourites', label: 'Favourites', icon: 'heart' };
+export const ORDERS: Entry = { href: '/orders', label: 'Orders', icon: 'receipt' };
+export const BASKET: Entry = { href: '/basket', label: 'Basket', icon: 'basket' };
+
+/** Guests can shop too. They sign in when they pay, or when they want to keep something. */
+export const canBuy = (role: Role | undefined) => role === undefined || role === 'customer';
 
 /** Where a person lands after signing in. */
 export const homeOf = (role: Role) => WORK_MENU[role][0]?.href ?? '/';

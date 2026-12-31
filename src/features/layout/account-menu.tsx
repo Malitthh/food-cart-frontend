@@ -9,9 +9,10 @@ import type { User } from '@/api/schemas';
 import { ROLE_NAMES } from '@/lib/labels';
 import { Icon } from '@/ui/icon';
 import { useToast } from '@/ui/toast';
-import { WORK_MENU } from './menu';
+import { FAVOURITES, ORDERS, WORK_MENU } from './menu';
+import { ThemeButton } from './theme';
 
-const CUSTOMER_LINKS = [{ href: '/orders', label: 'My orders', icon: 'receipt' as const }];
+const CUSTOMER_LINKS = [{ ...ORDERS, label: 'My orders' }, FAVOURITES];
 
 /** A button that opens a list of links. Not an ARIA menu: plain links keep Tab and "open in a new tab" working. */
 export function AccountMenu({ user }: { user: Pick<User, 'name' | 'role'> }) {
@@ -50,7 +51,7 @@ export function AccountMenu({ user }: { user: Pick<User, 'name' | 'role'> }) {
   };
 
   const links = [...(user.role === 'customer' ? CUSTOMER_LINKS : WORK_MENU[user.role])];
-  const row = 'state flex items-center gap-3 rounded-md px-3 py-2.5';
+  const row = 'state flex items-center gap-3 min-h-11 rounded-md px-3 py-2 text-left';
   return (
     <div ref={ref} className="relative">
       <button
@@ -58,10 +59,10 @@ export function AccountMenu({ user }: { user: Pick<User, 'name' | 'role'> }) {
         aria-expanded={isOpen}
         aria-controls="account-menu"
         onClick={() => setOpen(!isOpen)}
-        className="btn state px-2.5 sm:px-3.5"
+        className="head-link state"
       >
-        <Icon name="person" />
-        <span className="sr-only sm:not-sr-only">{user.name.split(' ')[0]}</span>
+        <Icon name="person" size={24} />
+        {user.name.split(' ')[0]}
       </button>
       <div
         id="account-menu"
@@ -85,6 +86,9 @@ export function AccountMenu({ user }: { user: Pick<User, 'name' | 'role'> }) {
               <Icon name="person" />
               Profile and password
             </Link>
+          </li>
+          <li>
+            <ThemeButton className={`${row} w-full`} />
           </li>
           <li>
             <button type="button" onClick={signOut} className={`${row} w-full`}>

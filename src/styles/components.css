@@ -12,7 +12,7 @@
     border-radius: inherit;
     background: currentColor;
     opacity: 0;
-    transition: opacity 0.15s;
+    transition: opacity var(--time-tap);
   }
   .state:hover::before {
     opacity: 0.08;
@@ -35,7 +35,7 @@
     font-weight: 650;
     line-height: 1.2;
     text-align: center;
-    transition: scale 0.15s var(--ease-out);
+    transition: scale var(--time-tap) var(--curve-out);
   }
   .btn:active {
     scale: 0.98;
@@ -64,14 +64,20 @@
     background: var(--error);
     color: var(--on-error);
   }
-  .btn-light {
-    background: #fff;
-    color: #6b0f37;
+  .btn-accent {
+    background: var(--turmeric);
+    color: var(--on-turmeric);
   }
   .btn-small {
     min-height: 2.25rem;
     padding: 0.3rem 0.8rem;
     font-size: 0.9375rem;
+  }
+
+  @media (pointer: coarse), (max-width: 64rem) {
+    .btn-small {
+      min-height: 2.75rem;
+    }
   }
 
   .icon-btn {
@@ -131,9 +137,10 @@
 
   .wrap {
     width: 100%;
-    max-width: 84rem;
+    --gutter: max(clamp(1rem, 4vw, 3rem), env(safe-area-inset-left), env(safe-area-inset-right));
+    max-width: 100rem;
     margin-inline: auto;
-    padding-inline: clamp(1rem, 4vw, 2.5rem);
+    padding-inline: var(--gutter);
   }
 
   .sheet {
@@ -147,7 +154,7 @@
     box-shadow: var(--shadow-floating);
   }
   .sheet[open] {
-    animation: from-right 0.3s var(--ease-out);
+    animation: from-right var(--time-move) var(--curve-out);
   }
   .dialog {
     margin: auto;
@@ -159,7 +166,7 @@
     box-shadow: var(--shadow-floating);
   }
   .dialog[open] {
-    animation: rise 0.2s var(--ease-out);
+    animation: rise var(--time-small) var(--curve-out);
   }
   .sheet::backdrop,
   .dialog::backdrop {
@@ -180,26 +187,216 @@
   .skeleton {
     border-radius: var(--radius-md);
     background: var(--surface-high);
-    animation: breathe 1.4s ease-in-out infinite alternate;
   }
 
-  /* The logo files have fixed colours, so the theme picks the file. */
-  .logo-dark {
-    display: none;
+  /* The colours of the two logo files, for light and for dark places. */
+  .logo {
+    --logo-cart: light-dark(#8a1148, #fff);
+    --logo-hole: light-dark(#fff, #8a1148);
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .logo-light {
-      display: none;
+
+  /* Two rows. Scrolling down on a small screen leaves only the search, and scrolling up brings the rest back. */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    pointer-events: none;
+    view-transition-name: header;
+    transition: transform var(--time-move) var(--curve-out);
+  }
+  .head-top,
+  .head-links {
+    pointer-events: auto;
+    transition: transform var(--time-move) var(--curve-out);
+  }
+  .head-top {
+    position: relative;
+    z-index: 1;
+    background: var(--surface);
+  }
+  .head-links {
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+  @media (max-width: 47.99rem), (max-height: 32rem) {
+    .site-header[data-folded]:not(:has([data-fold] :focus-visible)) {
+      .head-links {
+        transform: translateY(-100%);
+        visibility: hidden;
+        transition:
+          transform var(--time-move) var(--curve-out),
+          visibility 0s var(--time-move);
+      }
     }
-    :root:not([data-theme="light"]) .logo-dark {
-      display: block;
+  }
+  @media (max-width: 47.99rem) {
+    /* As far as the first row is high. */
+    .site-header[data-folded]:not(:has([data-fold] :focus-visible)) {
+      transform: translateY(-3.75rem);
     }
   }
-  :root[data-theme="dark"] .logo-light {
-    display: none;
+
+  .head-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    white-space: nowrap;
   }
-  :root[data-theme="dark"] .logo-dark {
-    display: block;
+
+  /* The links of the second row. On a narrow screen the row scrolls inside itself. */
+  .head-tabs {
+    display: flex;
+    gap: clamp(1.25rem, 2.4vw, 2.1rem);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  @media (max-width: 79.99rem) {
+    /* It runs under both edges of the screen, which shows that there is more. */
+    .head-tabs {
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+    }
+  }
+  .head-tabs a {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    height: 3.25rem;
+    border-block: 4px solid transparent;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .head-tabs a:hover {
+    border-bottom-color: rgb(255 255 255 / 0.5);
+  }
+  .head-tabs a[aria-current] {
+    border-bottom-color: var(--turmeric);
+  }
+  .head-links :focus-visible {
+    outline-color: #fff;
+    outline-offset: -3px;
+    box-shadow: none;
+  }
+
+  .hero-shade {
+    background: linear-gradient(0deg, rgb(26 14 20 / 0.88), rgb(26 14 20 / 0.6) 62%, rgb(26 14 20 / 0) 92%);
+  }
+  @media (min-width: 48rem) {
+    .hero-shade {
+      background: linear-gradient(
+        90deg,
+        rgb(26 14 20 / 0.8),
+        rgb(26 14 20 / 0.55) 38%,
+        rgb(26 14 20 / 0) 64%
+      );
+    }
+  }
+
+  /* The browser draws this cross in its own blue. */
+  ::-webkit-search-cancel-button {
+    filter: grayscale(1);
+  }
+
+  .bottom-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+    margin-top: auto;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border-top: 1px solid var(--outline-soft);
+    background: var(--surface);
+  }
+
+  /* A radio button with its words in one large target. */
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    padding: 0.5rem 1rem;
+    border: 1.5px solid var(--outline);
+    border-radius: var(--radius-md);
+  }
+  .choice input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--primary);
+  }
+  .choice:has(:checked) {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--on-primary-soft);
+  }
+  .choice:has(:disabled) {
+    border-color: var(--outline-soft);
+    background: var(--surface-low);
+    color: var(--on-surface-soft);
+  }
+  .choice:has(:focus-visible) {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  /* Every star up to the chosen one is full, because :has() can look ahead. */
+  .star-choice {
+    display: flex;
+    margin-left: -0.5rem;
+  }
+  .star-choice label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-md);
+    color: var(--turmeric);
+  }
+  .star-choice input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+  .star-choice label:has(:focus-visible) {
+    outline: 3px solid var(--primary);
+  }
+  .star-choice:not(:has(:checked)) label,
+  .star-choice label:has(:checked) ~ label {
+    color: var(--outline);
+  }
+
+  /* The way of an order: a line, four stops, and the cart of the logo standing on it. */
+  .track {
+    --logo-cart: var(--primary);
+    --logo-hole: var(--surface-low);
+    position: relative;
+    height: 3.5rem;
+    margin-top: 1rem;
+    border-bottom: 4px solid var(--outline-soft);
+  }
+  .track-done {
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    height: 4px;
+    background: var(--primary);
+    transform-origin: left;
+  }
+  .track-stop {
+    position: absolute;
+    bottom: -8px;
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    border-radius: 50%;
+  }
+  .track-cart {
+    position: absolute;
+    bottom: 0;
+    overflow: visible;
   }
 
   /* Work tables. Under 64rem every row turns into a block with its own labels, so nothing scrolls sideways. */
@@ -262,28 +459,6 @@
     .stack-table td[data-label]::before {
       content: attr(data-label);
       color: var(--on-surface-soft);
-    }
-  }
-
-  @keyframes from-right {
-    from {
-      translate: 100% 0;
-    }
-  }
-  @keyframes from-below {
-    from {
-      translate: 0 100%;
-    }
-  }
-  @keyframes rise {
-    from {
-      translate: 0 1rem;
-      opacity: 0;
-    }
-  }
-  @keyframes breathe {
-    from {
-      opacity: 0.55;
     }
   }
 }

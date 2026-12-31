@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { BRAND } from '@/lib/brand';
 import { DELIVERY_CENTS, FREE_DELIVERY_FROM_CENTS, formatMoney } from '@/lib/money';
+import { ThemeButton } from './theme';
 
 export function Footer() {
   return (
@@ -12,7 +13,7 @@ export function Footer() {
           practice project: nothing here is really sold.
         </p>
         <nav aria-label="About the shop">
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 font-semibold">
+          <ul className="flex flex-wrap gap-x-6 font-semibold [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
             <li>
               <Link href="/products">All food</Link>
             </li>
@@ -23,6 +24,7 @@ export function Footer() {
               <a href="https://github.com/Malitthh/food-cart-frontend">Source code</a>
             </li>
           </ul>
+          <ThemeButton className="btn btn-line btn-small state mt-4" />
         </nav>
       </div>
     </footer>

@@ -1,17 +1,16 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { IconButton } from '@/ui/button';
-import type { IconName } from '@/ui/icon';
-import { THEME_KEY } from './theme-script';
+import { Icon, type IconName } from '@/ui/icon';
+import { THEME_KEY } from './first-paint';
 
 const NEXT = { auto: 'light', light: 'dark', dark: 'auto' } as const;
 type Theme = keyof typeof NEXT;
 
 const LOOK: Record<Theme, { icon: IconName; label: string }> = {
-  auto: { icon: 'auto', label: 'Colours follow your device. Switch to light' },
-  light: { icon: 'sun', label: 'Light colours. Switch to dark' },
-  dark: { icon: 'moon', label: 'Dark colours. Switch to your device' },
+  auto: { icon: 'auto', label: 'Colours: like your device' },
+  light: { icon: 'sun', label: 'Colours: light' },
+  dark: { icon: 'moon', label: 'Colours: dark' },
 };
 
 const listeners = new Set<() => void>();
@@ -37,7 +36,14 @@ function choose(theme: Theme) {
   for (const listener of listeners) listener();
 }
 
-export function ThemeButton() {
+/** One button with the state in words. Each press goes to the next of the three. */
+export function ThemeButton({ className }: { className?: string }) {
   const theme = useSyncExternalStore(subscribe, read, () => 'auto' as const);
-  return <IconButton {...LOOK[theme]} onClick={() => choose(NEXT[theme])} />;
+  const { icon, label } = LOOK[theme];
+  return (
+    <button type="button" className={className} onClick={() => choose(NEXT[theme])}>
+      <Icon name={icon} />
+      {label}
+    </button>
+  );
 }

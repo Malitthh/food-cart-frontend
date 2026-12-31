@@ -1,10 +1,12 @@
 @import "tailwindcss";
 @import "./theme.css";
 @import "./components.css";
+@import "./motion.css";
 
 /* Only our own roles exist as classes: `bg-primary` works, `bg-blue-500` does not. */
 @theme {
   --color-*: initial;
+  --color-white: #fff;
   --font-*: initial;
   --radius-*: initial;
   --shadow-*: initial;
@@ -17,14 +19,14 @@
   --shadow-raised: 0 1px 2px rgb(20 10 15 / 0.12), 0 6px 20px rgb(20 10 15 / 0.1);
   --shadow-floating: 0 2px 6px rgb(20 10 15 / 0.16), 0 16px 48px rgb(20 10 15 / 0.2);
 
-  --text-display: clamp(2.1rem, 1.5rem + 2.2vw, 3.25rem);
+  --text-display: clamp(2.35rem, 1.9rem + 2.9vw, 3.875rem);
   --text-display--line-height: 1.02;
   --text-title: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem);
   --text-title--line-height: 1.08;
   --text-heading: 1.375rem;
   --text-heading--line-height: 1.2;
 
-  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: var(--curve-out);
 }
 
 @theme inline {
@@ -42,7 +44,10 @@
   --color-on-leaf-soft: var(--on-leaf-soft);
   --color-tile: var(--tile);
   --color-on-tile: var(--on-tile);
+  --color-heart: var(--heart);
+  --color-field: var(--field);
   --color-turmeric: var(--turmeric);
+  --color-on-turmeric: var(--on-turmeric);
   --color-turmeric-soft: var(--turmeric-soft);
   --color-on-turmeric-soft: var(--on-turmeric-soft);
   --color-error: var(--error);
@@ -76,6 +81,8 @@
     color: var(--on-surface);
     font-family: var(--font-figtree), system-ui, sans-serif;
     -webkit-text-size-adjust: 100%;
+    /* What gets the focus must not hide under the header or the bar. */
+    scroll-padding-block: 11rem 6rem;
   }
 
   body {
@@ -109,16 +116,5 @@
   select,
   label:has(input:not(:disabled)) {
     cursor: pointer;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    ::before,
-    ::after {
-      transition-duration: 0.01ms !important;
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      scroll-behavior: auto !important;
-    }
   }
 }

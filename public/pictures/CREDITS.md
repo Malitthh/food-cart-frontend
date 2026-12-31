@@ -6,7 +6,7 @@ background and centred on a clear square, so all of them stand on the same tile.
 | File | Original | Made by | Licence |
 | --- | --- | --- | --- |
 | ../photos/harvest.webp | [Apples in basket 2018 G1](https://commons.wikimedia.org/wiki/File:Apples_in_basket_2018_G1.jpg) | George Chernilevsky | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) |
-| ../photos/market.webp | [Harvested vegetables(Tomatoes, Cucumbers and Aubergine)](https://commons.wikimedia.org/wiki/File:Harvested_vegetables%28Tomatoes,_Cucumbers_and_Aubergine%29.jpg) | Pascal Kings | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| ../photos/vegetables.webp | [Basket of Vegetables (Unsplash)](https://commons.wikimedia.org/wiki/File:Basket_of_Vegetables_(Unsplash).jpg) | Markus Spiske | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | apple.webp | [Free red apple white background](https://www.rawpixel.com/image/5913734/image-background-public-domain-fruit) | not given | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | avocado.webp | [Avocados cut in cross-section](https://commons.wikimedia.org/wiki/File:Avocados_cut_in_cross-section.jpg) | Philsacor | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | banana.webp | [Free bunch banana white background](https://www.rawpixel.com/image/5902390/photo-image-public-domain-plant-fruit) | not given | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |

@@ -1,17 +1,17 @@
 import type { ReactNode } from 'react';
 import { getVisitor } from '@/api/server';
-import { Header } from '@/features/layout/header';
-import { WorkTabs } from '@/features/layout/work-tabs';
+import { WorkBar } from '@/features/layout/bottom-bar';
+import { WorkHeader } from '@/features/layout/header';
 
 export default async function WorkLayout({ children }: { children: ReactNode }) {
   const visitor = await getVisitor();
   return (
     <>
-      <Header visitor={visitor} isWork />
-      {visitor && <WorkTabs role={visitor.role} />}
+      <WorkHeader visitor={visitor} />
       <main id="content" className="wrap flex-1 pt-7 pb-16">
         {children}
       </main>
+      {visitor && <WorkBar role={visitor.role} />}
     </>
   );
 }
