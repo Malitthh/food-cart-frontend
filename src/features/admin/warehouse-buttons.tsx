@@ -2,13 +2,12 @@
 
 import { api } from '@/api/browser';
 import type { WatchedWarehouse } from '@/api/schemas';
-import { PlaceField } from '@/features/area/place-field';
-import { type FieldErrors, newWarehouseForm, PHONE_HINT, warehouseForm } from '@/lib/forms';
+import { type FieldErrors, PHONE_HINT, warehouseForm } from '@/lib/forms';
 import { LENGTHS } from '@/lib/limits';
 import { AskButton } from '@/ui/ask-button';
 import { Field, Select } from '@/ui/field';
 
-type FieldsProps = { warehouse?: WatchedWarehouse; errors: FieldErrors };
+type FieldsProps = { warehouse: WatchedWarehouse; errors: FieldErrors };
 
 function BuildingFields({ warehouse, errors }: FieldsProps) {
   return (
@@ -17,14 +16,14 @@ function BuildingFields({ warehouse, errors }: FieldsProps) {
         name="name"
         label="Name"
         maxLength={LENGTHS.name.max}
-        defaultValue={warehouse?.name}
+        defaultValue={warehouse.name}
         error={errors.name}
       />
       <Field
         name="line1"
         label="Street and number"
         maxLength={LENGTHS.street.max}
-        defaultValue={warehouse?.line1}
+        defaultValue={warehouse.line1}
         error={errors.line1}
       />
       <Field
@@ -32,37 +31,10 @@ function BuildingFields({ warehouse, errors }: FieldsProps) {
         label="Phone"
         type="tel"
         hint={PHONE_HINT}
-        defaultValue={warehouse?.phone}
+        defaultValue={warehouse.phone}
         error={errors.phone}
       />
     </>
-  );
-}
-
-export function AddWarehouse() {
-  return (
-    <AskButton
-      look="filled"
-      icon="add"
-      button="Add a warehouse"
-      title="Add a warehouse"
-      schema={newWarehouseForm}
-      submit="Add"
-      send={api.addWarehouse}
-      done={({ name }) => `${name} is open. It needs stock now.`}
-    >
-      {(errors) => (
-        <>
-          <BuildingFields errors={errors} />
-          <PlaceField
-            name="town"
-            label="Suburb or postcode"
-            hint="Customers near it get their food from here."
-            error={errors.town ?? errors.postalCode}
-          />
-        </>
-      )}
-    </AskButton>
   );
 }
 

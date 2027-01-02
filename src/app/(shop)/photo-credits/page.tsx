@@ -59,7 +59,7 @@ export default async function PhotoCreditsPage() {
           Farms
         </h2>
         <p className="mt-2 max-w-prose text-lg text-ink-soft">
-          Our farms are invented. The photos show real places that have nothing to do with Honeydew.
+          Our farms are invented. The photos show real places that have nothing to do with Freshbee.
         </p>
         <ul className="mt-6 grid gap-x-12 gap-y-6 lg:grid-cols-2">
           {readFarmCredits(farms).map((credit) => (

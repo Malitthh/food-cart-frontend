@@ -15,6 +15,7 @@
   --chart-3: light-dark(#7a56c2, #9a78e0);
   --chart-4: light-dark(#5f9a1e, #6fa32a);
   --chart-5: light-dark(#c8387a, #d64f8c);
+  --chart-6: light-dark(#8f4a00, #b06a20);
   --primary: light-dark(#006398, #80c8fe);
   --on-primary: light-dark(#ffffff, #002a45);
   --primary-soft: light-dark(#dff0fe, #213747);
@@ -52,7 +53,7 @@
   --primary-soft: light-dark(#fde8da, #463023);
   --on-primary-soft: light-dark(#4a1f04, #f6bd96);
 }
-[data-role="employee"] {
+[data-role="store"] {
   --primary: light-dark(#5b3fa8, #c9bbf2);
   --on-primary: light-dark(#ffffff, #2a1a5e);
   --primary-soft: light-dark(#e9e3fb, #373148);

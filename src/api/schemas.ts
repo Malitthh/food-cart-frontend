@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 // The contract with the back end. Every answer is read through these, so a changed field fails loudly here.
 
-export const ROLES = ['customer', 'restaurant', 'farmer', 'driver', 'employee', 'admin'] as const;
+export const ROLES = ['customer', 'restaurant', 'farmer', 'store', 'driver', 'admin'] as const;
 export const CATEGORIES = [
   'fruit',
   'vegetables',
@@ -12,27 +12,40 @@ export const CATEGORIES = [
   'meat',
   'grains-flour',
   'spices',
+  'honey-nuts',
 ] as const;
 export const ORDER_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'] as const;
-/** The last two are about food that Honeydew asks a farm for: nobody has answered yet, or the farmer said no. */
+/** The last two are about food that Freshbee asks a farm for: nobody has answered yet, or the farmer said no. */
 export const PHOTO_STATUSES = ['draft', 'approved', 'rejected'] as const;
 export const PRODUCT_STATUSES = ['draft', 'approved', 'rejected', 'offered', 'declined'] as const;
 export const VEHICLE_TYPES = ['bike', 'van', 'lorry'] as const;
+/** A run can also go on foot or by bicycle. Then there is no plate. */
+export const RUN_RIDES = ['foot', 'bicycle', ...VEHICLE_TYPES] as const;
 export const VEHICLE_STATUSES = ['free', 'on-delivery', 'off-road'] as const;
 export const WINDOWS = ['08-11', '11-14', '14-17', '17-20'] as const;
 export const MEALS = ['breakfast', 'lunch', 'dinner'] as const;
 export const PORTIONS = ['small', 'normal', 'large'] as const;
 export const FOOD_UNITS = ['g', 'ml', 'piece'] as const;
-export const ALLERGENS = ['egg', 'fish', 'gluten', 'milk', 'mollusc', 'shellfish', 'soy'] as const;
+export const ALLERGENS = [
+  'egg',
+  'fish',
+  'gluten',
+  'milk',
+  'mollusc',
+  'shellfish',
+  'soy',
+  'tree-nuts',
+] as const;
 export const WAY_KINDS = ['near', 'next', 'transfer'] as const;
 export const TRANSFER_STATUSES = ['planned', 'on-the-way', 'received', 'cancelled'] as const;
 export const RUN_STATUSES = ['planned', 'driving', 'done'] as const;
+export const PAYEES = ['farm', 'store', 'driver'] as const;
 export const SORTS = ['popular', 'name', 'price', '-price'] as const;
 
 const cents = z.int();
 const count = z.int().nonnegative();
 const named = z.object({ id: z.string(), name: z.string() });
-/** A farm or a warehouse as other things name it. */
+/** A farm or a store as other things name it. */
 export const placed = named.extend({ town: z.string() });
 const point = { lat: z.number(), lng: z.number() };
 
@@ -54,6 +67,8 @@ export const user = z.object({
   name: z.string(),
   email: z.string(),
   role: z.enum(ROLES),
+  /** False while an admin still reads the application. Until then the account can only work on that. */
+  approved: z.boolean(),
   phone: z.string(),
   address: address.nullable(),
   plus: z.object({ active: z.boolean(), until: z.iso.datetime().nullable() }),
@@ -61,7 +76,7 @@ export const user = z.object({
   createdAt: z.iso.datetime(),
 });
 
-/** For admins: the name of the farm or the restaurant behind the person. */
+/** For admins: the name of the farm, the store or the restaurant behind the person. */
 export const member = user.extend({ partner: z.object({ name: z.string() }).nullable() });
 
 /** What a label says. Null means that nobody knows, which is not the same as 0. */
@@ -85,7 +100,7 @@ const labelled = {
 
 const offer = z.object({ from: count, priceCents: cents });
 
-/** `stock` is what all warehouses have, `here` what the one asked for has. For buyers both stop at 10. */
+/** `stock` is what all stores have, `here` what the one asked for has. For buyers both stop at 10. */
 export const product = z.object({
   id: z.string(),
   name: z.string(),
@@ -116,7 +131,7 @@ export const ownProduct = product.extend({
   lowStockAt: count,
   sold: count,
   rejectionReason: z.string().nullable(),
-  /** The photo that waits, or that Honeydew declined. The shop still shows the old one. */
+  /** The photo that waits, or that Freshbee declined. The shop still shows the old one. */
   newPhoto: z
     .object({
       id: z.string(),
@@ -125,7 +140,7 @@ export const ownProduct = product.extend({
       createdAt: z.iso.datetime(),
     })
     .nullable(),
-  /** Honeydew asked the farm for it. The version belongs to the answer; a farmer does not see who asked. */
+  /** Freshbee asked the farm for it. The version belongs to the answer; a farmer does not see who asked. */
   offer: z
     .object({
       by: z.object({ name: z.string() }).nullable(),
@@ -177,13 +192,14 @@ export const orderLine = z.object({
 export const order = z.object({
   id: z.string(),
   number: z.string(),
-  customer: named.extend({ email: z.string() }),
+  /** A store gets no email: it only has to pack the box. */
+  customer: named.extend({ email: z.string().nullable() }),
   business: z.object({ name: z.string(), abn: z.string() }).nullable(),
   reference: z.string(),
   items: z.array(orderLine),
   warehouse: placed.extend(point),
   km: count,
-  /** Where goods come from first, when the warehouse did not have them all. */
+  /** Where goods come from first, when the store did not have them all. */
   from: placed.nullable(),
   readyDay: z.iso.date().nullable(),
   arrived: z.boolean(),
@@ -223,16 +239,28 @@ export const way = z.object({
   days: z.array(deliveryDay),
 });
 
+/** Food of the same kind that the nearest store has enough of, in place of what it lacks. */
+const similar = z.array(
+  orderLine.pick({
+    ...{ productId: true, name: true, unit: true, image: true, photoId: true },
+    ...{ priceCents: true, normalCents: true },
+  }),
+);
+
 export const quote = z.object({
   items: z.array(orderLine.extend({ offer: offer.nullable() })),
   goodsCents: cents,
   plusCents: cents,
   freeFromCents: cents,
-  freeKm: count,
+  /** Up to here a store comes to every door. Further away it takes only large orders of restaurants. */
+  nearKm: count,
+  farFromCents: cents,
   warehouse: placed.extend({ km: count }).nullable(),
-  problem: z.enum(['TOO_FAR']).nullable(),
-  /** What the nearest warehouse lacks. */
-  missing: z.array(z.object({ productId: z.string(), name: z.string(), wanted: count, here: count })),
+  problem: z.enum(['TOO_FAR', 'TOO_SMALL_FOR_FAR']).nullable(),
+  /** What the nearest store lacks. */
+  missing: z.array(
+    z.object({ productId: z.string(), name: z.string(), wanted: count, here: count, similar }),
+  ),
   /** What no way can bring. */
   problems: z.array(
     z.object({
@@ -240,6 +268,7 @@ export const quote = z.object({
       name: z.string(),
       code: z.enum(['OUT_OF_STOCK', 'NOT_FOR_SALE']),
       available: count,
+      similar,
     }),
   ),
   ways: z.array(way),
@@ -248,23 +277,31 @@ export const quote = z.object({
 /** What everybody may know about our prices. */
 export const prices = z.object({
   startCents: cents,
-  startKm: count,
+  nearKm: count,
   kmCents: cents,
   freeFromCents: cents,
-  freeKm: count,
+  farFromCents: cents,
+  farKm: count,
   plus: z.object({ cents, days: count, freeFromCents: cents }),
   transfer: z.object({ startCents: cents, kmCents: cents }),
 });
-/** What we agree with farmers. Only farmers and admins get it, so no page of the shop may show it. */
+/** What we agree with farms and stores. Only they and admins get it, so no page of the shop may show it. */
 export const terms = z.object({
   sharePercent: z.number(),
   bulkSharePercent: z.number(),
+  storePercent: z.number(),
+  bulkStorePercent: z.number(),
   bonus: z.object({ percent: z.number(), aboveCents: cents }),
 });
 
-export const warehouse = placed.extend({ postalCode: z.string(), ...point });
+/** A store that sells through us. `average` is null until three people have rated it. */
+export const warehouse = placed.extend({
+  postalCode: z.string(),
+  ...point,
+  rating: z.object({ average: z.number().nullable(), count }),
+});
 export const nearest = z.object({ warehouse, km: count, delivers: z.boolean() });
-/** A warehouse as the office sees it: what lies there and what moves. */
+/** A store as it sees itself, and as the admin sees it: what lies there and what moves. */
 export const watchedWarehouse = warehouse.extend({
   line1: z.string(),
   phone: z.string(),
@@ -278,16 +315,18 @@ export const watchedWarehouse = warehouse.extend({
   leaving: count,
 });
 
-/** One product in one warehouse. */
+/** One product in one store. */
 export const shelf = z.object({
   product: named.extend({ unit: z.string(), image: z.string(), category: z.enum(CATEGORIES) }),
   warehouse: named,
   quantity: count,
   lowStockAt: count,
+  /** When the store asked the farm to bring more. Null again as soon as some has come. */
+  askedAt: z.iso.datetime().nullable(),
   coming: count,
 });
 
-/** Goods that move to a warehouse, from a farm or from another warehouse. */
+/** Goods that move to a store, from a farm or from another store. */
 export const transfer = z.object({
   id: z.string(),
   number: z.string(),
@@ -308,6 +347,9 @@ export const transfer = z.object({
   order: z.object({ id: z.string(), number: z.string() }).nullable(),
   createdAt: z.iso.datetime(),
 });
+
+/** Who gets money for an order: the farm, the store that packed it, and the driver. */
+export const payee = named.extend({ kind: z.enum(PAYEES) });
 
 const window = z.enum(WINDOWS);
 const dated = { day: z.iso.date() };
@@ -335,7 +377,7 @@ export const calendarEntry = z.discriminatedUnion('kind', [
     status: z.enum(ORDER_STATUSES),
     totalCents: cents,
   }),
-  /** For the office: all orders of one delivery time as numbers, without names. */
+  /** For stores and the admin: all orders of one delivery time as numbers, without names. */
   z.object({
     kind: z.literal('orders'),
     ...dated,
@@ -353,7 +395,7 @@ export const calendarEntry = z.discriminatedUnion('kind', [
     warehouse: placed,
     products: count,
   }),
-  z.object({ kind: z.literal('payout'), ...wholeDay, id: z.string(), farm: named, cents }),
+  z.object({ kind: z.literal('payout'), ...wholeDay, id: z.string(), payee, cents }),
 ]);
 export const calendar = z.object({
   from: z.iso.date(),
@@ -373,7 +415,7 @@ export const ownPhoto = photo.extend({
   rejectionReason: z.string(),
   createdAt: z.iso.datetime(),
 });
-/** As the office sees it. A photo of the farm page has no product. */
+/** As the admin sees it. A photo of the farm page has no product. */
 export const staffPhoto = ownPhoto.extend({
   farm: placed,
   product: named.extend({ status: z.enum(PRODUCT_STATUSES) }).nullable(),
@@ -406,9 +448,9 @@ export const earnings = z.object({
   sales: z.array(z.object({ orderNumber: z.string(), at: z.iso.datetime(), cents, paid: z.boolean() })),
   payouts: z.array(payout),
 });
-/** `payCents` is what the admin sends to the bank: what the farm earned, and its bonus. */
+/** `payCents` is what the admin sends to the bank: what somebody earned, and the bonus of a farm. */
 export const openPayout = z.object({
-  farm: named,
+  payee,
   unpaidCents: cents,
   bonusCents: cents,
   payCents: cents,
@@ -436,16 +478,18 @@ const stop = z.object({
   cashCents: cents.nullable().default(null),
   doneAt: z.iso.datetime().nullable(),
 });
-/** One driver, one vehicle, one delivery time: first the warehouse, then the homes. */
+/** One driver, one vehicle, one delivery time: first the store, then the homes. */
 export const run = z.object({
   id: z.string(),
   number: z.string(),
   ...deliveryTime.shape,
   warehouse: placed,
   driver: named,
-  vehicle: z.object({ id: z.string(), plate: z.string(), type: z.enum(VEHICLE_TYPES) }),
+  vehicle: z.object({ id: z.string(), plate: z.string(), type: z.enum(RUN_RIDES) }),
   status: z.enum(RUN_STATUSES),
   km: count,
+  /** What the driver gets for it. */
+  payCents: cents,
   stops: z.array(stop),
   createdAt: z.iso.datetime(),
 });
@@ -457,7 +501,9 @@ export const vehicle = z.object({
   model: z.string(),
   type: z.enum(VEHICLE_TYPES),
   places: count,
-  warehouse: named,
+  /** It belongs to a store, or to a driver. */
+  warehouse: named.nullable(),
+  driver: named.nullable(),
   status: z.enum(VEHICLE_STATUSES),
 });
 
@@ -470,7 +516,6 @@ export const summary = z.object({
   driving: count,
   coming: count,
   lowStock: count,
-  waitingForApproval: count,
 });
 
 /** A food as recipes know it, whoever sells it. */
@@ -534,11 +579,14 @@ export const menuBasket = z.object({
 const sold = { goodsCents: cents };
 export const salesReport = z.object({
   ...sold,
-  farmersCents: cents,
-  shareCents: cents,
   deliveryCents: cents,
   transferCents: cents,
   plusCents: cents,
+  /** All that buyers paid, and who got it. What is left is ours; a day with many free deliveries can cost us. */
+  paidCents: cents,
+  farmersCents: cents,
+  storesCents: cents,
+  driversCents: cents,
   revenueCents: cents,
   bonusCents: cents,
   keptCents: cents,
@@ -573,6 +621,10 @@ export type Terms = z.infer<typeof terms>;
 export type Warehouse = z.infer<typeof warehouse>;
 export type WatchedWarehouse = z.infer<typeof watchedWarehouse>;
 export type Nearest = z.infer<typeof nearest>;
+export type Payee = z.infer<typeof payee>;
+export type PayeeKind = Payee['kind'];
+export type Earnings = z.infer<typeof earnings>;
+export type Similar = z.infer<typeof similar>[number];
 export type Shelf = z.infer<typeof shelf>;
 export type Transfer = z.infer<typeof transfer>;
 export type CalendarEntry = z.infer<typeof calendarEntry>;

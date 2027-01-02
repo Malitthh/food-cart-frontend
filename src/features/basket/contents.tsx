@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { AreaDialog } from '@/features/area/area-dialog';
-import { Ways } from '@/features/delivery/ways';
 import { cx } from '@/lib/cx';
+import { farText } from '@/lib/delivery';
 import { formatMoney } from '@/lib/money';
 import { NO_PICTURE } from '@/lib/pictures';
 import { Button, ButtonLink } from '@/ui/button';
@@ -14,10 +14,11 @@ import { Icon } from '@/ui/icon';
 import { Photo } from '@/ui/photo';
 import { RollingNumber } from '@/ui/rolling-number';
 import { type CheckedLine, stopsTheOrder, type Trouble } from './check';
+import { MissingFood } from './missing-food';
 import { useBasketState } from './provider';
 import { Stepper } from './stepper';
 import { basket, maxPerLine } from './store';
-import { FreeDelivery, Totals } from './totals';
+import { FarDelivery, FreeDelivery, Totals } from './totals';
 
 const HOME_LIMIT = maxPerLine(false);
 
@@ -30,7 +31,7 @@ function explain(trouble: Trouble): string {
     case 'too-many':
       return `You can have up to ${trouble.available} today.`;
     case 'apart':
-      return 'No warehouse has this together with the rest. Order it on its own.';
+      return 'No store has this together with the rest. Order it on its own.';
     case 'price-changed':
       return `The price changed. It was ${formatMoney(trouble.fromCents)}.`;
   }
@@ -114,17 +115,13 @@ function Line({ line, withOffers, limit }: { line: CheckedLine; withOffers: bool
 function AreaQuestion() {
   const { area, checked } = useBasketState();
   const [isAsking, setAsking] = useState(false);
-  const isTooFar = checked?.quote.problem === 'TOO_FAR';
-  if (area && !isTooFar) return null;
+  const problem = checked && farText(checked.quote, area?.to.city ?? 'This place');
+  if (area && !problem) return null;
   return (
     <div className="grid gap-3">
-      <p>
-        {isTooFar
-          ? `${area?.to.city ?? 'This place'} is too far from all our warehouses. We cannot bring anything there yet.`
-          : 'Tell us your suburb, and you see what delivery costs and when we can come.'}
-      </p>
+      <p>{problem ?? 'Tell us your suburb, and you see what delivery costs and when we can come.'}</p>
       <Button look="soft" icon="pin" className="w-fit" onClick={() => setAsking(true)}>
-        {isTooFar ? 'Try another suburb' : 'Choose your suburb'}
+        {problem ? 'Try another suburb' : 'Choose your suburb'}
       </Button>
       <AreaDialog area={area} open={isAsking} onClose={() => setAsking(false)} />
     </div>
@@ -179,7 +176,6 @@ export function BasketContents({ onLeave, isPage = false }: Props) {
 
   const { quote, lines, way } = checked;
   const isStopped = lines.some((line) => stopsTheOrder(line.trouble));
-  const isNear = quote.warehouse !== null && quote.warehouse.km <= quote.freeKm;
   const list = (
     <ul
       className={cx('divide-y divide-line', isPage ? '*:first:pt-0' : 'pl-6')}
@@ -190,8 +186,9 @@ export function BasketContents({ onLeave, isPage = false }: Props) {
       ))}
     </ul>
   );
-  const ways = <Ways quote={quote} chosen={way} onChoose={chooseWay} />;
-  const free = isNear && <FreeDelivery {...quote} />;
+  const missing = <MissingFood quote={quote} chosen={way} onChoose={chooseWay} />;
+  const isNear = quote.warehouse !== null && quote.warehouse.km <= quote.nearKm;
+  const free = isNear ? <FreeDelivery {...quote} /> : <FarDelivery {...quote} />;
   const sum = (
     <>
       {way ? (
@@ -220,7 +217,7 @@ export function BasketContents({ onLeave, isPage = false }: Props) {
     return (
       <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_22rem] xl:grid-cols-[1fr_25rem]">
         <div className="grid min-w-0 content-start gap-6">
-          {quote.missing.length > 0 && ways}
+          {quote.missing.length > 0 && missing}
           {list}
         </div>
         <section
@@ -239,7 +236,7 @@ export function BasketContents({ onLeave, isPage = false }: Props) {
         {list}
         <div className="grid gap-6 border-t border-line py-5 pl-6 empty:hidden">
           <AreaQuestion />
-          {ways}
+          {missing}
           {free}
         </div>
       </div>

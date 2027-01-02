@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CATEGORIES } from '@/api/schemas';
 import { arcsOf, RADIUS } from '@/features/admin/ring';
-import { foodParts, percentsOf, percentText, revenueParts, sumOf } from '@/lib/shares';
+import { foodParts, percentsOf, percentText, shareText, splitParts, sumOf } from '@/lib/shares';
 
 const partsOf = (...amounts: number[]) => amounts.map((cents, index) => ({ name: `Part ${index}`, cents }));
 const totalOf = (values: number[]) => values.reduce((sum, value) => sum + value, 0);
@@ -53,9 +53,18 @@ describe('R5 the parts of the revenue', () => {
     }
   });
 
-  it('are the four sources of our own money, in a fixed order', () => {
-    const parts = revenueParts({ shareCents: 4, deliveryCents: 3, transferCents: 2, plusCents: 1 });
-    expect(parts.map(({ cents }) => cents)).toEqual([4, 3, 2, 1]);
+  it('are everybody who gets money, and the bonus counts for the farms', () => {
+    const paid = { farmersCents: 80, storesCents: 10, driversCents: 5, bonusCents: 1, keptCents: 4 };
+    expect(splitParts(paid).map(({ cents }) => cents)).toEqual([81, 10, 5, 4]);
+    expect(splitParts({ ...paid, keptCents: -3 }).at(-1)?.cents).toBe(0);
+  });
+
+  it('give our own part with one more digit, also when it is a loss or nobody paid', () => {
+    expect([shareText(550, 10_000), shareText(-20, 1000), shareText(0, 0)]).toEqual([
+      '5.5% of it',
+      '-2.0% of it',
+      '0% of it',
+    ]);
   });
 });
 

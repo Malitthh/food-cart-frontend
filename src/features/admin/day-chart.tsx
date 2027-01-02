@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SalesReport } from '@/api/schemas';
 import { formatPlainDay } from '@/lib/dates';
+import { cx } from '@/lib/cx';
 import { formatMoney } from '@/lib/money';
-import { labelEvery, ticksFor } from './scale';
+import { labelEvery, ticksAround } from './scale';
 
 /** Until the chart knows how much room it has. */
 const USUAL_WIDTH = 900;
@@ -16,17 +17,20 @@ const BOTTOM = 28;
 const TOP = 10;
 const CORNER = 4;
 
-/** A bar with round corners on top only: it stands on the zero line. */
-const barPath = (x: number, y: number, width: number, height: number) => {
-  const r = Math.min(CORNER, width / 2, height);
-  const base = y + height;
+/** A bar from the zero line to its value, with round corners at the value only. It can also hang down. */
+const barPath = (x: number, zero: number, end: number, width: number) => {
+  const r = Math.min(CORNER, width / 2, Math.abs(zero - end));
+  const near = end < zero ? end + r : end - r;
   const right = x + width;
-  return `M${x} ${base}V${y + r}Q${x} ${y} ${x + r} ${y}H${right - r}Q${right} ${y} ${right} ${y + r}V${base}Z`;
+  return `M${x} ${zero}V${near}Q${x} ${end} ${x + r} ${end}H${right - r}Q${right} ${end} ${right} ${near}V${zero}Z`;
 };
+
+/** The minus stands before the dollar, as on a bank statement. */
+const tickText = (cents: number) => `${cents < 0 ? '−' : ''}$${Math.abs(cents) / 100}`;
 
 const ordersText = (count: number) => `${count} ${count === 1 ? 'order' : 'orders'}`;
 
-/** Revenue per day. Pointing at a day reads it. The table below says the same without a mouse. */
+/** What is left for us, day by day. Pointing at a day reads it. The table below says the same without a mouse. */
 export function DayChart({ days }: { days: SalesReport['byDay'] }) {
   const [active, setActive] = useState<number | null>(null);
   const [width, setWidth] = useState(USUAL_WIDTH);
@@ -37,11 +41,13 @@ export function DayChart({ days }: { days: SalesReport['byDay'] }) {
     observer.observe(figure.current);
     return () => observer.disconnect();
   }, []);
-  const ticks = ticksFor(Math.max(...days.map((day) => day.revenueCents), 0));
+  const values = days.map((day) => day.revenueCents);
+  const ticks = ticksAround(Math.min(0, ...values), Math.max(0, ...values));
   const top = ticks.at(-1) || 1;
+  const low = ticks[0] ?? 0;
   const slot = (width - LEFT) / Math.max(1, days.length);
   const barWidth = Math.min(24, Math.max(2, slot - 2));
-  const yOf = (cents: number) => TOP + (HEIGHT - BOTTOM - TOP) * (1 - cents / top);
+  const yOf = (cents: number) => TOP + (HEIGHT - BOTTOM - TOP) * ((top - cents) / (top - low));
   const every = labelEvery(days.length, Math.min(7, Math.floor((width - LEFT) / LABEL_WIDTH)));
   const day = active === null ? undefined : days[active];
 
@@ -61,7 +67,7 @@ export function DayChart({ days }: { days: SalesReport['byDay'] }) {
         viewBox={`0 0 ${width} ${HEIGHT}`}
         height={HEIGHT}
         role="img"
-        aria-label="Revenue per day. The table below has the same numbers."
+        aria-label="What is left for us per day. The table below has the same numbers."
         onPointerLeave={() => setActive(null)}
         className="w-full rounded-sm"
       >
@@ -74,20 +80,19 @@ export function DayChart({ days }: { days: SalesReport['byDay'] }) {
               textAnchor="end"
               className="fill-ink-soft text-[13px] tabular-nums"
             >
-              {`$${tick / 100}`}
+              {tickText(tick)}
             </text>
           </g>
         ))}
         {days.map(({ day: name, revenueCents }, index) => {
           const x = LEFT + index * slot;
-          const y = yOf(revenueCents);
           const isDim = active !== null && active !== index;
           return (
             <g key={name}>
-              {revenueCents > 0 && (
+              {revenueCents !== 0 && (
                 <path
-                  d={barPath(x + (slot - barWidth) / 2, y, barWidth, HEIGHT - BOTTOM - y)}
-                  className={isDim ? 'fill-chart opacity-45' : 'fill-chart'}
+                  d={barPath(x + (slot - barWidth) / 2, yOf(0), yOf(revenueCents), barWidth)}
+                  className={cx(revenueCents > 0 ? 'fill-chart' : 'fill-error', isDim && 'opacity-45')}
                 />
               )}
               {index % every === 0 && (
@@ -122,7 +127,7 @@ export function DayChart({ days }: { days: SalesReport['byDay'] }) {
                 Orders
               </th>
               <th scope="col" className="text-right">
-                Revenue
+                Left for us
               </th>
             </tr>
           </thead>

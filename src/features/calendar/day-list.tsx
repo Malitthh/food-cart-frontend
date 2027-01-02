@@ -40,7 +40,7 @@ export function DayList({ day, entries, viewer, warehouseId }: Props) {
                 </p>
                 <p className="text-[0.9375rem] text-ink-soft">{note}</p>
                 {plan && (
-                  <Link href={`/office/runs/new${toQuery({ warehouseId })}`} className="day-plan">
+                  <Link href={`/store/runs/new${toQuery({ warehouseId })}`} className="day-plan">
                     {entry.withoutRun} without a run, plan it
                   </Link>
                 )}

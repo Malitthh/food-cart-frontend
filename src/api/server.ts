@@ -33,13 +33,18 @@ export const getVisitor = cache(async (): Promise<User | null> => {
   }
 });
 
+/** For the few pages that are open before an admin has said yes: the application, and the own account. */
+export async function requireAccount(): Promise<User> {
+  return (await getVisitor()) ?? redirect('/sign-in');
+}
+
 /**
  * For the layout of a part that is not for everybody: the wrong role gets a real 403, and nothing of the page is made.
  * Guests never come here, see proxy.ts. Only a session that ran out does. The back end checks every call again.
  */
 export async function requireRole(roles: readonly Role[]): Promise<User> {
-  const visitor = await getVisitor();
-  if (!visitor) redirect('/sign-in');
+  const visitor = await requireAccount();
+  if (!visitor.approved) redirect('/join');
   if (!roles.includes(visitor.role)) forbidden();
   return visitor;
 }

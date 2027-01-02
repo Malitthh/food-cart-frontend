@@ -9,7 +9,7 @@ import { RangeFilter } from '@/features/admin/range-filter';
 import { ReportRings } from '@/features/admin/report-rings';
 import { ShareBars } from '@/features/admin/share-bars';
 import { BRAND } from '@/lib/brand';
-import { formatPlainDay, plainDay } from '@/lib/dates';
+import { plainDay } from '@/lib/dates';
 import { dayParam, type RawParams } from '@/lib/params';
 import { Figures } from '@/ui/figures';
 import { FilterLinks } from '@/ui/filter-links';
@@ -54,13 +54,10 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
         <>
           <Figures
             figures={[
-              { name: `${BRAND} earned`, cents: answer.revenueCents, note: `from ${answer.orders} orders` },
-              {
-                name: 'Food sold',
-                cents: answer.goodsCents,
-                note: `${formatPlainDay(from)} to ${formatPlainDay(to)}`,
-              },
-              { name: 'Farms got', cents: answer.farmersCents, note: 'for their food' },
+              { name: 'Buyers paid', cents: answer.paidCents, note: `for ${answer.orders} orders` },
+              { name: 'Farms get', cents: answer.farmersCents, note: 'their full price' },
+              { name: 'Stores get', cents: answer.storesCents, note: 'for keeping and packing' },
+              { name: 'Drivers get', cents: answer.driversCents, note: 'the whole delivery fee' },
             ]}
           />
           <div className="mt-9">
@@ -69,7 +66,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
           <Kept report={answer} />
           <section aria-labelledby="days" className="mt-10">
             <h2 id="days" className="text-heading">
-              Revenue per day
+              Left for {BRAND} per day
             </h2>
             <DayChart days={answer.byDay} />
           </section>
@@ -89,8 +86,8 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
               rows={answer.topFarms.map((row) => ({ name: row.name, cents: row.goodsCents }))}
             />
             <ShareBars
-              caption="Food sold per warehouse"
-              heading="Warehouse"
+              caption="Food sold per store"
+              heading="Store"
               rows={answer.byWarehouse.map((row) => ({
                 name: row.name,
                 cents: row.goodsCents,

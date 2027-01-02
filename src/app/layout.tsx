@@ -3,6 +3,8 @@ import localFont from 'next/font/local';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 import { NONCE_HEADER } from '@/api/session';
+import { isEasy } from '@/features/easy/server';
+import { EASY } from '@/features/easy/view';
 import { FIRST_PAINT_SCRIPT } from '@/features/layout/first-paint';
 import { BRAND } from '@/lib/brand';
 import { ToastProvider } from '@/ui/toast';
@@ -26,9 +28,15 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
+  const view = (await isEasy()) ? EASY : undefined;
   return (
     // The theme script changes this element before React starts.
-    <html lang="en" className={`${yaldevi.variable} ${figtree.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      data-view={view}
+      className={`${yaldevi.variable} ${figtree.variable}`}
+      suppressHydrationWarning
+    >
       <body>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed text of our own, no input in it */}
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: FIRST_PAINT_SCRIPT }} />

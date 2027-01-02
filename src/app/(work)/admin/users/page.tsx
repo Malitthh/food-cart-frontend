@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { toQuery } from '@/api/client';
 import { ROLES } from '@/api/schemas';
 import { getApi, requireRole } from '@/api/server';
@@ -72,7 +73,16 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                   <span className="under">{user.email}</span>
                   {user.partner && <span className="under">{user.partner.name}</span>}
                 </th>
-                <td data-label="Role">{ROLE_NAMES[user.role]}</td>
+                <td data-label="Role">
+                  {ROLE_NAMES[user.role]}
+                  {!user.approved && (
+                    <span className="under">
+                      <Link href={`/admin/applications/${user.id}`} className="text-primary underline">
+                        Application open
+                      </Link>
+                    </span>
+                  )}
+                </td>
                 <td data-label="Since" className="whitespace-nowrap">
                   {formatDay(user.createdAt)}
                 </td>

@@ -48,6 +48,13 @@ export type IconName =
   | 'printer'
   | 'images'
   | 'calendar'
+  | 'paper'
+  | 'bell'
+  | 'walk'
+  | 'bicycle'
+  | 'motorbike'
+  | 'lorry'
+  | 'larger'
   | Category;
 
 /**

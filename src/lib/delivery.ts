@@ -1,5 +1,6 @@
-import type { DeliveryDay, DeliveryTime } from '@/api/schemas';
+import type { DeliveryDay, DeliveryTime, Quote } from '@/api/schemas';
 import { formatWeekday, plainDay } from './dates';
+import { formatMoney } from './money';
 
 const TOMORROW = 1;
 
@@ -39,3 +40,14 @@ export function nextTime(days: DeliveryDay[]): DeliveryTime | undefined {
 /** Sorts by the moment of delivery: "2027-01-02 08-11" comes before "2027-01-02 11-14". */
 export const compareTimes = (a: DeliveryTime, b: DeliveryTime) =>
   `${a.day} ${a.window}`.localeCompare(`${b.day} ${b.window}`);
+
+type Far = Pick<Quote, 'problem' | 'goodsCents' | 'farFromCents'>;
+
+/** Why nobody comes to this place with this basket, and what would change that. */
+export function farText({ problem, goodsCents, farFromCents }: Far, place: string): string | null {
+  if (problem === 'TOO_FAR')
+    return `${place} is too far from all our stores. Nobody can bring food there yet.`;
+  if (problem !== 'TOO_SMALL_FOR_FAR') return null;
+  const [least, more] = [farFromCents, farFromCents - goodsCents].map(formatMoney);
+  return `${place} is far from our stores. They come for orders from ${least}. Add ${more} more.`;
+}

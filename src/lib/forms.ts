@@ -17,24 +17,24 @@ const trimmed = (range: Range) =>
 // A pasted text can carry signs that nobody sees, and a second line would break a list or a label.
 const HIDDEN = /[\p{Cc}\u2028\u2029]/u;
 const HIDDEN_IN_LONG = /[^\P{Cc}\n\t]/u;
-const text = (range: Range) =>
+export const text = (range: Range) =>
   trimmed(range).refine((value) => !HIDDEN.test(value), 'Write this in one line, without hidden signs');
 /** May have paragraphs. A form can send a line break as two signs, and people count it as one. */
-const longText = (range: Range) =>
+export const longText = (range: Range) =>
   z
     .string()
     .transform((value) => value.replaceAll('\r\n', '\n'))
     .pipe(trimmed(range))
     .refine((value) => !HIDDEN_IN_LONG.test(value), 'Remove the hidden signs from this text');
 
-const name = text(LENGTHS.name);
+export const name = text(LENGTHS.name);
 const email = z
   .string()
   .trim()
   .toLowerCase()
   .max(LENGTHS.email.max, lengthError(LENGTHS.email))
   .pipe(z.email('Enter an email address, like name@example.com'));
-const phone = z.string().trim().regex(PHONE, PHONE_HELP);
+export const phone = z.string().trim().regex(PHONE, PHONE_HELP);
 
 const FEWEST_DIFFERENT_SIGNS = 6;
 /** For a password that somebody else will use. */
@@ -75,7 +75,7 @@ const money = typed((value) => {
 }, moneyError(NUMBERS.farmCents));
 
 export const signInForm = z.object({ email, password });
-export const SIGN_UP_AS = ['customer', 'restaurant', 'farmer'] as const;
+export const SIGN_UP_AS = ['customer', 'restaurant', 'farmer', 'store', 'driver'] as const;
 export const signUpForm = z.object({
   name,
   email,
@@ -110,7 +110,7 @@ export const checkoutForm = address
 
 export const addressForm = address.transform((value) => ({ address: value }));
 
-const town = z.string().min(1, 'Choose a town from the list');
+export const town = z.string().min(1, 'Choose a town from the list');
 export const farmForm = z.object({
   name,
   headline: text(LENGTHS.headline),
@@ -132,16 +132,13 @@ export function isAbn(digits: string): boolean {
   );
   return sum % 89 === 0;
 }
-export const businessForm = z.object({
-  name,
-  abn: typed((value) => {
-    const digits = value.replaceAll(' ', '');
-    return value.length <= LENGTHS.abn.max && isAbn(digits) ? digits : null;
-  }, 'This is not an ABN. Check the 11 digits'),
-});
+export const abn = typed((value) => {
+  const digits = value.replaceAll(' ', '');
+  return value.length <= LENGTHS.abn.max && isAbn(digits) ? digits : null;
+}, 'This is not an ABN. Check the 11 digits');
+export const businessForm = z.object({ name, abn });
 
 const building = { name, line1: text(LENGTHS.street), phone };
-export const newWarehouseForm = z.object({ ...building, town, postalCode: z.string() });
 export const warehouseForm = z.object({
   ...building,
   active: z.enum(['yes', 'no'], 'Choose one').transform((v) => v === 'yes'),
@@ -212,7 +209,7 @@ export const productForm = z
     bulk: bulkFrom !== null && bulkCents !== null ? { from: bulkFrom, farmCents: bulkCents } : null,
   }));
 
-/** Honeydew asks a farm for a product: the same, and which farm. */
+/** Freshbee asks a farm for a product: the same, and which farm. */
 export const offerForm = z.object({ farmId: z.string(CHOOSE_FARM).min(1, CHOOSE_FARM) }).and(productForm);
 
 /** A farmer says yes, but for another amount. One of many must stay cheaper than one alone. */
@@ -231,7 +228,9 @@ export const reviewForm = z.object({
 
 const reason = longText(LENGTHS.reason);
 export const reasonForm = z.object({ reason });
-export const roleForm = z.object({ role: z.enum(ROLES, 'Choose a role') });
+/** The others show their papers first, so nobody can give these roles by hand. */
+const withoutPapers = z.enum(['customer', 'admin'], 'Choose a role');
+export const roleForm = z.object({ role: withoutPapers });
 export const stockForm = z.object({
   change: wholeNumber(
     NUMBERS.correction,
@@ -240,7 +239,7 @@ export const stockForm = z.object({
   reason,
 });
 
-const warehouse = z.string().min(1, 'Choose a warehouse');
+const warehouse = z.string().min(1, 'Choose a store');
 export const moveStockForm = z.object({ fromId: warehouse, quantity: wholeNumber(NUMBERS.delivery) });
 
 type Counts = { productId: string; quantity: number }[];
@@ -316,7 +315,7 @@ export const userForm = z.object({
   name,
   email,
   phone: phoneOrEmpty,
-  role: z.enum(ROLES, 'Choose a role'),
+  role: withoutPapers,
   password: newPassword,
 });
 

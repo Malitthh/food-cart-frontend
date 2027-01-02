@@ -376,21 +376,12 @@
 
   /* The colours of the two logo files, for light and for dark places. */
   .logo {
-    --logo-first: light-dark(#0b6fae, #9bdcfb);
-    --logo-second: light-dark(#2aa3e6, #3fb4f2);
-    --logo-trail: light-dark(#8cc21c, #b4e03c);
-    /* The bee and her leaf look the same everywhere. */
-    --bee-coat: #ffc527;
-    --bee-dark: #2b1b17;
-    --bee-wing: #cfe6ee;
-    --bee-wing-inside: #eef8fb;
-    --bee-cheek: #ff9f7a;
-    --leaf-lime: #a8d62f;
-    --leaf-vein: #7fb01a;
+    --logo-word: light-dark(#0d3b57, #fff);
+    --logo-wing: light-dark(#f7b500, #ffc629);
   }
-  /* Her dots stand outside the drawing. */
+  /* The dots behind it while a page loads stand outside the drawing. */
   .flying-bee {
-    --logo-trail: light-dark(#8cc21c, #b4e03c);
+    --logo-wing: light-dark(#f7b500, #ffc629);
   }
 
   /* White on the photograph, and dark around it, so the focus shows on every part of it. */
@@ -486,6 +477,7 @@
     border-radius: var(--radius-md);
   }
   .choice input {
+    flex: none;
     width: 1.25rem;
     height: 1.25rem;
     accent-color: var(--primary);
@@ -565,32 +557,72 @@
   }
 
   /* The way of an order: a line, four stops, and the bee of the logo standing on it. */
-  .track {
-    position: relative;
-    height: 3.5rem;
-    margin-top: 1rem;
-    border-bottom: 4px solid var(--outline-soft);
+  .order-steps {
+    --sign: 2.75rem;
+    display: grid;
+    margin-top: 1.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.375;
+    text-align: center;
+    @media (min-width: 40rem) {
+      --sign: 3.5rem;
+      font-size: 0.9375rem;
+    }
   }
-  .track-done {
+  .order-steps li {
+    position: relative;
+  }
+  /* The way from the sign before. It stops a little short of both signs. */
+  .order-steps li + li::before,
+  .order-steps li + li::after {
+    content: "";
     position: absolute;
-    bottom: -4px;
-    left: 0;
+    top: calc(var(--sign) / 2 - 2px);
+    left: calc(-50% + var(--sign) / 2 + 0.5rem);
+    width: calc(100% - var(--sign) - 1rem);
     height: 4px;
+    border-radius: 2px;
+    background: var(--outline-soft);
+  }
+  .order-steps li + li::after {
     background: var(--primary);
     transform-origin: left;
+    transition: scale var(--time-bee) var(--curve-glide);
   }
-  .track-stop {
-    position: absolute;
-    bottom: -8px;
-    width: 12px;
-    height: 12px;
-    margin-left: -6px;
+  .order-steps li[data-state="next"]::after {
+    scale: 0 1;
+  }
+  .step-sign {
+    display: grid;
+    place-items: center;
+    width: var(--sign);
+    height: var(--sign);
+    margin: 0 auto 0.75rem;
+    border: 2px solid var(--primary);
     border-radius: 50%;
+    background: var(--primary);
+    color: var(--on-primary);
+    transition: background-color var(--time-move) var(--curve-out);
   }
-  .track-bee .logo,
-  .track-bee {
-    position: absolute;
-    bottom: 0;
+  [data-state="now"] .step-sign {
+    border-color: var(--honey);
+    background: var(--honey);
+    color: var(--on-honey);
+  }
+  [data-state="next"] .step-sign {
+    border-color: var(--outline-soft);
+    background: var(--surface);
+    color: var(--on-surface-soft);
+  }
+  .step-name {
+    font-weight: 600;
+    @media (min-width: 40rem) {
+      font-size: 1rem;
+    }
+  }
+  [data-state="next"] .step-name {
+    color: var(--on-surface-soft);
+    font-weight: 400;
   }
 
   .places-map {
@@ -697,12 +729,15 @@
     background: var(--surface-high);
   }
   .segment {
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
     min-height: 2.75rem;
     padding-inline: 1.1rem;
     border-radius: var(--radius-md);
     font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
   }
   .segments input {

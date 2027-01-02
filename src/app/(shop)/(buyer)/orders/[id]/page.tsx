@@ -7,6 +7,7 @@ import { BuyAgain } from '@/features/orders/buy-again-button';
 import { CancelOrder } from '@/features/orders/cancel-button';
 import { LiveOrder } from '@/features/orders/live-order';
 import { OrderProgress } from '@/features/orders/progress';
+import { OrderRatings } from '@/features/ratings/order-ratings';
 import { formatDay } from '@/lib/dates';
 import type { RawParams } from '@/lib/params';
 
@@ -17,7 +18,9 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<RawParams>
 export default async function OrderPage({ params, searchParams }: Props) {
   const { id } = await params;
   const visitor = await requireRole(['customer', 'restaurant']);
-  const order = await orNotFound((await getApi()).order(id));
+  const api = await getApi();
+  const order = await orNotFound(api.order(id));
+  const ratings = order.status === 'delivered' ? await api.orderRatings(id) : null;
   const now = new Date();
   const isNew = (await searchParams).placed === 'yes' && order.status === 'pending';
 
@@ -39,6 +42,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
       <LiveOrder id={order.id} status={order.status} trip={order.trip} />
       <OrderProgress order={order} now={now} />
       <div className="mt-10 grid gap-10">
+        {ratings && <OrderRatings orderId={order.id} ratings={ratings} />}
         <Bill order={order} now={now} />
         <BuyAgain items={order.items} />
       </div>

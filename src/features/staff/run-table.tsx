@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Run } from '@/api/schemas';
 import { dayName, windowName } from '@/lib/delivery';
+import { vehicleName } from '@/lib/rides';
 import { homesOf } from '@/lib/runs';
 import { RunTag } from '@/ui/tag';
 
@@ -29,7 +30,7 @@ export function RunTable({ runs, now }: { runs: Run[]; now: Date }) {
         {runs.map((run) => (
           <tr key={run.id}>
             <th scope="row">
-              <Link href={`/office/runs/${run.id}`} className="cover-link">
+              <Link href={`/store/runs/${run.id}`} className="cover-link">
                 {dayName(run.day, now)}
                 <span className="sr-only">, </span>
                 <span className="under whitespace-nowrap">{windowName(run.window)}</span>
@@ -41,7 +42,7 @@ export function RunTable({ runs, now }: { runs: Run[]; now: Date }) {
             </td>
             <td className="whitespace-nowrap">
               {run.driver.name}
-              <span className="under whitespace-nowrap tabular-nums">{run.vehicle.plate}</span>
+              <span className="under whitespace-nowrap tabular-nums">{vehicleName(run.vehicle)}</span>
             </td>
             <td data-label="Homes" className="num">
               {homesOf(run)}

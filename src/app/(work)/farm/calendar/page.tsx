@@ -13,9 +13,7 @@ export default async function FarmCalendarPage({ searchParams }: { searchParams:
       <PageHead title="Calendar">
         <BringButton today={plainDay(new Date())} />
       </PageHead>
-      <p className="mb-5 max-w-prose text-ink-soft">
-        What you bring to a warehouse, and what Honeydew paid you.
-      </p>
+      <p className="mb-5 max-w-prose text-ink-soft">What you bring to a store, and what Freshbee paid you.</p>
       <CalendarSection path="/farm/calendar" usual="month" viewer="farmer" params={await searchParams} />
     </>
   );

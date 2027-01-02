@@ -64,6 +64,12 @@ const HOUR_MS = 3_600_000;
 
 export const hoursSince = (iso: string, now: Date) => (now.getTime() - new Date(iso).getTime()) / HOUR_MS;
 
+/** For news: "5 min ago", and "just now" instead of "0 min ago". */
+export function formatAgo(sinceIso: string, now: Date): string {
+  const wait = formatWait(sinceIso, now);
+  return wait === '0 min' ? 'just now' : `${wait} ago`;
+}
+
 /** How long something has waited: "5 min", "3 h", "2 days". */
 export function formatWait(sinceIso: string, now: Date): string {
   const minutes = Math.max(0, Math.floor((now.getTime() - new Date(sinceIso).getTime()) / 60_000));

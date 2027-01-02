@@ -27,7 +27,7 @@ export const LENGTHS = {
 } as const satisfies Record<string, Range>;
 
 export const NUMBERS = {
-  /** Packs of one product in one truck, from a farm or from another warehouse. */
+  /** Packs of one product in one truck, from a farm or from another store. */
   delivery: { min: 1, max: 2_000 },
   counted: { min: 0, max: 100_000 },
   correction: { min: -2_000, max: 2_000 },

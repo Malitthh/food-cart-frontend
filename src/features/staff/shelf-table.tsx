@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Shelf } from '@/api/schemas';
+import { formatDay } from '@/lib/dates';
+import { Tag } from '@/ui/tag';
 import { ProductName } from './product-name';
 
 type Props = {
@@ -7,6 +9,8 @@ type Props = {
   caption: string;
   withWarehouse?: boolean;
   actions?: (shelf: Shelf) => ReactNode;
+  /** How the reader calls it that the store asked the farm for more. */
+  askedName?: string;
 };
 
 function toneOf({ quantity, lowStockAt }: Shelf) {
@@ -14,15 +18,21 @@ function toneOf({ quantity, lowStockAt }: Shelf) {
   return quantity <= lowStockAt ? 'num font-bold text-on-honey-soft' : 'num';
 }
 
-/** Products on the shelves of the warehouses, the emptiest first. */
-export function ShelfTable({ shelves, caption, withWarehouse, actions }: Props) {
+/** Products on the shelves of the stores, the emptiest first. */
+export function ShelfTable({
+  shelves,
+  caption,
+  withWarehouse,
+  actions,
+  askedName = 'The store asks for more',
+}: Props) {
   return (
     <table className="stack-table [--facts:2]">
       <caption className="sr-only">{caption}</caption>
       <thead>
         <tr>
           <th scope="col">Product</th>
-          {withWarehouse && <th scope="col">Warehouse</th>}
+          {withWarehouse && <th scope="col">Store</th>}
           <th scope="col" className="num">
             On the shelf
           </th>
@@ -38,11 +48,16 @@ export function ShelfTable({ shelves, caption, withWarehouse, actions }: Props) 
       </thead>
       <tbody>
         {shelves.map((shelf) => {
-          const { product, warehouse, quantity, lowStockAt, coming } = shelf;
+          const { product, warehouse, quantity, lowStockAt, askedAt, coming } = shelf;
           return (
             <tr key={`${warehouse.id} ${product.id}`}>
               <th scope="row">
                 <ProductName product={product} />
+                {askedAt && (
+                  <span className="mt-2 block">
+                    <Tag tone="waiting">{`${askedName}, ${formatDay(askedAt)}`}</Tag>
+                  </span>
+                )}
               </th>
               {withWarehouse && <td className="whole-line">{warehouse.name}</td>}
               <td data-label="On the shelf" className={toneOf(shelf)}>

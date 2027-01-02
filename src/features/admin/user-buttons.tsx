@@ -1,7 +1,7 @@
 'use client';
 
 import { api } from '@/api/browser';
-import { ROLES, type User } from '@/api/schemas';
+import type { Role, User } from '@/api/schemas';
 import { FIRST_PASSWORD_HINT, PHONE_HINT, roleForm, userForm } from '@/lib/forms';
 import { ROLE_NAMES } from '@/lib/labels';
 import { LENGTHS } from '@/lib/limits';
@@ -11,10 +11,13 @@ import { Confirm } from '@/ui/confirm';
 import { Field, Select } from '@/ui/field';
 import { useAction } from '@/ui/use-action';
 
+/** Everybody else joins with an application, so their role came with their documents. */
+const WITHOUT_PAPERS: Role[] = ['customer', 'admin'];
+
 function RoleSelect({ value, error }: { value?: string; error?: string }) {
   return (
     <Select name="role" label="Role" defaultValue={value ?? 'customer'} error={error}>
-      {ROLES.map((role) => (
+      {WITHOUT_PAPERS.map((role) => (
         <option key={role} value={role}>
           {ROLE_NAMES[role]}
         </option>
@@ -69,6 +72,13 @@ export function AddUser() {
   );
 }
 
+/** What goes with the account, and comes back with it. */
+const OPENED: Partial<Record<Role, string>> = {
+  farmer: 'Their farm, its photos and its products leave the shop.',
+  store: 'Their store takes no new orders.',
+  driver: 'They get no new jobs.',
+};
+
 export function UserButtons({ user }: { user: Pick<User, 'id' | 'name' | 'role' | 'active'> }) {
   const { id, name, role, active } = user;
   const { run, isBusy } = useAction();
@@ -76,20 +86,22 @@ export function UserButtons({ user }: { user: Pick<User, 'id' | 'name' | 'role' 
     run(() => api.changeUser(id, { active: !active }), `${name} is switched ${active ? 'off' : 'on'}`);
   return (
     <>
-      <AskButton
-        small
-        look="text"
-        button="Role"
-        label={`Change role of ${name}`}
-        title={`Role of ${name}`}
-        schema={roleForm}
-        submit="Change role"
-        send={(values) => api.changeUser(id, values)}
-        done={(values) => `${name} is ${ROLE_NAMES[values.role].toLowerCase()} now`}
-      >
-        {(errors) => <RoleSelect value={role} error={errors.role} />}
-      </AskButton>
-      {role === 'farmer' && active ? (
+      {WITHOUT_PAPERS.includes(role) && (
+        <AskButton
+          small
+          look="text"
+          button="Role"
+          label={`Change role of ${name}`}
+          title={`Role of ${name}`}
+          schema={roleForm}
+          submit="Change role"
+          send={(values) => api.changeUser(id, values)}
+          done={(values) => `${name} is ${ROLE_NAMES[values.role].toLowerCase()} now`}
+        >
+          {(errors) => <RoleSelect value={role} error={errors.role} />}
+        </AskButton>
+      )}
+      {active && OPENED[role] ? (
         <Confirm
           small
           button="Switch off"
@@ -99,8 +111,8 @@ export function UserButtons({ user }: { user: Pick<User, 'id' | 'name' | 'role' 
           isBusy={isBusy}
           onYes={change}
         >
-          They cannot sign in any more. Their farm, its photos and its products leave the shop. We delete
-          nothing: when you switch the account on again, everything comes back.
+          They cannot sign in any more. {OPENED[role]} We delete nothing: when you switch the account on
+          again, everything comes back.
         </Confirm>
       ) : (
         <Button

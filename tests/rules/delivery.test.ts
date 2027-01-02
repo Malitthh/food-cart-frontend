@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { storeFor } from '@/features/area/place';
 import { formatMoment, formatWait, plainDay } from '@/lib/dates';
-import { compareTimes, dayName, nextTime, timeInSentence, windowName } from '@/lib/delivery';
+import { compareTimes, dayName, farText, nextTime, timeInSentence, windowName } from '@/lib/delivery';
 import { groupForRuns, nextStop } from '@/lib/runs';
 import { chosenWay, missingText, readWay, sourceText, wayId, wayText, wayTitle } from '@/lib/ways';
 import { makeOrder, makeWay, WAREHOUSES } from '../support/make';
@@ -8,7 +9,7 @@ import { makeOrder, makeWay, WAREHOUSES } from '../support/make';
 const { BRISBANE, IPSWICH } = WAREHOUSES;
 const transfer = makeWay({ kind: 'transfer', from: IPSWICH, transferKm: 38, transferCents: 600 });
 const next = makeWay({ kind: 'next', warehouse: IPSWICH, km: 35 });
-const missing = [{ productId: 'p1', name: 'Salmon', wanted: 3, here: 1 }];
+const missing = [{ productId: 'p1', name: 'Salmon', wanted: 3, here: 1, similar: [] }];
 
 describe('R2 the customer chooses the way, not the shop', () => {
   it('takes the normal way without a question when nothing is missing', () => {
@@ -34,12 +35,42 @@ describe('R2 the customer chooses the way, not the shop', () => {
       'Brisbane has 1 of the 3 Salmon you want.',
     ]);
     expect(wayTitle(next)).toBe('All from Ipswich');
+    expect(wayTitle(transfer)).toBe('Wait for it, from Brisbane');
     expect(wayText(transfer)).toBe(
-      'Ipswich sends the missing food 38\u00a0km to Brisbane. From there it is 8\u00a0km to you.',
+      'Ipswich sends the missing food along with the next supply trip, 38\u00a0km. ' +
+        'From Brisbane it is 8\u00a0km to you.',
     );
     expect(sourceText({ warehouse: { ...BRISBANE, lat: 0, lng: 0 }, from: null, km: 8 })).toBe(
-      'From our Brisbane warehouse, 8\u00a0km away.',
+      'From Brisbane, 8\u00a0km away.',
     );
+  });
+});
+
+describe('R2 how far a store comes', () => {
+  const store = { ...BRISBANE, postalCode: '4005', lat: 0, lng: 0, rating: { average: null, count: 0 } };
+  const at = (delivers: boolean, farFromCents: number | null) =>
+    storeFor({
+      warehouse: store,
+      km: 30,
+      delivers,
+      farFromCents,
+      to: { city: 'X', postalCode: '4000' },
+      isSaved: false,
+    });
+
+  it('shows the shelves of a store only to somebody it can come to', () => {
+    expect([at(true, null), at(false, 30_000), at(false, null), storeFor(null)]).toEqual([
+      ...[store, store],
+      ...[undefined, undefined],
+    ]);
+  });
+
+  it('says what is missing for a far delivery, and nothing when there is no problem', () => {
+    const far = { goodsCents: 29_995, farFromCents: 30_000 };
+    expect(farText({ ...far, problem: 'TOO_SMALL_FOR_FAR' }, 'Ipswich')).toContain(
+      'Add $0.05 more.',
+    );
+    expect(farText({ ...far, problem: null }, 'Ipswich')).toBeNull();
   });
 });
 
@@ -78,8 +109,8 @@ describe('R2 a delivery time means the same for everybody', () => {
   });
 });
 
-describe('R4 the office puts orders together that one driver can bring', () => {
-  it('groups by warehouse, day and window, the earliest first', () => {
+describe('R4 a store puts orders together that one driver can bring', () => {
+  it('groups by store, day and window, the earliest first', () => {
     const late = makeOrder({ id: 'late', delivery: { day: '2027-01-03', window: '08-11' } });
     const early = makeOrder({ id: 'early' });
     const same = makeOrder({ id: 'same' });

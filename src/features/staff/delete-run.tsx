@@ -9,7 +9,7 @@ export function DeleteRun({ id, number }: { id: string; number: string }) {
   const { run, isBusy } = useAction();
   const router = useRouter();
   const remove = async () => {
-    if (await run(() => api.deleteRun(id), `${number} is taken back`)) router.replace('/office/runs/new');
+    if (await run(() => api.deleteRun(id), `${number} is taken back`)) router.replace('/store/runs/new');
   };
   return (
     <Confirm

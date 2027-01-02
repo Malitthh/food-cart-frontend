@@ -10,11 +10,14 @@ type Words = { title: string; text: string };
 export const WORDS: Record<OrderStatus, Words> = {
   pending: {
     title: 'We have your order',
-    text: 'We start packing soon. Until then you can still cancel it.',
+    text: 'The store near you packs it soon. Until then you can still cancel it.',
   },
-  processing: { title: 'We are packing your order', text: 'Next it goes on a vehicle.' },
+  processing: {
+    title: 'The store packs your order',
+    text: 'A driver near you brings it at the time you chose.',
+  },
   shipped: { title: 'Your order is on its way', text: 'Please have the cash ready at the door.' },
-  delivered: { title: 'Your order has arrived', text: 'Thank you. We hope it tastes good.' },
+  delivered: { title: 'Your order has arrived', text: 'We hope it tastes good. Tell us below how it was.' },
   cancelled: {
     title: 'This order was cancelled',
     text: 'Nothing will be delivered, and there is nothing to pay.',

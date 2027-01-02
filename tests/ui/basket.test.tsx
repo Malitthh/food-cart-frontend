@@ -149,7 +149,7 @@ describe('R2 food that is not here is not sold as if it were', () => {
     expect(basket.read().lines).toEqual([]);
   });
 
-  it('shows the way to the choices when only another warehouse has it', () => {
+  it('shows the way to the choices when only another store has it', () => {
     open(makeProduct({ stock: 5, here: 0 }));
     expect(screen.getByRole('link', { name: 'See your options' })).toHaveAttribute('href', '/products/p1');
   });

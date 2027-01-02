@@ -1,10 +1,13 @@
 import Link from 'next/link';
 import type { User } from '@/api/schemas';
 import { AreaButton } from '@/features/area/area-button';
-import type { Area } from '@/features/area/place';
+import { type Area, storeFor } from '@/features/area/place';
 import { BasketButton } from '@/features/basket/basket-button';
 import { NextDelivery } from '@/features/delivery/next-delivery';
+import { EasyLink } from '@/features/easy/link';
+import { canBeEasy } from '@/features/easy/view';
 import { FavouritesLink } from '@/features/favourites/link';
+import { Bell } from '@/features/notices/bell';
 import { SearchBox } from '@/features/shop/search-box';
 import { BRAND } from '@/lib/brand';
 import { Icon } from '@/ui/icon';
@@ -23,8 +26,11 @@ function HomeLink() {
   );
 }
 
+/** All that the menu of a page needs to know about somebody. The rest stays on the server. */
+const pick = ({ name, role, approved }: User) => ({ name, role, approved });
+
 function Account({ visitor }: { visitor: User | null }) {
-  if (visitor) return <AccountMenu user={{ name: visitor.name, role: visitor.role }} />;
+  if (visitor) return <AccountMenu user={pick(visitor)} />;
   return (
     <Link href="/sign-in" className="head-link state">
       <Icon name="person" size={24} />
@@ -38,7 +44,7 @@ const TOP_ROW =
 
 /** On a phone the search has its own row. The rows marked `data-fold` hide while somebody scrolls down. */
 export function ShopHeader({ visitor, area }: { visitor: User | null; area: Area | null }) {
-  const isShopper = canBuy(visitor?.role);
+  const isShopper = canBuy(visitor);
   return (
     <FoldingHeader>
       <div className="head-top">
@@ -49,12 +55,14 @@ export function ShopHeader({ visitor, area }: { visitor: User | null; area: Area
               {isShopper && <AreaButton area={area} className="max-xl:hidden" />}
             </div>
             <SearchBox
-              shelf={area?.delivers ? area.warehouse.id : undefined}
+              shelf={storeFor(area)?.id}
               className="max-md:absolute max-md:inset-x-4 max-md:top-15 md:min-w-54 md:max-w-130 md:flex-1"
             />
             <div data-fold className="flex items-center md:ml-auto md:gap-1 lg:gap-3">
               {isShopper && <FavouritesLink />}
+              {canBeEasy(visitor) && <EasyLink className="max-xl:hidden" />}
               <ThemeButton />
+              {visitor && <Bell role={visitor.role} />}
               <Account visitor={visitor} />
             </div>
             {isShopper && <BasketButton />}
@@ -64,8 +72,9 @@ export function ShopHeader({ visitor, area }: { visitor: User | null; area: Area
       </div>
       {isShopper && (
         <div data-fold className="head-area xl:hidden">
-          <div className="wrap">
-            <AreaButton area={area} className="-ml-2.5 max-w-full" />
+          <div className="wrap flex items-center justify-between gap-2">
+            <AreaButton area={area} className="-ml-2.5 min-w-0" />
+            {canBeEasy(visitor) && <EasyLink withWords className="-mr-2.5 shrink-0" />}
           </div>
         </div>
       )}

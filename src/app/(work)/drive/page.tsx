@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
 import { getApi } from '@/api/server';
-import { ListOrCalendar } from '@/features/calendar/list-or-calendar';
+import { JobList } from '@/features/jobs/job-list';
 import { RunLink } from '@/features/runs/run-link';
 import { Empty } from '@/ui/empty';
 import { PageHead } from '@/ui/page-head';
 
-export const metadata: Metadata = { title: 'My runs' };
+export const metadata: Metadata = { title: 'Jobs' };
 
 export default async function DrivePage() {
   const api = await getApi();
-  const [driving, planned, done] = await Promise.all([
+  const [jobs, driving, planned, done] = await Promise.all([
+    api.jobs(),
     api.driverRuns({ status: 'driving' }),
     api.driverRuns({ status: 'planned', pageSize: 24 }),
     api.driverRuns({ status: 'done', pageSize: 5 }),
@@ -18,29 +19,40 @@ export default async function DrivePage() {
   // The back end sorts the newest first, but a driver starts with the earliest.
   const next = [...driving.data, ...planned.data.toReversed()];
   return (
-    <div className="max-w-2xl">
-      <PageHead title="My runs">
-        <ListOrCalendar path="/drive" />
-      </PageHead>
-      {next.length === 0 ? (
-        <Empty icon="wheel" title="No run for you yet">
-          The office plans it. Then it is here.
-        </Empty>
-      ) : (
-        <ul className="grid gap-3">
-          {next.map((run) => (
-            <li key={run.id}>
-              <RunLink run={run} now={now} />
-            </li>
-          ))}
-        </ul>
+    <div className="max-w-5xl">
+      <PageHead title="Jobs" />
+      {next.length > 0 && (
+        <section aria-labelledby="mine">
+          <h2 id="mine" className="mb-3 text-heading">
+            You have said yes
+          </h2>
+          <ul className="job-list">
+            {next.map((run) => (
+              <li key={run.id}>
+                <RunLink run={run} now={now} />
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
+      <section aria-labelledby="open" className="mt-9 first:mt-0">
+        <h2 id="open" className="mb-3 text-heading">
+          Near you now
+        </h2>
+        {jobs.length === 0 ? (
+          <Empty icon="bell" title="Nobody waits at the moment" className="py-8">
+            We tell you here as soon as a store near you has an order to bring.
+          </Empty>
+        ) : (
+          <JobList jobs={jobs} now={now} />
+        )}
+      </section>
       {done.data.length > 0 && (
         <section aria-labelledby="done" className="mt-9">
           <h2 id="done" className="mb-3 text-heading">
             Finished
           </h2>
-          <ul className="grid gap-3">
+          <ul className="job-list">
             {done.data.map((run) => (
               <li key={run.id}>
                 <RunLink run={run} now={now} />

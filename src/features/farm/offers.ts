@@ -15,7 +15,7 @@ const factsOf = (offer: OwnProduct): Fact[] => [
   { name: 'Description', value: offer.description },
 ];
 
-/** Honeydew may change an offer while the farmer reads it. Then the screen says what is different now. */
+/** Freshbee may change an offer while the farmer reads it. Then the screen says what is different now. */
 export function changesOf(before: OwnProduct, now: OwnProduct): (Fact & { before: string })[] {
   const old = factsOf(before);
   const changed = factsOf(now).flatMap((fact, index) => {

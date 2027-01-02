@@ -82,6 +82,9 @@ export const basket = {
   set: (productId: string, quantity: number, seenCents: number) =>
     save(withQuantity(store.get().lines, productId, quantity, seenCents)),
   add: (more: BasketLine[]) => save(setAll(more)),
+  /** Another product in the place of one that the store lacks. */
+  swap: (productId: string, next: BasketLine) =>
+    save(store.get().lines.map((entry) => (entry.productId === productId ? next : entry))),
   addMenu: (more: BasketLine[], meals: PlannedMeal[]) => save(setAll(more), meals),
   /** Before an order goes out, so even a closed tab does not forget it. */
   sending: () => store.set({ ...store.get(), isSent: true }),

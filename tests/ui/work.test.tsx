@@ -3,9 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/api/browser';
 import { ApiError } from '@/api/client';
+import type { Shelf } from '@/api/schemas';
 import { RecordPayout } from '@/features/admin/record-payout';
 import { RingChart } from '@/features/admin/ring-chart';
 import { AddUser } from '@/features/admin/user-buttons';
+import { AskFarm } from '@/features/staff/stock-buttons';
 import { LiveOrder } from '@/features/orders/live-order';
 import { suburbMap } from '@/features/runs/drive';
 import { ToastProvider } from '@/ui/toast';
@@ -17,7 +19,7 @@ beforeEach(() => refresh.mockClear());
 
 describe('R5 the admin pays a farm', () => {
   const payout = {
-    farm: { id: 'f1', name: 'Hillside Farm' },
+    payee: { kind: 'farm' as const, id: 'f1', name: 'Hillside Farm' },
     unpaidCents: 60000,
     bonusCents: 500,
     orders: 9,
@@ -36,7 +38,7 @@ describe('R5 the admin pays a farm', () => {
     const record = vi.spyOn(api, 'recordPayout').mockResolvedValue(null);
     expect(await open()).toHaveTextContent('That is $600.00 for the food and a bonus of $5.00.');
     await userEvent.click(screen.getByRole('button', { name: 'Yes, it is paid' }));
-    expect(record).toHaveBeenCalledExactlyOnceWith('f1', 60500);
+    expect(record).toHaveBeenCalledExactlyOnceWith(payout.payee, 60500);
   });
 
   it('says that nothing was recorded when the farm sold more meanwhile, and loads the new amount', async () => {
@@ -44,7 +46,9 @@ describe('R5 the admin pays a farm', () => {
     vi.spyOn(api, 'recordPayout').mockRejectedValue(changed);
     await open();
     await userEvent.click(screen.getByRole('button', { name: 'Yes, it is paid' }));
-    expect(await screen.findByText(/^Nothing was written down: Hillside Farm sold more/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/^Nothing was written down: Hillside Farm earned more/),
+    ).toBeInTheDocument();
     expect(refresh).toHaveBeenCalledOnce();
   });
 });
@@ -90,6 +94,40 @@ describe('R5 the admin adds a user', () => {
     render(<AddUser />);
     await userEvent.click(screen.getByRole('button', { name: 'Add a user' }));
     expect(screen.getByLabelText('First password')).toHaveAccessibleDescription(/^12 characters or more/);
+  });
+});
+
+describe('R4 a store asks the farm for more', () => {
+  const now = new Date('2027-01-02T02:00:00.000Z');
+  const shelf = {
+    product: { id: 'p1', name: 'Navel Orange', unit: '1 kg', image: 'orange', category: 'fruit' as const },
+    warehouse: { id: 'w1', name: 'Riverside Fresh' },
+    ...{ quantity: 3, lowStockAt: 10, askedAt: null, coming: 0 },
+  };
+  const draw = (change: Partial<Shelf> = {}) => {
+    render(
+      <ToastProvider>
+        <AskFarm shelf={{ ...shelf, ...change }} now={now} />
+      </ToastProvider>,
+    );
+    return screen.queryByRole('button', { name: 'Ask the farm for more Navel Orange' });
+  };
+
+  it('with one press', async () => {
+    const ask = vi.spyOn(api, 'askFarm').mockResolvedValue(null);
+    await userEvent.click(draw() ?? document.body);
+    expect(ask).toHaveBeenCalledExactlyOnceWith('p1', 'w1');
+    expect(await screen.findByText('The farm knows that you need Navel Orange')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['there is enough', { quantity: 11 }, false],
+    ['it is just low', { quantity: 10 }, true],
+    // 00:30 in Brisbane on the same day, although it is still yesterday in London.
+    ['it was asked today', { askedAt: '2027-01-01T14:30:00.000Z' }, false],
+    ['it was asked yesterday', { askedAt: '2027-01-01T13:30:00.000Z' }, true],
+  ])('only when that helps: %s', (_, change, isThere) => {
+    expect(draw(change) !== null).toBe(isThere);
   });
 });
 

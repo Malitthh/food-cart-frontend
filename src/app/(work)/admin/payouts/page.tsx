@@ -1,32 +1,69 @@
 import type { Metadata } from 'next';
+import { toQuery } from '@/api/client';
+import { PAYEES } from '@/api/schemas';
 import { getApi } from '@/api/server';
 import { RecordPayout } from '@/features/admin/record-payout';
+import { PAYEE_NAMES } from '@/lib/labels';
 import { formatMoney } from '@/lib/money';
+import { oneOf, type RawParams } from '@/lib/params';
 import { Empty } from '@/ui/empty';
-import { PageHead } from '@/ui/page-head';
+import { Figures } from '@/ui/figures';
+import { ListFilters, PageHead } from '@/ui/page-head';
+import { Tabs } from '@/ui/tabs';
 
 export const metadata: Metadata = { title: 'Payouts' };
 
-export default async function PayoutsPage() {
+const PATH = '/admin/payouts';
+const sumOf = (rows: { payCents: number }[]) => rows.reduce((sum, { payCents }) => sum + payCents, 0);
+const people = (count: number) => (count === 0 ? 'Nobody waits' : `${count} to pay`);
+
+export default async function PayoutsPage({ searchParams }: { searchParams: Promise<RawParams> }) {
+  const kind = oneOf(PAYEES, (await searchParams).kind);
   const api = await getApi();
-  const [payouts, { bonus }] = await Promise.all([api.openPayouts(), api.terms()]);
+  const [all, { bonus }] = await Promise.all([api.openPayouts(), api.terms()]);
+  const groups = PAYEES.map((name) => ({ name, rows: all.filter(({ payee }) => payee.kind === name) }));
+  const shown = kind ? all.filter(({ payee }) => payee.kind === kind) : all;
   return (
     <>
       <PageHead title="Payouts" />
-      <p className="mb-5 max-w-prose text-ink-soft">
-        Send the money with your bank first, then write it down here. A payout over{' '}
+      <Figures
+        figures={[
+          { name: 'All together', cents: sumOf(all), note: people(all.length) },
+          ...groups.map(({ name, rows }) => ({
+            name: PAYEE_NAMES[name].many,
+            cents: sumOf(rows),
+            note: people(rows.length),
+          })),
+        ]}
+      />
+      <p className="my-5 max-w-prose text-ink-soft">
+        Send the money with your bank first, then write it down here. A farm with more than{' '}
         {formatMoney(bonus.aboveCents)} gets a bonus of {bonus.percent}% on what is above it.
       </p>
-      {payouts.length === 0 ? (
-        <Empty icon="coins" title="Every farm is paid">
+      <ListFilters>
+        <Tabs
+          label="Who"
+          entries={[
+            { label: 'Everybody', href: PATH, isActive: !kind },
+            ...groups.map(({ name, rows }) => ({
+              label: PAYEE_NAMES[name].many,
+              count: rows.length,
+              href: PATH + toQuery({ kind: name }),
+              isActive: kind === name,
+            })),
+          ]}
+        />
+      </ListFilters>
+      {shown.length === 0 ? (
+        <Empty icon="coins" title="Everybody is paid">
           The next amounts come with the next delivered orders.
         </Empty>
       ) : (
         <table className="stack-table [--facts:3]">
-          <caption className="sr-only">Farms that wait for money</caption>
+          <caption className="sr-only">Who waits for money, the largest amount first</caption>
           <thead>
             <tr>
-              <th scope="col">Farm</th>
+              <th scope="col">Who</th>
               <th scope="col" className="num">
                 Orders
               </th>
@@ -45,17 +82,20 @@ export default async function PayoutsPage() {
             </tr>
           </thead>
           <tbody>
-            {payouts.map((payout) => (
-              <tr key={payout.farm.id}>
-                <th scope="row">{payout.farm.name}</th>
+            {shown.map((payout) => (
+              <tr key={`${payout.payee.kind} ${payout.payee.id}`}>
+                <th scope="row">
+                  {payout.payee.name}
+                  <span className="under">{PAYEE_NAMES[payout.payee.kind].one}</span>
+                </th>
                 <td data-label="Orders" className="num">
                   {payout.orders}
                 </td>
                 <td data-label="Earned" className="num">
                   {formatMoney(payout.unpaidCents)}
                 </td>
-                <td data-label="Bonus" className="num">
-                  {formatMoney(payout.bonusCents)}
+                <td data-label="Bonus" className={payout.bonusCents === 0 ? 'num text-ink-soft' : 'num'}>
+                  {payout.bonusCents === 0 ? 'None' : formatMoney(payout.bonusCents)}
                 </td>
                 <td className="num at-end font-bold">{formatMoney(payout.payCents)}</td>
                 <td>

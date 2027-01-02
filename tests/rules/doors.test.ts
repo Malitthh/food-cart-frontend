@@ -25,11 +25,12 @@ vi.mock('next/navigation', () => ({
   },
 }));
 
-const visitor = (role: Role) => ({
+const visitor = (role: Role, approved = true) => ({
   id: 'u1',
   name: 'Grace Miller',
   email: 'grace@foodcart.example',
   role,
+  approved,
   phone: '',
   address: null,
   plus: { active: false, until: null },
@@ -48,7 +49,7 @@ const DOORS = [
   { area: 'business', allowed: ['restaurant'], door: () => import('@/app/(shop)/business/layout') },
   { area: 'farm', allowed: ['farmer'], door: () => import('@/app/(work)/farm/layout') },
   { area: 'drive', allowed: ['driver'], door: () => import('@/app/(work)/drive/layout') },
-  { area: 'office', allowed: ['employee', 'admin'], door: () => import('@/app/(work)/office/layout') },
+  { area: 'store', allowed: ['store', 'admin'], door: () => import('@/app/(work)/store/layout') },
   { area: 'admin', allowed: ['admin'], door: () => import('@/app/(work)/admin/layout') },
 ];
 const CASES = DOORS.flatMap(({ area, allowed, door }) =>
@@ -68,6 +69,14 @@ describe('R3 every role at every door', () => {
     vi.stubGlobal('fetch', async () => Response.json({ data: visitor(role) }));
     expect(await knock(door)).toBe(answer);
   });
+
+  it.each(['restaurant', 'farmer', 'store', 'driver'] as const)(
+    'shows a %s nothing but their application until an admin has said yes',
+    async (role) => {
+      vi.stubGlobal('fetch', async () => Response.json({ data: visitor(role, false) }));
+      for (const { door } of DOORS) expect(await knock(door)).toBe('to /join');
+    },
+  );
 
   it('asks somebody whose session ran out to sign in', async () => {
     const error = { code: 'UNAUTHORIZED', message: 'Please sign in' };
@@ -92,8 +101,11 @@ describe('R3 a guest at the door', () => {
     '/account',
     '/business',
     '/farm/earnings',
+    '/store/earnings',
+    '/drive/earnings',
     '/drive',
-    '/office/orders?status=pending',
+    '/store/orders?status=pending',
+    '/join',
     '/admin/users',
   ])('signs in first and comes back to %s', (path) => {
     const to = new URL(ask(path).headers.get('location') ?? '');
@@ -128,10 +140,10 @@ describe('R3 a menu shows only what its role may open', () => {
   it.each<[Role, string[]]>([
     ['customer', []],
     ['restaurant', []],
-    ['driver', []],
+    ['driver', ['drive']],
     ['farmer', ['farm']],
-    ['employee', ['office']],
-    ['admin', ['admin', 'office']],
+    ['store', ['store']],
+    ['admin', ['admin', 'store']],
   ])('%s', (role, areas) => {
     expect([...new Set(linksOf(role).map((href) => href.split('/')[1]))]).toEqual(areas);
   });
@@ -142,20 +154,26 @@ describe('R3 a menu shows only what its role may open', () => {
   });
 
   it('brings everybody to their own start after signing in', () => {
-    expect(ROLES.map((role) => [role, homeOf(role)])).toEqual(
+    expect(ROLES.map((role) => [role, homeOf({ role, approved: true })])).toEqual(
       expect.arrayContaining([
         ['customer', '/'],
         ['restaurant', '/'],
         ['farmer', '/farm'],
         ['driver', '/drive'],
-        ['employee', '/office'],
+        ['store', '/store'],
         ['admin', '/admin'],
       ]),
     );
   });
 
+  it('brings somebody without a yes to their application', () => {
+    for (const role of ROLES) expect(homeOf({ role, approved: false })).toBe('/join');
+  });
+
   it('gives a basket only to people who can buy', () => {
     expect(buyerOf(null)).toBe('home');
-    expect(ROLES.filter((role) => buyerOf({ role }) !== null).sort()).toEqual(['customer', 'restaurant']);
+    expect(buyerOf({ role: 'restaurant', approved: false })).toBeNull();
+    const buyers = ROLES.filter((role) => buyerOf({ role, approved: true }) !== null);
+    expect(buyers.sort()).toEqual(['customer', 'restaurant']);
   });
 });

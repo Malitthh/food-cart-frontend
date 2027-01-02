@@ -1,4 +1,4 @@
-/* Photos of the farms: on their pages, large, and where farmers and the office work with them. */
+/* Photos of the farms: on their pages, large, and where farmers and the admin work with them. */
 @layer components {
   .farm-cards {
     display: grid;
@@ -296,7 +296,7 @@
     font-size: 0.9375rem;
     font-weight: 600;
   }
-  /* What Honeydew asks a farm for. The answers stand under it, the plain yes first. */
+  /* What Freshbee asks a farm for. The answers stand under it, the plain yes first. */
   .offer-card {
     display: grid;
     grid-template-columns: 5.5rem minmax(0, 1fr);

@@ -33,7 +33,7 @@ describe('R4, R7 a farm says what it brings', () => {
     const { BRISBANE, IPSWICH } = WAREHOUSES;
     const products = [makeProduct({ unit: '350 g', food: null }), lettuce];
     open(<BringForm products={products} warehouses={[BRISBANE, IPSWICH]} foods={[]} today="2027-01-04" />);
-    await userEvent.selectOptions(field('To which warehouse?'), 'w2');
+    await userEvent.selectOptions(field('To which store?'), 'w2');
     return vi.spyOn(api, 'bringGoods').mockResolvedValue({} as never);
   };
 
@@ -48,7 +48,7 @@ describe('R4, R7 a farm says what it brings', () => {
   it.each(['0', '2001', '2.5', '350g'])('stops %s at its field and sends nothing', async (typed) => {
     const send = await bring();
     await userEvent.type(field('Navel Orange'), typed);
-    await press('Tell the warehouse');
+    await press('Tell the store');
     expectMistake(field('Navel Orange'), typed, 'Enter a whole number from 1 to 2,000');
     expect(send).not.toHaveBeenCalled();
   });
@@ -57,7 +57,7 @@ describe('R4, R7 a farm says what it brings', () => {
     const send = await bring();
     send.mockReturnValue(new Promise(() => {}));
     await userEvent.type(field('Navel Orange'), String(packs));
-    await userEvent.dblClick(screen.getByRole('button', { name: 'Tell the warehouse' }));
+    await userEvent.dblClick(screen.getByRole('button', { name: 'Tell the store' }));
     expect(send).toHaveBeenCalledExactlyOnceWith({
       warehouseId: 'w2',
       day: '2027-01-04',
@@ -73,7 +73,7 @@ describe('R4, R7 a farm says what it brings', () => {
     );
     await userEvent.type(field('Navel Orange'), '5');
     await userEvent.type(field('Butter Lettuce'), '7');
-    await press('Tell the warehouse');
+    await press('Tell the store');
     await waitFor(() => expectMistake(field('Butter Lettuce'), '7', message));
     expect(field('Navel Orange')).toHaveValue('5');
     expect(router.push).not.toHaveBeenCalled();
@@ -120,9 +120,9 @@ describe('R7 a field speaks when somebody leaves it', () => {
   it('is quiet about a field that was only passed, and speaks after a change', async () => {
     const { BRISBANE } = WAREHOUSES;
     open(<BringForm products={[makeProduct()]} warehouses={[BRISBANE]} foods={[]} today="2026-12-31" />);
-    await userEvent.click(field('To which warehouse?'));
+    await userEvent.click(field('To which store?'));
     await userEvent.tab();
-    expect(field('To which warehouse?')).toBeValid();
+    expect(field('To which store?')).toBeValid();
     await userEvent.type(field('Navel Orange'), '2001');
     await userEvent.tab();
     expect(field('Navel Orange')).toHaveAccessibleDescription(/from 1 to 2,000/);
@@ -147,7 +147,13 @@ describe('R7 a field speaks when somebody leaves it', () => {
 });
 
 describe('R5, R7 a farmer offers food', () => {
-  const terms = { sharePercent: 20, bulkSharePercent: 10, bonus: { percent: 0, aboveCents: 0 } };
+  const terms = {
+    sharePercent: 20,
+    bulkSharePercent: 10,
+    storePercent: 10,
+    bulkStorePercent: 5,
+    bonus: { percent: 0, aboveCents: 0 },
+  };
   const offer = () => open(<ProductForm product={makeOwnProduct()} terms={terms} foods={[]} />);
   const PRICE = 'What you get, in dollars';
 
@@ -170,7 +176,7 @@ describe('R5, R7 a farmer offers food', () => {
   });
 });
 
-describe('R4, R7 the office corrects a shelf', () => {
+describe('R4, R7 a store corrects a shelf', () => {
   const shelf = {
     product: { ...makeProduct(), lowStockAt: 5 },
     warehouse: WAREHOUSES.BRISBANE,
@@ -192,7 +198,7 @@ describe('R4, R7 the office corrects a shelf', () => {
   });
 });
 
-describe('R5 the office decides about a product', () => {
+describe('R5 the admin decides about a product', () => {
   const buttons = () => screen.getAllByRole('button').map((button) => button.textContent);
 
   it('approves or declines what waits, and takes out only what is in the shop', () => {

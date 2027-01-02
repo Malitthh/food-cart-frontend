@@ -1,0 +1,135 @@
+/* Easy view: everything is a quarter larger, darker and calmer. All sizes are in rem, so one line does most of it. */
+:root[data-view="easy"] {
+  font-size: 125%;
+  --on-surface-soft: var(--on-surface);
+  --outline: var(--on-surface);
+  --outline-soft: light-dark(#a3a7ae, #6a6c72);
+  --time-tap: 0ms;
+  --time-small: 0ms;
+  --time-move: 0ms;
+  --time-bee: 0ms;
+}
+
+@layer components {
+  .easy-head {
+    border-bottom: 1px solid var(--outline-soft);
+    background: var(--surface);
+  }
+  .easy-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-block: 0.6rem;
+  }
+  .easy-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .easy-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+  }
+  .easy-links a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    font-weight: 700;
+  }
+  .easy-links a:hover {
+    text-decoration: underline;
+  }
+
+  .easy-box {
+    padding: 1.25rem;
+    border: 2px solid var(--primary);
+    border-radius: var(--radius-lg);
+  }
+  .easy-number {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 99px;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-weight: 700;
+  }
+  .easy-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+    gap: 0.75rem;
+  }
+  .easy-group {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 4.5rem;
+    padding: 0.75rem 1.25rem;
+    border: 2px solid var(--outline);
+    border-radius: var(--radius-lg);
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+  .easy-group svg {
+    color: var(--primary);
+  }
+
+  /* What is nice to know, but not needed to choose, stays on the page of the product. */
+  :root[data-view="easy"] .easy-hide {
+    display: none;
+  }
+  :root[data-view="easy"] main a:not(.btn, .cover-link, .easy-group, .icon-btn) {
+    text-decoration: underline;
+  }
+  :root[data-view="easy"] :is(.btn, .control, .icon-btn) {
+    min-height: 3rem;
+  }
+  :root[data-view="easy"] :is([data-product], .news-row) {
+    font-size: 1.0625rem;
+  }
+}
+
+/* Larger pictures. Outside the layer, so it counts more than the columns of the normal view. */
+@media (min-width: 48rem) {
+  :root[data-view="easy"] .product-grid {
+    grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+  }
+}
+
+/* A plus alone is a riddle. */
+:root[data-view="easy"] .tile-price .btn-filled {
+  width: auto;
+  padding-inline: 1rem;
+}
+:root[data-view="easy"] .tile-price .btn-filled span {
+  display: inline;
+}
+
+/* On a phone the words alone fit in one row each. */
+@media (max-width: 30rem) {
+  .easy-tools {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .easy-links {
+    justify-content: space-between;
+    gap: 0;
+  }
+  .easy-links svg {
+    display: none;
+  }
+}
+
+/* Nothing moves here. */
+:root[data-view="easy"] *,
+:root[data-view="easy"] ::before,
+:root[data-view="easy"] ::after {
+  animation: none !important;
+  transition: none !important;
+}

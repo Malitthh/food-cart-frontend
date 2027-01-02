@@ -22,7 +22,7 @@ export function percentsOf(parts: Part[]): number[] {
 export const percentText = (percent: number, cents: number) =>
   percent === 0 && cents > 0 ? 'less than 1%' : `${percent}%`;
 
-/** Eight categories are too many colours for one ring. TypeScript complains when a new one has no group. */
+/** Nine categories are too many colours for one ring. TypeScript complains when a new one has no group. */
 const GROUP_OF: Record<Category, string> = {
   fruit: 'Fruit & Berries',
   berries: 'Fruit & Berries',
@@ -32,6 +32,7 @@ const GROUP_OF: Record<Category, string> = {
   'dairy-eggs': 'Dairy & Eggs',
   'grains-flour': 'Grains & Spices',
   spices: 'Grains & Spices',
+  'honey-nuts': 'Honey & Nuts',
 };
 const GROUPS = [...new Set(Object.values(GROUP_OF))];
 
@@ -44,12 +45,16 @@ export const foodParts = ({ byCategory }: Pick<SalesReport, 'byCategory'>): Part
       .reduce((sum, { goodsCents }) => sum + goodsCents, 0),
   }));
 
-type Earned = Pick<SalesReport, 'shareCents' | 'deliveryCents' | 'transferCents' | 'plusCents'>;
+type Paid = Pick<SalesReport, 'farmersCents' | 'storesCents' | 'driversCents' | 'bonusCents' | 'keptCents'>;
 
-/** Where our own money comes from. */
-export const revenueParts = (report: Earned): Part[] => [
-  { name: 'Share of the food', cents: report.shareCents },
-  { name: 'Delivery', cents: report.deliveryCents },
-  { name: 'Between warehouses', cents: report.transferCents },
-  { name: `${BRAND} Plus`, cents: report.plusCents },
+/** Who gets what buyers paid. When the deliveries cost us more than we earned, nothing is left and we show none. */
+export const splitParts = (report: Paid): Part[] => [
+  { name: 'Farms', cents: report.farmersCents + report.bonusCents },
+  { name: 'Stores', cents: report.storesCents },
+  { name: 'Drivers', cents: report.driversCents },
+  { name: BRAND, cents: Math.max(0, report.keptCents) },
 ];
+
+/** "5.5% of it". One digit more than in a ring, because this number is small and matters. */
+export const shareText = (cents: number, ofCents: number) =>
+  ofCents === 0 ? '0% of it' : `${((cents * 100) / ofCents).toFixed(1)}% of it`;

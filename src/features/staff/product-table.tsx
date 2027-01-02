@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import type { OwnProduct, ProductStatus } from '@/api/schemas';
 import { cx } from '@/lib/cx';
-import { OFFICE_PRODUCT_NAMES, PRODUCT_NAMES } from '@/lib/labels';
+import { ADMIN_PRODUCT_NAMES, PRODUCT_NAMES } from '@/lib/labels';
 import { formatMoney } from '@/lib/money';
 import { photoToApprove } from '@/lib/products';
 import { ProductTag } from '@/ui/tag';
 import { ProductName } from './product-name';
 
-type Column = 'farm' | 'price' | 'yours' | 'stock' | 'sold' | 'reason' | 'state' | 'office-state';
+type Column = 'farm' | 'price' | 'yours' | 'stock' | 'sold' | 'reason' | 'state' | 'admin-state';
 export type Columns = Column[];
 
 type Props = {
@@ -19,7 +19,7 @@ type Props = {
   actions?: (product: OwnProduct) => ReactNode;
 };
 
-/** A product that waits was never sold and lies in no warehouse, so its 0 is no alarm. */
+/** A product that waits was never sold and lies in no store, so its 0 is no alarm. */
 const isLow = ({ stock, lowStockAt, status }: OwnProduct) => status === 'approved' && stock <= lowStockAt;
 const isInShop = ({ status }: OwnProduct) => status === 'approved';
 
@@ -89,10 +89,10 @@ const COLUMNS: Record<Column, Cell> = {
     cell: ({ rejectionReason }) => rejectionReason,
   },
   state: { head: 'State', className: 'whole-line', cell: (product) => stateOf(product, PRODUCT_NAMES) },
-  'office-state': {
+  'admin-state': {
     head: 'State',
     className: 'whole-line',
-    cell: (product) => stateOf(product, OFFICE_PRODUCT_NAMES),
+    cell: (product) => stateOf(product, ADMIN_PRODUCT_NAMES),
   },
 };
 

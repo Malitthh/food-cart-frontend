@@ -8,14 +8,14 @@ type Props = { warehouses: WatchedWarehouse[]; actions?: (warehouse: WatchedWare
 /** Nothing missing is no news, so a zero stays quiet. */
 const alarm = (count: number, tone: string) => (count > 0 ? `num font-bold ${tone}` : 'num text-ink-soft');
 
-/** One line for each warehouse. Street and phone are in the window behind "Edit". */
+/** One line for each store. Street and phone are in the window behind "Edit". */
 export function WarehouseTable({ warehouses, actions }: Props) {
   return (
     <table className="stack-table [--facts:4]">
-      <caption className="sr-only">Warehouses</caption>
+      <caption className="sr-only">Stores</caption>
       <thead>
         <tr>
-          <th scope="col">Warehouse</th>
+          <th scope="col">Store</th>
           <th scope="col" className="num">
             Units
           </th>
@@ -43,7 +43,7 @@ export function WarehouseTable({ warehouses, actions }: Props) {
           <tr key={warehouse.id}>
             <th scope="row">
               <Link
-                href={`/office/stock?warehouseId=${warehouse.id}`}
+                href={`/store/stock?warehouseId=${warehouse.id}`}
                 className="text-primary hover:underline"
               >
                 {warehouse.name}

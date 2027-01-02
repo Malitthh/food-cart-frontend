@@ -7,7 +7,7 @@ import { WorkFrame } from '@/features/layout/work-frame';
 export default async function WorkLayout({ children }: { children: ReactNode }) {
   const visitor = await getVisitor().catch(() => null);
   return (
-    <WorkFrame visitor={visitor} counts={visitor ? await countWaiting(visitor.role) : {}}>
+    <WorkFrame visitor={visitor} counts={visitor ? await countWaiting(visitor) : {}}>
       {children}
     </WorkFrame>
   );

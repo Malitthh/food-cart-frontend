@@ -1,23 +1,24 @@
 import type { SalesReport } from '@/api/schemas';
 import { BRAND } from '@/lib/brand';
 import { formatMoney } from '@/lib/money';
+import { shareText } from '@/lib/shares';
 
-/** From the revenue to what is left. Wages and petrol still go off that, and the shop does not know them. */
+/** From what buyers paid to what is left. Wages and rent still go off that, and the shop does not know them. */
 export function Kept({ report }: { report: SalesReport }) {
+  const rows = [
+    { name: `Left for ${BRAND}`, text: formatMoney(report.revenueCents) },
+    { name: 'Bonus for farms', text: `−${formatMoney(report.bonusCents)}` },
+    { name: `${BRAND} keeps`, text: formatMoney(report.keptCents) },
+    { name: 'That is', text: shareText(report.keptCents, report.paidCents) },
+  ];
   return (
     <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-3 border-y border-line py-3 tabular-nums *:flex *:gap-2">
-      <div>
-        <dt className="text-ink-soft">Revenue</dt>
-        <dd className="font-semibold">{formatMoney(report.revenueCents)}</dd>
-      </div>
-      <div>
-        <dt className="text-ink-soft">Bonus for farms</dt>
-        <dd className="font-semibold">−{formatMoney(report.bonusCents)}</dd>
-      </div>
-      <div>
-        <dt className="text-ink-soft">{BRAND} keeps</dt>
-        <dd className="font-semibold">{formatMoney(report.keptCents)}</dd>
-      </div>
+      {rows.map(({ name, text }) => (
+        <div key={name}>
+          <dt className="text-ink-soft">{name}</dt>
+          <dd className="font-semibold">{text}</dd>
+        </div>
+      ))}
     </dl>
   );
 }

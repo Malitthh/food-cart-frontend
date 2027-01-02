@@ -16,6 +16,13 @@ export const KIND_ICONS: Record<Kind, IconName> = {
   payout: 'coins',
 };
 
+/** What somebody was paid for, and where all of it stands. */
+const PAID: Partial<Record<Role, { note: string; href: string }>> = {
+  farmer: { note: 'For the food you sold', href: '/farm/earnings' },
+  store: { note: 'For the orders you packed', href: '/store/earnings' },
+  driver: { note: 'For the orders you brought', href: '/drive/earnings' },
+};
+
 const some = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
 
 const STATES: Record<OrderStatus, string> = {
@@ -51,7 +58,7 @@ export function wordsOf(entry: CalendarEntry, role: Role, warehouseId?: string):
   switch (entry.kind) {
     case 'run': {
       const homes = some(entry.homes, 'home');
-      const note = `${homes}, about ${entry.km} km, ${entry.plate}`;
+      const note = `${homes}, about ${entry.km} km${entry.plate && `, ${entry.plate}`}`;
       return role === 'driver'
         ? {
             title: `Run from ${entry.warehouse.name}`,
@@ -63,7 +70,7 @@ export function wordsOf(entry: CalendarEntry, role: Role, warehouseId?: string):
             title: `${entry.driver.name} drives from ${entry.warehouse.name}`,
             note,
             brief: [entry.driver.name, homes],
-            href: `/office/runs/${entry.id}`,
+            href: `/store/runs/${entry.id}`,
           };
     }
     case 'order': {
@@ -84,7 +91,7 @@ export function wordsOf(entry: CalendarEntry, role: Role, warehouseId?: string):
         note: states.map((status) => `${entry.byStatus[status]} ${STATES[status]}`).join(', '),
         brief: [count, entry.withoutRun > 0 ? `${entry.withoutRun} without a run` : ''],
         // The list has one state at a time, so it opens at the one that comes first.
-        href: `/office/orders${toQuery({ status: states[0], day: entry.day, warehouseId })}`,
+        href: `/store/orders${toQuery({ status: states[0], day: entry.day, warehouseId })}`,
       };
     }
     case 'transfer': {
@@ -101,22 +108,18 @@ export function wordsOf(entry: CalendarEntry, role: Role, warehouseId?: string):
             title: `${entry.from.name} to ${to}`,
             note: `${products}, ${entry.number}`,
             brief: [entry.from.name, `to ${to}`],
-            href: `/office/transfers${toQuery({ status: entry.status, warehouseId })}`,
+            href: `/store/transfers${toQuery({ status: entry.status, warehouseId })}`,
           };
     }
     case 'payout': {
       const sum = formatMoney(entry.cents);
-      return role === 'farmer'
-        ? {
-            title: `Honeydew paid you ${sum}`,
-            note: 'For the food you sold',
-            brief: [sum, 'paid to you'],
-            href: '/farm/earnings',
-          }
+      const own = PAID[role];
+      return own
+        ? { title: `Freshbee paid you ${sum}`, note: own.note, brief: [sum, 'paid to you'], href: own.href }
         : {
             title: `${sum} paid`,
-            note: `To ${entry.farm.name}`,
-            brief: [sum, entry.farm.name],
+            note: `To ${entry.payee.name}`,
+            brief: [sum, entry.payee.name],
             href: '/admin/payouts',
           };
     }

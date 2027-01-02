@@ -39,14 +39,18 @@ export function ProductTile({ product, buyer, place, eager, isTwin }: Props) {
       <p className="text-[0.875rem] text-ink-soft tabular-nums">
         {[unit, unitPrice(unit, priceCents)].filter(Boolean).join(', ')}
       </p>
-      <p className="truncate text-[0.875rem] text-ink-soft">{farm.name}</p>
+      <p className="easy-hide truncate text-[0.875rem] text-ink-soft">{farm.name}</p>
       {nutrition?.kcal != null && (
-        <p className="text-[0.875rem] text-ink-soft tabular-nums">
+        <p className="easy-hide text-[0.875rem] text-ink-soft tabular-nums">
           {kcalText(nutrition.kcal)} per {nutrition.per}
         </p>
       )}
       <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[0.875rem]">
-        <Rating rating={rating} />
+        {rating.average !== null && (
+          <span className="easy-hide">
+            <Rating rating={rating} />
+          </span>
+        )}
         <StockNote product={product} place={place} />
       </div>
       {bulk && buyer === 'restaurant' && (
@@ -58,7 +62,7 @@ export function ProductTile({ product, buyer, place, eager, isTwin }: Props) {
         <p className="text-lg leading-tight font-bold tabular-nums">{formatMoney(priceCents)}</p>
         {buyer && <AddToBasket product={product} className="z-10" />}
       </div>
-      {buyer && <Heart product={product} className="absolute top-0.5 right-0.5 z-10" />}
+      {buyer && <Heart product={product} className="easy-hide absolute top-0.5 right-0.5 z-10" />}
     </article>
   );
 }
