@@ -39,7 +39,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
       )}
       <div className="grid gap-x-12 gap-y-8 xl:grid-cols-[1fr_1.4fr]">
         <div className="grid content-start gap-6">
-          <section aria-labelledby="details">
+          <section data-testid="details-section" aria-labelledby="details">
             <h2 id="details" className="mb-3 text-heading">
               {DETAILS_TITLES[role].replace(/^Your/, 'The').replace('About you', 'The person')}
             </h2>
@@ -70,24 +70,33 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
             </p>
           )}
         </div>
-        <section aria-labelledby="papers">
+        <section data-testid="papers-section" aria-labelledby="papers">
           <h2 id="papers" className="mb-3 text-heading">
             Documents
           </h2>
-          <ul className="grid gap-5 md:grid-cols-2">
+          <ul data-testid="paper-list" className="grid gap-5 md:grid-cols-2">
             {wanted.map(({ kind, needed }) => {
               const own = documents.find((paper) => paper.kind === kind);
               const problem = problems[kind];
               const src = own && `/api/v1/admin/documents/${own.id}`;
               return (
-                <li key={kind} className="paper-card content-start">
+                <li data-testid="paper" data-id={kind} key={kind} className="paper paper-card content-start">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <h3 className="font-semibold">{PAPER_NAMES[kind]}</h3>
-                    {problem && <Tag tone="bad">{own ? 'Not valid' : 'Missing'}</Tag>}
-                    {!own && !needed && <Tag tone="quiet">Not sent</Tag>}
+                    {problem && (
+                      <Tag tone="bad" status={own ? 'not-valid' : 'missing'}>
+                        {own ? 'Not valid' : 'Missing'}
+                      </Tag>
+                    )}
+                    {!own && !needed && (
+                      <Tag tone="quiet" status="not-sent">
+                        Not sent
+                      </Tag>
+                    )}
                   </div>
                   {src && (
                     <a
+                      data-testid="paper-open"
                       href={src}
                       target="_blank"
                       rel="noreferrer"

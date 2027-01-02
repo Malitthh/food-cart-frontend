@@ -12,7 +12,7 @@ import { leave } from './leave';
 export function CloseAccount() {
   const [isOpen, setOpen] = useState(false);
   return (
-    <section aria-labelledby="close">
+    <section data-testid="close-section" aria-labelledby="close">
       <h2 id="close" className="text-heading">
         Close my account
       </h2>
@@ -24,10 +24,11 @@ export function CloseAccount() {
         What you bought stays in our books, with the day, the suburb and the amount, but without your name.
         Your reviews stay too, from “A customer”.
       </p>
-      <Button look="line" className="mt-5" onClick={() => setOpen(true)}>
+      <Button data-testid="close-account-button" look="line" className="mt-5" onClick={() => setOpen(true)}>
         Close my account
       </Button>
       <Ask
+        testId="close-account"
         open={isOpen}
         onClose={() => setOpen(false)}
         title="Close your account for ever?"

@@ -6,7 +6,7 @@ type Row = { name: string; cents: number; note?: string };
 export function ShareBars({ caption, heading, rows }: { caption: string; heading: string; rows: Row[] }) {
   const highest = Math.max(...rows.map((row) => row.cents), 1);
   return (
-    <table className="w-full">
+    <table data-testid="share-table" className="w-full">
       <caption className="mb-3 text-left font-head text-heading font-bold">{caption}</caption>
       <thead className="sr-only">
         <tr>
@@ -16,7 +16,7 @@ export function ShareBars({ caption, heading, rows }: { caption: string; heading
       </thead>
       <tbody>
         {rows.map(({ name, cents, note }) => (
-          <tr key={name}>
+          <tr data-testid="share-row" key={name}>
             <th scope="row" className="pt-2 pb-3 text-left font-semibold wrap-anywhere">
               {name}
               {note && <span className="font-normal text-ink-soft">, {note}</span>}

@@ -8,6 +8,7 @@ import { homeOf } from '@/features/layout/menu';
 import { PASSWORD_HINT, type SIGN_UP_AS, signInForm, signUpForm } from '@/lib/forms';
 import { LENGTHS } from '@/lib/limits';
 import { Field, PasswordField } from '@/ui/field';
+import { NamedForm } from '@/ui/named-form';
 import { Notice } from '@/ui/notice';
 import { SubmitButton } from '@/ui/submit-button';
 import { useSubmit } from '@/ui/use-submit';
@@ -34,7 +35,7 @@ export function SignInForm({ next }: Props) {
     await arrive(next);
   });
   return (
-    <form {...form} className="grid gap-5">
+    <NamedForm name="sign-in" {...form} className="grid gap-5">
       {problem && <Notice>{problem}</Notice>}
       <Field name="email" label="Email" type="email" autoComplete="username" error={errors.email} />
       <PasswordField
@@ -46,11 +47,15 @@ export function SignInForm({ next }: Props) {
       <SubmitButton busy={isBusy}>Sign in</SubmitButton>
       <p className="text-ink-soft">
         New here?{' '}
-        <Link href={withNext('/sign-up', next)} className="font-semibold text-primary underline">
+        <Link
+          data-testid="to-sign-up"
+          href={withNext('/sign-up', next)}
+          className="font-semibold text-primary underline"
+        >
           Create an account
         </Link>
       </p>
-    </form>
+    </NamedForm>
   );
 }
 
@@ -76,9 +81,9 @@ export function SignUpForm({ next, as }: Props & { as: As }) {
     await arrive(next);
   });
   return (
-    <form {...form} className="grid gap-5">
+    <NamedForm name="sign-up" {...form} className="grid gap-5">
       {problem && <Notice>{problem}</Notice>}
-      <fieldset className="grid gap-2">
+      <fieldset data-testid="sign-up-group" className="grid gap-2">
         <legend className="sr-only">What brings you here?</legend>
         {GROUPS.map(({ title, ways }) => (
           <div key={title} className="mb-3 grid gap-2">
@@ -86,6 +91,7 @@ export function SignUpForm({ next, as }: Props & { as: As }) {
             {ways.map((value) => (
               <label key={value} className="choice">
                 <input
+                  data-testid="sign-up-as"
                   type="radio"
                   name="as"
                   value={value}
@@ -120,10 +126,14 @@ export function SignUpForm({ next, as }: Props & { as: As }) {
       <SubmitButton busy={isBusy}>Create account</SubmitButton>
       <p className="text-ink-soft">
         Been here before?{' '}
-        <Link href={withNext('/sign-in', next)} className="font-semibold text-primary underline">
+        <Link
+          data-testid="to-sign-in"
+          href={withNext('/sign-in', next)}
+          className="font-semibold text-primary underline"
+        >
           Sign in
         </Link>
       </p>
-    </form>
+    </NamedForm>
   );
 }

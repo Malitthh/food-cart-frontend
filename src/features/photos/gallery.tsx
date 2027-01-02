@@ -26,6 +26,7 @@ export function GalleryPhoto({ index, className }: { index: number; className?: 
   if (!gallery || !photo) return null;
   return (
     <button
+      data-testid="gallery-photo"
       type="button"
       className={cx('gallery-photo', className)}
       aria-label={`${altOf(photo, gallery.farm)}, show it large`}
@@ -72,6 +73,7 @@ function Strip({ photos, farm, first }: { photos: Photo[]; farm: string; first: 
     // biome-ignore lint/a11y/noStaticElementInteractions: the arrow keys do what the two buttons in here do
     <div className="lightbox-body" onKeyDown={onKeyDown}>
       <IconButton
+        data-testid="lightbox-close"
         icon="close"
         label="Close"
         className="lightbox-close"
@@ -79,7 +81,7 @@ function Strip({ photos, farm, first }: { photos: Photo[]; farm: string; first: 
       />
       <ul ref={strip} className="lightbox-strip" onScroll={onScroll}>
         {photos.map((photo, place) => (
-          <li key={photo.id} aria-hidden={place !== index}>
+          <li data-testid="lightbox-photo" data-id={photo.id} key={photo.id} aria-hidden={place !== index}>
             <figure>
               <StoredPhoto photo={photo} alt={altOf(photo, farm)} />
               {photo.caption && <figcaption>{photo.caption}</figcaption>}
@@ -90,6 +92,7 @@ function Strip({ photos, farm, first }: { photos: Photo[]; farm: string; first: 
       {count > 1 && (
         <div className="lightbox-steps">
           <IconButton
+            data-testid="lightbox-previous"
             icon="back"
             label="Photo before"
             aria-disabled={index === 0}
@@ -99,6 +102,7 @@ function Strip({ photos, farm, first }: { photos: Photo[]; farm: string; first: 
             {index + 1} of {count}
           </p>
           <IconButton
+            data-testid="lightbox-next"
             icon="next"
             label="Next photo"
             aria-disabled={index === count - 1}
@@ -136,6 +140,7 @@ export function GalleryProvider({ photos, farm, children }: Omit<Shown, 'open'> 
       {children}
       {isOpen && (
         <dialog
+          data-testid="lightbox"
           ref={dialog}
           aria-label={`Photos of ${farm}`}
           className="lightbox"

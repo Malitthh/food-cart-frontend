@@ -22,8 +22,8 @@ type RowProps = Pick<Props, 'role' | 'onFollow'> & { item: Item; onClear: () => 
 function Row({ item, role, onFollow, onClear }: RowProps) {
   const { icon, title, href } = wordsOf(item, role);
   return (
-    <li className="flex items-start">
-      <Link href={href} onClick={onFollow} className="news-row state">
+    <li data-testid="news-item" data-id={item.id} className="news-item flex items-start">
+      <Link data-testid="news-link" href={href} onClick={onFollow} className="news-row state">
         <span className={cx('news-icon', !item.read && 'is-new')}>
           <Icon name={icon} size={20} />
         </span>
@@ -36,6 +36,7 @@ function Row({ item, role, onFollow, onClear }: RowProps) {
         </span>
       </Link>
       <button
+        data-testid="news-clear"
         type="button"
         aria-label={`Clear: ${title}`}
         onClick={onClear}
@@ -59,11 +60,24 @@ export function NewsPanel({ items, role, isOpen, onFollow, onClear }: Props) {
     );
   };
   return (
-    <section ref={panel} id="news" aria-label="News" tabIndex={-1} hidden={!isOpen} className="news-panel">
+    <section
+      data-testid="news-panel"
+      ref={panel}
+      id="news"
+      aria-label="News"
+      tabIndex={-1}
+      hidden={!isOpen}
+      className="news-panel"
+    >
       <div className="news-head">
         <h2 className="text-heading">News</h2>
         {items.length > 0 && (
-          <button type="button" onClick={() => clear(items, true)} className="news-clear state">
+          <button
+            data-testid="news-clear-all"
+            type="button"
+            onClick={() => clear(items, true)}
+            className="news-clear state"
+          >
             Clear all
           </button>
         )}
@@ -71,7 +85,7 @@ export function NewsPanel({ items, role, isOpen, onFollow, onClear }: Props) {
       {items.length === 0 ? (
         <p className="px-3 pb-3 text-ink-soft">Nothing new. We tell you here when something happens.</p>
       ) : (
-        <ul>
+        <ul data-testid="news-list">
           {items.map((item) => (
             <Row
               key={item.id}

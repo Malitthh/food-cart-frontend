@@ -27,7 +27,7 @@ export function RingChart({ title, heading, parts, unit, empty }: Props) {
   const part = active === undefined ? undefined : parts[active];
 
   return (
-    <section aria-label={title} className="ring-card">
+    <section data-testid="ring-chart" aria-label={title} className="ring-card">
       <h2 className="text-heading">{title}</h2>
       {total === 0 ? (
         <p className="mt-2 text-ink-soft">{empty}</p>
@@ -60,7 +60,7 @@ export function RingChart({ title, heading, parts, unit, empty }: Props) {
               {active !== undefined && <span>{textOf(active)}</span>}
             </p>
           </div>
-          <table className="ring-table">
+          <table data-testid="ring-table" className="ring-table">
             <thead className="sr-only">
               <tr>
                 <th scope="col">{heading}</th>
@@ -71,12 +71,14 @@ export function RingChart({ title, heading, parts, unit, empty }: Props) {
             <tbody>
               {parts.map(({ name, cents }, index) => (
                 <tr
+                  data-testid="ring-row"
                   key={name}
                   className={active === index ? 'is-active' : undefined}
                   onPointerEnter={() => setActive(index)}
                 >
                   <th scope="row">
                     <button
+                      data-testid="ring-part-button"
                       type="button"
                       onFocus={() => setActive(index)}
                       onBlur={() => setActive(undefined)}

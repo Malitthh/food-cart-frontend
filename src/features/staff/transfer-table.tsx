@@ -15,7 +15,7 @@ const SHOWN = 2;
 /** When fewer arrived than were sent, the line says both numbers. A long load is folded after the first lines. */
 function Goods({ items }: { items: Transfer['items'] }) {
   const lines = items.map(({ productId, name, unit, quantity, received }) => (
-    <li key={productId}>
+    <li data-testid="transfer-product" data-id={productId} key={productId}>
       <strong>{received ?? quantity}</strong>
       {received !== null && received < quantity && ` of ${quantity}`} × {name},{' '}
       {unit.replaceAll(' ', '\u00a0')}
@@ -27,8 +27,10 @@ function Goods({ items }: { items: Transfer['items'] }) {
     <div className="text-[0.9375rem] tabular-nums">
       <ul>{lines.slice(0, cut)}</ul>
       {cut < items.length && (
-        <details>
-          <summary className="font-semibold text-primary">and {items.length - cut} more</summary>
+        <details data-testid="transfer-more">
+          <summary data-testid="transfer-more-toggle" className="font-semibold text-primary">
+            and {items.length - cut} more
+          </summary>
           <ul>{lines.slice(cut)}</ul>
         </details>
       )}
@@ -39,7 +41,7 @@ function Goods({ items }: { items: Transfer['items'] }) {
 /** Goods on the move, from a farm or from another store. */
 export function TransferTable({ transfers, caption, now, actions }: Props) {
   return (
-    <table className="stack-table">
+    <table id="transfer-table" data-testid="transfer-table" className="stack-table">
       <caption className="sr-only">{caption}</caption>
       <thead>
         <tr>
@@ -56,7 +58,13 @@ export function TransferTable({ transfers, caption, now, actions }: Props) {
       </thead>
       <tbody>
         {transfers.map((transfer) => (
-          <tr key={transfer.id}>
+          <tr
+            data-testid="transfer-row"
+            data-id={transfer.id}
+            data-status={transfer.status}
+            className="transfer-row"
+            key={transfer.id}
+          >
             <th scope="row" className="whitespace-nowrap tabular-nums">
               {transfer.number}
               <span className="under">{dayName(transfer.day, now)}</span>

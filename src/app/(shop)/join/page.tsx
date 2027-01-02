@@ -41,11 +41,13 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
   if (visitor.approved)
     return (
       <div className="wrap [--measure:46rem] pt-10">
-        <h1 className="text-title">My documents</h1>
+        <h1 id="page-title" data-testid="page-title" className="text-title">
+          My documents
+        </h1>
         <p className="mt-2 mb-6 text-ink-soft">
           When one runs out, send the new one here. Your account stays open while we read it.
         </p>
-        <ButtonLink href={AFTER_YES[role].href} look="soft" className="mb-8">
+        <ButtonLink data-testid="join-continue" href={AFTER_YES[role].href} look="soft" className="mb-8">
           {AFTER_YES[role].link}
         </ButtonLink>
         {message && <Notice className="mb-6">{message}</Notice>}
@@ -56,7 +58,9 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
   if (status === 'sent')
     return (
       <div className="wrap [--measure:46rem] pt-10">
-        <h1 className="mb-6 text-title">Thank you, {visitor.name.split(' ')[0]}</h1>
+        <h1 id="page-title" data-testid="page-title" className="mb-6 text-title">
+          Thank you, {visitor.name.split(' ')[0]}
+        </h1>
         <Waiting application={application} />
       </div>
     );
@@ -69,7 +73,9 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
   return (
     <div className="wrap [--measure:46rem] pt-10">
       <Steps now={step} upTo={upTo} done={done} />
-      <h1 className="mb-6 text-title">{TITLES[step] || DETAILS_TITLES[role]}</h1>
+      <h1 id="page-title" data-testid="page-title" className="mb-6 text-title">
+        {TITLES[step] || DETAILS_TITLES[role]}
+      </h1>
       {status === 'returned' && message && (
         <Notice className="mb-6">
           <p className="font-semibold">We read your application and need something from you:</p>

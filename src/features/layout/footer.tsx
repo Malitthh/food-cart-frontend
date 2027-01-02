@@ -16,13 +16,13 @@ const LINKS: [string, string][] = [
 export async function Footer() {
   const prices = await (await getApi()).prices().catch(() => null);
   return (
-    <footer className="mt-24 border-t border-line bg-surface-low">
+    <footer data-testid="site-footer" id="site-footer" className="mt-24 border-t border-line bg-surface-low">
       <div className="wrap footer">
-        <nav aria-label="About the shop">
+        <nav data-testid="footer-nav" aria-label="About the shop">
           <ul>
             {LINKS.map(([href, label]) => (
-              <li key={href}>
-                <Link href={href} className="footer-link">
+              <li data-testid="footer-item" key={href}>
+                <Link data-testid="footer-link" data-id={href} href={href} className="footer-link">
                   {label}
                 </Link>
               </li>

@@ -8,6 +8,7 @@ import { AddressFields } from '@/features/checkout/address-fields';
 import { addressForm, PASSWORD_HINT, PHONE_HINT, passwordForm, profileForm } from '@/lib/forms';
 import { LENGTHS } from '@/lib/limits';
 import { Field, PasswordField } from '@/ui/field';
+import { NamedForm } from '@/ui/named-form';
 import { Notice } from '@/ui/notice';
 import { SubmitButton } from '@/ui/submit-button';
 import { useToast } from '@/ui/toast';
@@ -22,7 +23,7 @@ export function ProfileForm({ user }: { user: Pick<User, 'name' | 'phone' | 'ema
     router.refresh();
   });
   return (
-    <form {...form} className="flex flex-1 flex-col gap-5">
+    <NamedForm name="profile" {...form} className="flex flex-1 flex-col gap-5">
       {problem && <Notice>{problem}</Notice>}
       <Field
         name="name"
@@ -46,7 +47,7 @@ export function ProfileForm({ user }: { user: Pick<User, 'name' | 'phone' | 'ema
       <SubmitButton busy={isBusy} className="mt-auto w-fit">
         Save profile
       </SubmitButton>
-    </form>
+    </NamedForm>
   );
 }
 
@@ -59,13 +60,13 @@ export function AddressForm({ user }: { user: Pick<User, 'name' | 'phone' | 'add
     router.refresh();
   });
   return (
-    <form {...form} id="address" className="grid content-start gap-5 scroll-mt-40">
+    <NamedForm name="address" {...form} className="grid content-start gap-5 scroll-mt-40">
       {problem && <Notice>{problem}</Notice>}
       <AddressFields customer={user} errors={errors} />
       <SubmitButton busy={isBusy} className="w-fit">
         Save address
       </SubmitButton>
-    </form>
+    </NamedForm>
   );
 }
 
@@ -79,7 +80,7 @@ export function PasswordForm() {
   });
   return (
     <div ref={box} className="flex flex-1 flex-col">
-      <form {...form} className="flex flex-1 flex-col gap-5">
+      <NamedForm name="password" {...form} className="flex flex-1 flex-col gap-5">
         {problem && <Notice>{problem}</Notice>}
         <PasswordField
           name="current"
@@ -97,7 +98,7 @@ export function PasswordForm() {
         <SubmitButton busy={isBusy} className="mt-auto w-fit">
           Change password
         </SubmitButton>
-      </form>
+      </NamedForm>
     </div>
   );
 }

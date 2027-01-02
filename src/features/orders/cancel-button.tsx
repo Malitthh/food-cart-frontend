@@ -8,6 +8,7 @@ export function CancelOrder({ id, number }: { id: string; number: string }) {
   const { run, isBusy } = useAction();
   return (
     <Confirm
+      testId="cancel-order"
       button="Cancel this order"
       title={`Cancel order ${number}?`}
       yes="Yes, cancel it"

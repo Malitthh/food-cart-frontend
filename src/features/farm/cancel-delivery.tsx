@@ -11,6 +11,7 @@ export function CancelDelivery({ transfer: { id, number, status } }: { transfer:
   if (status !== 'on-the-way') return null;
   return (
     <Confirm
+      testId="cancel-delivery"
       button="Cancel"
       label={`Cancel ${number}`}
       title={`Cancel ${number}?`}

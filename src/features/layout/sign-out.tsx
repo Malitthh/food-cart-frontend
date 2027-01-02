@@ -17,7 +17,7 @@ export function SignOutButton({ className }: { className?: string }) {
     }
   };
   return (
-    <button type="button" onClick={signOut} className={className}>
+    <button data-testid="sign-out" type="button" onClick={signOut} className={className}>
       <Icon name="signout" />
       Sign out
     </button>

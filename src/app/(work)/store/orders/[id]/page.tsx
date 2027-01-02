@@ -18,6 +18,7 @@ export default async function StaffOrderPage({ params }: { params: Promise<{ id:
     <>
       <p>
         <Link
+          data-testid="back-link"
           href={`/store/orders?status=${order.status}`}
           className="font-semibold text-primary hover:underline"
         >
@@ -25,7 +26,9 @@ export default async function StaffOrderPage({ params }: { params: Promise<{ id:
         </Link>
       </p>
       <div className="mt-2 mb-7 flex flex-wrap items-center gap-x-4 gap-y-3">
-        <h1 className="text-title">Order {order.number}</h1>
+        <h1 id="page-title" data-testid="page-title" className="text-title">
+          Order {order.number}
+        </h1>
         <OrderTag status={order.status} />
         <div className="ml-auto flex flex-wrap gap-3">
           <StaffCancel order={order} />
@@ -33,13 +36,15 @@ export default async function StaffOrderPage({ params }: { params: Promise<{ id:
         </div>
       </div>
       <Bill order={order} now={new Date()} />
-      <section aria-labelledby="history" className="mt-12 max-w-2xl">
+      <section data-testid="history-section" aria-labelledby="history" className="mt-12 max-w-2xl">
         <h2 id="history" className="mb-2 text-heading">
           What happened
         </h2>
-        <ol className="divide-y divide-line">
+        <ol data-testid="order-history" className="divide-y divide-line">
           {order.history.map(({ status, at, by }) => (
             <li
+              data-testid="order-history-entry"
+              data-status={status}
               key={`${status}-${at}`}
               className="grid grid-cols-[8rem_1fr] gap-x-4 py-2.5 sm:grid-cols-[8rem_10rem_1fr]"
             >

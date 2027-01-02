@@ -18,7 +18,12 @@ export function ProductTile({ product, buyer, place, eager, isTwin }: Props) {
   const { id, name, unit, priceCents, bulk, stock, image, photoId, category, farm, rating, nutrition } =
     product;
   return (
-    <article data-product className="group @container relative flex h-full flex-col">
+    <article
+      data-testid="product-card"
+      data-id={id}
+      data-product
+      className="product-card group @container relative flex h-full flex-col"
+    >
       <div className="overflow-hidden rounded-lg bg-tile">
         <SharedPhoto
           id={id}
@@ -32,14 +37,16 @@ export function ProductTile({ product, buyer, place, eager, isTwin }: Props) {
         />
       </div>
       <h3 className="mt-3 font-text text-base leading-snug font-semibold">
-        <Link href={`/products/${id}`} className="cover-link">
+        <Link data-testid="product-link" href={`/products/${id}`} className="cover-link">
           {name}
         </Link>
       </h3>
-      <p className="text-[0.875rem] text-ink-soft tabular-nums">
+      <p data-testid="product-unit" className="text-[0.875rem] text-ink-soft tabular-nums">
         {[unit, unitPrice(unit, priceCents)].filter(Boolean).join(', ')}
       </p>
-      <p className="easy-hide truncate text-[0.875rem] text-ink-soft">{farm.name}</p>
+      <p data-testid="product-farm" className="easy-hide truncate text-[0.875rem] text-ink-soft">
+        {farm.name}
+      </p>
       {nutrition?.kcal != null && (
         <p className="easy-hide text-[0.875rem] text-ink-soft tabular-nums">
           {kcalText(nutrition.kcal)} per {nutrition.per}
@@ -59,7 +66,9 @@ export function ProductTile({ product, buyer, place, eager, isTwin }: Props) {
         </p>
       )}
       <div className="tile-price">
-        <p className="text-lg leading-tight font-bold tabular-nums">{formatMoney(priceCents)}</p>
+        <p data-testid="product-price" className="text-lg leading-tight font-bold tabular-nums">
+          {formatMoney(priceCents)}
+        </p>
         {buyer && <AddToBasket product={product} className="z-10" />}
       </div>
       {buyer && <Heart product={product} className="easy-hide absolute top-0.5 right-0.5 z-10" />}

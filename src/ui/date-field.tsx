@@ -1,12 +1,12 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { readDay } from '@/lib/calendar';
 import { formatDate } from '@/lib/dates';
 import { IconButton } from './button';
 import { DayPanel } from './day-panel';
-import { describe, Frame, type Texts } from './field';
+import { describe, Frame, type Texts, useBase } from './field';
 import { useDismiss } from './use-dismiss';
 import { useReady } from './use-ready';
 
@@ -24,8 +24,8 @@ type Props = Texts & {
  * A day of a form. It can be typed, "2 Dec 2026" or "2/12/2026", or chosen from a small calendar.
  * Before the scripts run it is the date field of the browser.
  */
-export function DateField({ name, label, hint, error, value, today, min, max, onDay }: Props) {
-  const base = { id: useId(), name, label, hint, error };
+export function DateField({ name, label, hint, error, testId, value, today, min, max, onDay }: Props) {
+  const base = useBase({ name, label, hint, error, testId });
   const [text, setText] = useState(value && formatDate(value));
   const [isOpen, setOpen] = useState(false);
   const isReady = useReady();
@@ -70,6 +70,7 @@ export function DateField({ name, label, hint, error, value, today, min, max, on
         <IconButton
           icon="calendar"
           label="Choose a day"
+          data-testid={`${base.testId}-open`}
           aria-expanded={isOpen}
           aria-controls={`${base.id}-days`}
           onClick={() => setOpen(!isOpen)}
@@ -78,6 +79,7 @@ export function DateField({ name, label, hint, error, value, today, min, max, on
         {isOpen && (
           <DayPanel
             id={`${base.id}-days`}
+            testId={`${base.testId}-calendar`}
             label={label}
             chosen={day ?? undefined}
             today={today}

@@ -16,8 +16,9 @@ const SHOWN = 4;
 /** All stores, or all drivers: the average, and below it each one. The most unhappy buyers lately come first. */
 export function RatedPeople({ title, summary, people, chosen, hrefOf }: Props) {
   const line = (person: RatedPerson) => (
-    <li key={person.id}>
+    <li data-testid="rated-person" data-id={person.id} key={person.id}>
       <Link
+        data-testid="rated-person-link"
         href={hrefOf(person)}
         aria-current={person.id === chosen ? 'true' : undefined}
         className="rated-line state"
@@ -35,7 +36,7 @@ export function RatedPeople({ title, summary, people, chosen, hrefOf }: Props) {
   );
   const [first, rest] = [people.slice(0, SHOWN), people.slice(SHOWN)];
   return (
-    <section aria-label={title} className="rated-card">
+    <section data-testid="rated-people" aria-label={title} className="rated-card">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-heading">{title}</h2>
         <p className="text-ink-soft tabular-nums">
@@ -45,8 +46,8 @@ export function RatedPeople({ title, summary, people, chosen, hrefOf }: Props) {
       </div>
       <ul className="mt-2">{first.map(line)}</ul>
       {rest.length > 0 && (
-        <details open={rest.some(({ id }) => id === chosen)} className="rated-more">
-          <summary>{rest.length} more</summary>
+        <details data-testid="rated-more" open={rest.some(({ id }) => id === chosen)} className="rated-more">
+          <summary data-testid="rated-more-toggle">{rest.length} more</summary>
           <ul>{rest.map(line)}</ul>
         </details>
       )}

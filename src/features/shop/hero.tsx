@@ -9,13 +9,13 @@ import vegetables from '../../../public/photos/vegetables.webp';
 export async function Hero() {
   const prices = await (await getApi()).prices().catch(() => null);
   return (
-    <section className="on-photo relative isolate bg-[#091926] text-white">
+    <section data-testid="hero" className="on-photo relative isolate bg-[#091926] text-white">
       <div className="hero-photo absolute inset-0 -z-10">
         <Image src={vegetables} alt="" fill preload sizes="100vw" className="object-cover object-[62%_62%]" />
       </div>
       <div aria-hidden="true" className="hero-shade absolute inset-0 -z-10" />
       <div className="wrap flex min-h-105 flex-col items-start justify-end py-6 md:min-h-110 md:justify-center">
-        <h1 className="text-display">
+        <h1 id="page-title" data-testid="page-title" className="text-display">
           Fresh food,
           <br />
           brought to
@@ -28,10 +28,10 @@ export async function Hero() {
         </p>
         <NextDelivery className="mt-2 font-semibold min-[100rem]:hidden" />
         <div className="hero-actions">
-          <ButtonLink href="/products" look="accent" iconAfter="arrow">
+          <ButtonLink data-testid="start-shopping" href="/products" look="accent" iconAfter="arrow">
             Start shopping
           </ButtonLink>
-          <ButtonLink href="/menus" look="photo" icon="pot">
+          <ButtonLink data-testid="to-menus" href="/menus" look="photo" icon="pot">
             Plan a menu
           </ButtonLink>
         </div>

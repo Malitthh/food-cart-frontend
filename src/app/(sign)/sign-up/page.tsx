@@ -11,7 +11,9 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
   const as = oneOf(SIGN_UP_AS, params.as) ?? 'customer';
   return (
     <>
-      <h1 className="mb-8 text-title">Create your account</h1>
+      <h1 id="page-title" data-testid="page-title" className="mb-8 text-title">
+        Create your account
+      </h1>
       <SignUpForm next={next} as={as} />
     </>
   );

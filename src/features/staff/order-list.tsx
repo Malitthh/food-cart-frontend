@@ -27,6 +27,7 @@ function NextStep({ order, now }: { order: Order; now: Date }) {
   const { day, window } = order.delivery;
   return (
     <ButtonLink
+      data-testid="order-plan-run"
       href={`/store/runs/new${toQuery({ warehouseId: order.warehouse.id, day, window })}`}
       small
       aria-label={`Plan a run, order ${order.number}`}
@@ -44,11 +45,11 @@ function OrderRow({ order, now, withWarehouse, isOpen }: Shown & { order: Order 
   const more = items.length - GOODS_SHOWN;
   const isLate = status === 'pending' && hoursSince(createdAt, now) >= TOO_LONG_H;
   return (
-    <li className="work-row state">
+    <li data-testid="order-row" data-id={order.id} data-status={status} className="order-row work-row state">
       <div className="min-w-0">
         <div className="flex items-baseline gap-x-3">
           <h3 className="min-w-0 font-text text-base font-bold">
-            <Link href={`/store/orders/${order.id}`} className="cover-link">
+            <Link data-testid="order-link" href={`/store/orders/${order.id}`} className="cover-link">
               {business?.name ?? address.name}
             </Link>
           </h3>
@@ -64,7 +65,9 @@ function OrderRow({ order, now, withWarehouse, isOpen }: Shown & { order: Order 
             {address.city}
             {withWarehouse && `, from ${order.warehouse.name}`}
           </span>{' '}
-          <span className="tabular-nums">{number}</span>
+          <span data-testid="order-number" className="tabular-nums">
+            {number}
+          </span>
         </p>
       </div>
       <p className="line-clamp-2 text-[0.9375rem] tabular-nums">
@@ -74,7 +77,9 @@ function OrderRow({ order, now, withWarehouse, isOpen }: Shown & { order: Order 
           .join(', ')}
         {more > 0 && ` and ${more} more`}
       </p>
-      <p className="work-row-sum">{formatMoney(order.totalCents)}</p>
+      <p data-testid="order-total" className="work-row-sum">
+        {formatMoney(order.totalCents)}
+      </p>
       {isOpen && (
         <div className="work-row-step">
           <NextStep order={order} now={now} />
@@ -97,7 +102,7 @@ function byTime(orders: Order[], now: Date) {
 /** Open orders are all on one page, so their number is true. Old ones come page by page. */
 export function OrderList({ orders, ...shown }: Shown & { orders: Order[] }) {
   return byTime(orders, shown.now).map(([time, group]) => (
-    <section key={time} aria-label={time} className="work-group">
+    <section data-testid="order-group" key={time} aria-label={time} className="work-group">
       <h2 className="text-lg">
         {time}
         {shown.isOpen && (
@@ -106,7 +111,7 @@ export function OrderList({ orders, ...shown }: Shown & { orders: Order[] }) {
           </span>
         )}
       </h2>
-      <ul className={shown.isOpen ? 'work-rows' : 'work-rows without-steps'}>
+      <ul data-testid="order-list" className={shown.isOpen ? 'work-rows' : 'work-rows without-steps'}>
         {group.map((order) => (
           <OrderRow key={order.id} order={order} {...shown} />
         ))}

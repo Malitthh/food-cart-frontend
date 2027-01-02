@@ -31,7 +31,7 @@ export function BasketIcon({ count }: { count: number }) {
     <span className="relative">
       <Icon name="basket" size={24} />
       {count > 0 && (
-        <span ref={badge} className="basket-count">
+        <span data-testid="basket-count" ref={badge} className="basket-count">
           {count > MOST_SHOWN ? `${MOST_SHOWN}+` : count}
         </span>
       )}

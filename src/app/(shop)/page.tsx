@@ -25,7 +25,7 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
-      <section aria-labelledby="popular" className="wrap pt-6">
+      <section data-testid="popular-section" aria-labelledby="popular" className="wrap pt-6">
         <h2 id="popular" className="mb-4 text-title">
           Most popular
         </h2>
@@ -36,29 +36,29 @@ export default async function HomePage() {
           isFirst
         />
         <p className="mt-10">
-          <ButtonLink href="/products" look="line">
+          <ButtonLink data-testid="all-products" href="/products" look="line">
             See all {total} products
           </ButtonLink>
         </p>
       </section>
-      <section aria-labelledby="dinner" className="wrap pt-16">
+      <section data-testid="dinner-section" aria-labelledby="dinner" className="wrap pt-16">
         <h2 id="dinner" className="text-title">
           Nothing planned for dinner?
         </h2>
         <p className="mt-1 mb-5 max-w-prose text-lg text-ink-soft">
           Choose a dish and say who eats. We put the right food in your basket.
         </p>
-        <ul className="grid gap-x-5 gap-y-9 min-[26rem]:grid-cols-2 lg:grid-cols-4">
+        <ul data-testid="dinner-list" className="grid gap-x-5 gap-y-9 min-[26rem]:grid-cols-2 lg:grid-cols-4">
           {photosFirst(dishes)
             .slice(0, DISHES)
             .map((dish) => (
-              <li key={dish.id}>
+              <li data-testid="dinner-item" data-id={dish.id} key={dish.id}>
                 <DishCard dish={dish} />
               </li>
             ))}
         </ul>
         <p className="mt-10">
-          <ButtonLink href="/menus" look="line" icon="pot">
+          <ButtonLink data-testid="to-menus" href="/menus" look="line" icon="pot">
             Plan a menu
           </ButtonLink>
         </p>

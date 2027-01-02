@@ -14,6 +14,7 @@ function BasketPlace({ isActive }: { isActive: boolean }) {
   const { count, spoken } = useBasketWords();
   return (
     <Link
+      data-testid="bottom-bar-basket"
       href={BASKET.href}
       aria-label={spoken}
       aria-current={isActive ? 'page' : undefined}
@@ -29,6 +30,7 @@ function BasketPlace({ isActive }: { isActive: boolean }) {
 function SearchPlace() {
   return (
     <button
+      data-testid="bottom-bar-search"
       type="button"
       className={barPlace(false)}
       onClick={() => document.getElementById(SEARCH_FIELD)?.focus({ preventScroll: true })}

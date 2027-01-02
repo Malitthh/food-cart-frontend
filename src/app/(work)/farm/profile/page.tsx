@@ -30,11 +30,11 @@ export default async function FarmProfilePage() {
   return (
     <>
       <PageHead title="My farm">
-        <ButtonLink look="line" icon="store" href={`/farms/${farm.id}`}>
+        <ButtonLink data-testid="see-farm-page" look="line" icon="store" href={`/farms/${farm.id}`}>
           See it as customers do
         </ButtonLink>
       </PageHead>
-      <section aria-labelledby="photos">
+      <section data-testid="photos-section" aria-labelledby="photos">
         <h2 id="photos" className="text-heading">
           Photos
         </h2>
@@ -44,7 +44,7 @@ export default async function FarmProfilePage() {
         </p>
         <PhotoBoard first={photos} />
       </section>
-      <section aria-labelledby="words" className="mt-12">
+      <section data-testid="words-section" aria-labelledby="words" className="mt-12">
         <h2 id="words" className="mb-4 text-heading">
           About your farm
         </h2>

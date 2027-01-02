@@ -7,7 +7,13 @@ import { SendApplication } from './send';
 import { DETAILS_TITLES, PAPER_NAMES } from './words';
 
 const Edit = ({ step, label }: { step: 1 | 2; label: string }) => (
-  <Link href={`/join?step=${step}`} aria-label={label} className="font-semibold text-primary underline">
+  <Link
+    data-testid="join-change"
+    data-id={step}
+    href={`/join?step=${step}`}
+    aria-label={label}
+    className="font-semibold text-primary underline"
+  >
     Change
   </Link>
 );
@@ -18,25 +24,25 @@ export function Check({ application }: { application: Application }) {
   const isReady = details !== null && Object.keys(problems).length === 0;
   return (
     <div className="grid gap-8">
-      <section>
+      <section data-testid="join-check-details">
         <div className="mb-3 flex items-baseline justify-between gap-4">
           <h2 className="text-heading">{DETAILS_TITLES[role]}</h2>
           <Edit step={1} label="Change the details" />
         </div>
         {details && <DetailsList role={role} details={details} />}
       </section>
-      <section>
+      <section data-testid="join-check-papers">
         <div className="mb-3 flex items-baseline justify-between gap-4">
           <h2 className="text-heading">Your documents</h2>
           <Edit step={2} label="Change the documents" />
         </div>
-        <ul className="grid gap-3">
+        <ul data-testid="join-paper-list" className="grid gap-3">
           {wanted.map(({ kind, needed }) => {
             const own = documents.find((paper) => paper.kind === kind);
             const problem = problems[kind];
             if (!own && !needed) return null;
             return (
-              <li key={kind} className="flex items-start gap-2.5">
+              <li data-testid="join-paper" data-id={kind} key={kind} className="flex items-start gap-2.5">
                 <span className={problem ? 'text-error' : 'text-leaf'}>
                   <Icon name={problem ? 'warning' : 'check'} />
                 </span>

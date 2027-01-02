@@ -32,8 +32,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toast && (
           <p
             key={toast.id}
+            data-testid="toast"
+            data-kind={toast.bad ? 'bad' : 'good'}
             className={cx(
-              'flex items-center gap-2.5 rounded-md px-4 py-3 font-medium shadow-floating',
+              'toast flex items-center gap-2.5 rounded-md px-4 py-3 font-medium shadow-floating',
               toast.bad ? 'bg-error text-on-error' : 'bg-inverse text-on-inverse',
             )}
           >

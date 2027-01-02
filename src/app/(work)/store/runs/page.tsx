@@ -32,16 +32,18 @@ export default async function RunsPage({ searchParams }: { searchParams: Promise
   return (
     <>
       <PageHead title="Runs">
-        <ButtonLink href={`/store/runs/new${toQuery({ warehouseId })}`} icon="add">
+        <ButtonLink data-testid="plan-run" href={`/store/runs/new${toQuery({ warehouseId })}`} icon="add">
           Plan a run
         </ButtonLink>
       </PageHead>
       <ListFilters>
         <Tabs
+          testId="run-tabs"
           label="State"
           entries={[
-            { label: 'All', href: hrefOf({ status: undefined }), isActive: !status },
+            { key: 'all', label: 'All', href: hrefOf({ status: undefined }), isActive: !status },
             ...RUN_STATUSES.map((entry) => ({
+              key: entry,
               label: RUN_NAMES[entry],
               href: hrefOf({ status: entry }),
               isActive: status === entry,

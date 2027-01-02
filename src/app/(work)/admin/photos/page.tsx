@@ -30,6 +30,7 @@ function ForProduct({ product }: { product: NonNullable<StaffPhoto['product']> }
     <p>
       This product waits too.{' '}
       <Link
+        data-testid="photo-compare"
         href={`/admin/products${toQuery({ q: product.name })}`}
         className="font-semibold text-primary hover:underline"
       >
@@ -57,8 +58,10 @@ export default async function StaffPhotosPage({ searchParams }: { searchParams: 
       <PageHead title="Photos" />
       <ListFilters>
         <Tabs
+          testId="photo-tabs"
           label="State"
           entries={VIEWS.map((entry) => ({
+            key: entry,
             label: VIEW[entry].label,
             count: entry === 'waiting' ? waiting.total : undefined,
             href: hrefOf(entry),
@@ -71,9 +74,14 @@ export default async function StaffPhotosPage({ searchParams }: { searchParams: 
           {VIEW[view].empty}
         </Empty>
       ) : (
-        <ul className="photo-reviews">
+        <ul data-testid="photo-list" className="photo-reviews">
           {photos.data.map((photo, index) => (
-            <li key={photo.id} className="photo-review">
+            <li
+              data-testid="photo-item"
+              data-id={photo.id}
+              key={photo.id}
+              className="photo-item photo-review"
+            >
               <ReviewedPhoto photo={photo} now={inShop.get(photo.product?.id ?? '')} eager={index === 0} />
               <div className="flex flex-col items-start gap-1">
                 <h2 className="text-lg font-semibold">
@@ -81,6 +89,7 @@ export default async function StaffPhotosPage({ searchParams }: { searchParams: 
                 </h2>
                 <p>
                   <Link
+                    data-testid="photo-farm"
                     href={`/farms/${photo.farm.id}`}
                     className="font-semibold text-primary hover:underline"
                   >

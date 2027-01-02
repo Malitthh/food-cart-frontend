@@ -14,6 +14,7 @@ export function AcceptOrder({ order: { id, number, status }, small }: Props) {
   if (status !== 'pending') return null;
   return (
     <Button
+      data-testid="accept-order"
       small={small}
       busy={isBusy}
       aria-label={`Accept order ${number}`}
@@ -29,6 +30,7 @@ export function StaffCancel({ order }: Props) {
   if (order.status !== 'pending' && order.status !== 'processing') return null;
   return (
     <Confirm
+      testId="cancel-order"
       button="Cancel order"
       title={`Cancel order ${order.number}?`}
       yes="Yes, cancel it"

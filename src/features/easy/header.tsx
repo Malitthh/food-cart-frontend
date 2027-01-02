@@ -18,9 +18,9 @@ const LINKS: { href: string; label: string; icon: IconName }[] = [
 /** Every sign has a word beside it, nothing folds away, and the way back to the normal view is always there. */
 export function EasyHeader({ visitor, shelf }: { visitor: User | null; shelf?: string | undefined }) {
   return (
-    <header className="easy-head">
+    <header data-testid="site-header" id="site-header" className="easy-head">
       <div className="wrap easy-row">
-        <Link href="/" aria-label={`${BRAND}, start`} className="rounded-sm">
+        <Link data-testid="logo-link" href="/" aria-label={`${BRAND}, start`} className="rounded-sm">
           <Logo className="h-11 w-auto" />
         </Link>
         <div className="easy-tools">
@@ -28,7 +28,7 @@ export function EasyHeader({ visitor, shelf }: { visitor: User | null; shelf?: s
           {visitor ? (
             <AccountMenu user={{ name: visitor.name, role: visitor.role, approved: visitor.approved }} />
           ) : (
-            <Link href="/sign-in" className="head-link state">
+            <Link data-testid="sign-in-link" href="/sign-in" className="head-link state">
               <Icon name="person" />
               Sign in
             </Link>
@@ -36,11 +36,11 @@ export function EasyHeader({ visitor, shelf }: { visitor: User | null; shelf?: s
           <BasketButton always />
         </div>
       </div>
-      <nav aria-label="Shop" className="head-links">
+      <nav data-testid="shop-nav" aria-label="Shop" className="head-links">
         <ul className="wrap easy-links">
           {LINKS.map(({ href, label, icon }) => (
-            <li key={href}>
-              <Link href={href}>
+            <li data-testid="shop-nav-item" key={href}>
+              <Link data-testid="shop-nav-link" data-id={href} href={href}>
                 <Icon name={icon} />
                 {label}
               </Link>

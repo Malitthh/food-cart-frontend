@@ -3,6 +3,7 @@ import { cx } from '@/lib/cx';
 import { Icon, type IconName } from './icon';
 
 export type Task = {
+  key: string;
   icon: IconName;
   count: number;
   one: string;
@@ -16,10 +17,12 @@ export type Task = {
 /** What waits, as tiles of one size. Where nothing waits the tile stays, quietly, so each one keeps its place. */
 export const TaskTiles = ({ tasks }: { tasks: Task[] }) => (
   <ul className="task-tiles">
-    {tasks.map(({ icon, count, one, many, href, todo, isAlarm }) => (
-      <li key={many}>
+    {tasks.map(({ key, icon, count, one, many, href, todo, isAlarm }) => (
+      <li data-testid="task-item" key={key}>
         <Link
           href={href}
+          data-testid="task"
+          data-id={key}
           className={cx(
             'task-tile state',
             !todo && 'is-news',
@@ -28,7 +31,12 @@ export const TaskTiles = ({ tasks }: { tasks: Task[] }) => (
           )}
         >
           <span className="flex items-center justify-between">
-            <span className="font-head text-title leading-none font-bold tabular-nums">{count}</span>
+            <span
+              data-testid="task-count"
+              className="font-head text-title leading-none font-bold tabular-nums"
+            >
+              {count}
+            </span>
             <Icon name={icon} size={24} />
           </span>
           <span className="leading-snug">{count === 1 ? one : many}</span>

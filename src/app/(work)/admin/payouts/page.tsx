@@ -28,8 +28,9 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
       <PageHead title="Payouts" />
       <Figures
         figures={[
-          { name: 'All together', cents: sumOf(all), note: people(all.length) },
+          { key: 'all', name: 'All together', cents: sumOf(all), note: people(all.length) },
           ...groups.map(({ name, rows }) => ({
+            key: name,
             name: PAYEE_NAMES[name].many,
             cents: sumOf(rows),
             note: people(rows.length),
@@ -42,10 +43,12 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
       </p>
       <ListFilters>
         <Tabs
+          testId="payout-tabs"
           label="Who"
           entries={[
-            { label: 'Everybody', href: PATH, isActive: !kind },
+            { key: 'all', label: 'Everybody', href: PATH, isActive: !kind },
             ...groups.map(({ name, rows }) => ({
+              key: name,
               label: PAYEE_NAMES[name].many,
               count: rows.length,
               href: PATH + toQuery({ kind: name }),
@@ -59,7 +62,7 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
           The next amounts come with the next delivered orders.
         </Empty>
       ) : (
-        <table className="stack-table [--facts:3]">
+        <table id="payout-table" data-testid="payout-table" className="stack-table [--facts:3]">
           <caption className="sr-only">Who waits for money, the largest amount first</caption>
           <thead>
             <tr>
@@ -83,7 +86,12 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
           </thead>
           <tbody>
             {shown.map((payout) => (
-              <tr key={`${payout.payee.kind} ${payout.payee.id}`}>
+              <tr
+                data-testid="payout-row"
+                data-id={payout.payee.id}
+                className="payout-row"
+                key={`${payout.payee.kind} ${payout.payee.id}`}
+              >
                 <th scope="row">
                   {payout.payee.name}
                   <span className="under">{PAYEE_NAMES[payout.payee.kind].one}</span>
@@ -97,7 +105,9 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
                 <td data-label="Bonus" className={payout.bonusCents === 0 ? 'num text-ink-soft' : 'num'}>
                   {payout.bonusCents === 0 ? 'None' : formatMoney(payout.bonusCents)}
                 </td>
-                <td className="num at-end font-bold">{formatMoney(payout.payCents)}</td>
+                <td data-testid="payout-sum" className="num at-end font-bold">
+                  {formatMoney(payout.payCents)}
+                </td>
                 <td>
                   <div className="row-actions">
                     <RecordPayout payout={payout} />

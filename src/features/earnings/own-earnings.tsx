@@ -13,9 +13,19 @@ export function EarnedFigures({ money }: { money: Sums }) {
   return (
     <Figures
       figures={[
-        { name: 'Waits for you', cents: money.unpaidCents, note: 'We pay it with the next payout' },
-        { name: 'On its way', cents: money.comingCents, note: 'In orders that are not delivered yet' },
-        { name: 'Paid so far', cents: money.paidCents },
+        {
+          key: 'unpaid',
+          name: 'Waits for you',
+          cents: money.unpaidCents,
+          note: 'We pay it with the next payout',
+        },
+        {
+          key: 'coming',
+          name: 'On its way',
+          cents: money.comingCents,
+          note: 'In orders that are not delivered yet',
+        },
+        { key: 'paid', name: 'Paid so far', cents: money.paidCents },
       ]}
     />
   );
@@ -38,14 +48,14 @@ export function OwnEarnings({ earnings, rule, withBonus = false }: Props) {
       <EarnedFigures money={earnings} />
       <p className="mt-6 max-w-prose text-ink-soft">{rule}</p>
       <div className="mt-9 earning-lists">
-        <section aria-labelledby="sales">
+        <section data-testid="sales-section" aria-labelledby="sales">
           <h2 id="sales" className="mb-3 text-heading">
             Delivered orders
           </h2>
           {sales.length === 0 ? (
             <Empty icon="receipt" title="No order is delivered yet" />
           ) : (
-            <table className="stack-table">
+            <table id="sale-table" data-testid="sale-table" className="stack-table">
               <caption className="sr-only">Delivered orders, the newest first</caption>
               <thead>
                 <tr>
@@ -58,13 +68,20 @@ export function OwnEarnings({ earnings, rule, withBonus = false }: Props) {
               </thead>
               <tbody>
                 {sales.map((sale) => (
-                  <tr key={sale.orderNumber}>
+                  <tr
+                    data-testid="sale-row"
+                    data-id={sale.orderNumber}
+                    className="sale-row"
+                    key={sale.orderNumber}
+                  >
                     <th scope="row" className="whitespace-nowrap tabular-nums">
                       {sale.orderNumber}
                       <span className="under">{formatDay(sale.at)}</span>
                     </th>
                     <td className="whole-line">
-                      <Tag tone={sale.paid ? 'good' : 'waiting'}>{sale.paid ? 'Paid' : 'Not paid yet'}</Tag>
+                      <Tag tone={sale.paid ? 'good' : 'waiting'} status={sale.paid ? 'paid' : 'not-paid'}>
+                        {sale.paid ? 'Paid' : 'Not paid yet'}
+                      </Tag>
                     </td>
                     <td className="num at-end">{formatMoney(sale.cents)}</td>
                   </tr>
@@ -73,14 +90,14 @@ export function OwnEarnings({ earnings, rule, withBonus = false }: Props) {
             </table>
           )}
         </section>
-        <section aria-labelledby="payouts">
+        <section data-testid="payouts-section" aria-labelledby="payouts">
           <h2 id="payouts" className="mb-3 text-heading">
             Payouts
           </h2>
           {payouts.length === 0 ? (
             <p className="text-ink-soft">There was no payout yet.</p>
           ) : (
-            <table className="stack-table">
+            <table id="payout-table" data-testid="payout-table" className="stack-table">
               <caption className="sr-only">Payouts, the newest first</caption>
               <thead>
                 <tr>
@@ -100,7 +117,7 @@ export function OwnEarnings({ earnings, rule, withBonus = false }: Props) {
               </thead>
               <tbody>
                 {payouts.map((payout) => (
-                  <tr key={payout.id}>
+                  <tr data-testid="payout-row" data-id={payout.id} className="payout-row" key={payout.id}>
                     <th scope="row">{formatDay(payout.at)}</th>
                     <td data-label="Orders" className="num">
                       {payout.orders}

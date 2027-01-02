@@ -33,16 +33,18 @@ export default async function TransfersPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHead title="Transfers">
-        <ButtonLink href={`/store/stock${toQuery({ warehouseId })}`} look="line">
+        <ButtonLink data-testid="move-stock" href={`/store/stock${toQuery({ warehouseId })}`} look="line">
           Move stock
         </ButtonLink>
       </PageHead>
       <ListFilters>
         <Tabs
+          testId="transfer-tabs"
           label="State"
           entries={[
-            { label: 'All', href: hrefOf({ status: undefined }), isActive: !status },
+            { key: 'all', label: 'All', href: hrefOf({ status: undefined }), isActive: !status },
             ...TRANSFER_STATUSES.map((entry) => ({
+              key: entry,
               label: TRANSFER_NAMES[entry],
               href: hrefOf({ status: entry }),
               isActive: status === entry,

@@ -1,10 +1,11 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { api } from '@/api/browser';
 import type { Destination } from '@/api/endpoints';
 import type { Place } from '@/api/schemas';
 import { Field } from '@/ui/field';
+import { useNames } from '@/ui/named-form';
 import { useAnswers } from '@/ui/use-answers';
 import { useCombobox } from '@/ui/use-combobox';
 
@@ -26,8 +27,9 @@ export function PlaceField({ name, label, hint, error, value, onChoose }: Props)
   const [text, setText] = useState(value ? nameOf(value) : '');
   const isTyping = chosen === undefined || text !== nameOf(chosen);
   const places = useAnswers(isTyping ? text : '', api.places);
+  const { id, testId } = useNames(`${name}-list`);
   const list = useCombobox({
-    id: useId(),
+    id,
     size: places.length,
     enterTakesFirst: true,
     onChoose: (index) => {
@@ -60,9 +62,19 @@ export function PlaceField({ name, label, hint, error, value, onChoose }: Props)
       <span role="status" className="sr-only">
         {list.isOpen && `${places.length} ${places.length === 1 ? 'place' : 'places'}`}
       </span>
-      <div {...list.list} role="listbox" aria-label="Places" className="suggestions top-20 z-20 max-h-64">
+      <div
+        {...list.list}
+        data-testid={testId}
+        role="listbox"
+        aria-label="Places"
+        className="suggestions top-20 z-20 max-h-64"
+      >
         {places.map((place, index) => (
-          <div key={nameOf({ city: place.name, postalCode: place.postalCode })} {...list.option(index)}>
+          <div
+            key={nameOf({ city: place.name, postalCode: place.postalCode })}
+            data-testid="place-option"
+            {...list.option(index)}
+          >
             <span className="flex-1 font-semibold">{place.name}</span>
             <span className="tabular-nums">{place.postalCode}</span>
           </div>

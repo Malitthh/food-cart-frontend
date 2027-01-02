@@ -82,10 +82,14 @@ describe('R2 the times to choose from', () => {
 
 describe('R2 a button that is working cannot be pressed twice', () => {
   it('is disabled, says what it does, and has both texts in it so that its width stays', () => {
-    const { rerender } = render(<Button busyText="Placing your order…">Order for $13.90</Button>);
+    const { rerender } = render(
+      <Button data-testid="order" busyText="Placing your order…">
+        Order for $13.90
+      </Button>,
+    );
     expect(screen.getByRole('button')).toBeEnabled();
     rerender(
-      <Button busy busyText="Placing your order…">
+      <Button data-testid="order" busy busyText="Placing your order…">
         Order for $13.90
       </Button>,
     );

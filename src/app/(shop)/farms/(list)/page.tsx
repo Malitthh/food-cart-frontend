@@ -13,13 +13,15 @@ export default async function FarmsPage() {
   const farms = await (await getApi()).farms();
   return (
     <div className="wrap pt-10">
-      <h1 className="text-title">Our farms</h1>
+      <h1 id="page-title" data-testid="page-title" className="text-title">
+        Our farms
+      </h1>
       <p className="mt-2 max-w-prose text-lg text-ink-soft">
         They name the price and get all of it. Read who grew your food.
       </p>
-      <ul className="farm-cards mt-8">
+      <ul data-testid="farm-list" className="farm-cards mt-8">
         {farms.map(({ id, name, headline, town, products, cover }, index) => (
-          <li key={id} className="farm-card">
+          <li data-testid="farm-item" data-id={id} key={id} className="farm-card">
             {/* The name stands below it, so the picture stays silent. */}
             {cover ? (
               <StoredPhoto photo={cover} alt="" eager={index < FIRST_ROW} />
@@ -29,7 +31,7 @@ export default async function FarmsPage() {
               </span>
             )}
             <h2 className="mt-3 text-heading">
-              <Link href={`/farms/${id}`} className="cover-link">
+              <Link data-testid="farm-link" href={`/farms/${id}`} className="cover-link">
                 {name}
               </Link>
             </h2>
@@ -40,7 +42,7 @@ export default async function FarmsPage() {
           </li>
         ))}
       </ul>
-      <section aria-labelledby="where" className="mt-14">
+      <section data-testid="where-section" aria-labelledby="where" className="mt-14">
         <h2 id="where" className="mb-5 text-title">
           Where they are
         </h2>

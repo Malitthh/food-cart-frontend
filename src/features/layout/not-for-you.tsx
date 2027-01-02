@@ -12,7 +12,11 @@ export async function NotForYou() {
       icon="lock"
       as="h1"
       title="This page is not for your account"
-      action={<ButtonLink href={visitor ? homeOf(visitor) : '/'}>Go to your start page</ButtonLink>}
+      action={
+        <ButtonLink data-testid="to-start-page" href={visitor ? homeOf(visitor) : '/'}>
+          Go to your start page
+        </ButtonLink>
+      }
       className="py-24"
     >
       {visitor

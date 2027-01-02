@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useId, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { toQuery } from '@/api/client';
 import { formatDate } from '@/lib/dates';
 import { REPORT_DAYS } from '@/lib/limits';
@@ -22,7 +22,6 @@ type Props = Range & { path: string; today: string };
  */
 export function RangeFilter({ path, from, to, today }: Props) {
   const router = useRouter();
-  const id = useId();
   const [isOpen, setOpen] = useState(false);
   const [draft, setDraft] = useState<Range>({ from, to });
   const [needsEnd, setNeedsEnd] = useState(false);
@@ -33,10 +32,10 @@ export function RangeFilter({ path, from, to, today }: Props) {
 
   if (!isReady)
     return (
-      <form action={path} className="control-group">
+      <form data-testid="range-form" id="range-form" name="range" action={path} className="control-group">
         <DateBox name="from" label="From" value={from} />
         <DateBox name="to" label="To" value={to} />
-        <Button type="submit" look="line">
+        <Button data-testid="range-submit" type="submit" look="line">
           Show
         </Button>
       </form>
@@ -76,9 +75,11 @@ export function RangeFilter({ path, from, to, today }: Props) {
   return (
     <div ref={box} className="day-pick">
       <button
+        data-testid="range-button"
+        id="range"
         type="button"
         aria-expanded={isOpen}
-        aria-controls={id}
+        aria-controls="range-days"
         onClick={toggle}
         className="control range-open"
       >
@@ -88,7 +89,8 @@ export function RangeFilter({ path, from, to, today }: Props) {
       </button>
       {isOpen && (
         <DayPanel
-          id={id}
+          id="range-days"
+          testId="range-calendar"
           label="Days of the report"
           chosen={draft.to}
           today={today}
@@ -99,12 +101,14 @@ export function RangeFilter({ path, from, to, today }: Props) {
           before={
             <div className="mb-2 grid grid-cols-2 gap-2">
               <TypedDay
+                name="range-from"
                 label="From"
                 value={draft.from}
                 error={problem}
                 onDay={(day, isEnter) => type({ from: day, to: draft.to }, isEnter)}
               />
               <TypedDay
+                name="range-to"
                 label="To"
                 value={draft.to}
                 onDay={(day, isEnter) => type({ from: draft.from, to: day }, isEnter)}
@@ -118,7 +122,7 @@ export function RangeFilter({ path, from, to, today }: Props) {
               </p>
               {/* For two days that were typed. Two clicks in the calendar need no button. */}
               {isNew && !needsEnd && !problem && (
-                <Button small className="mt-2 w-full" onClick={() => take(draft)}>
+                <Button data-testid="range-take" small className="mt-2 w-full" onClick={() => take(draft)}>
                   Show these days
                 </Button>
               )}

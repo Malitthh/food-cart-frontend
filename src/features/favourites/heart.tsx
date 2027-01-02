@@ -22,6 +22,7 @@ export function Heart({ product, className }: Props) {
 
   return (
     <button
+      data-testid="favourite-button"
       type="button"
       aria-pressed={isIn}
       aria-label={`${product.name} is a favourite`}

@@ -45,14 +45,16 @@ export default async function StaffProductsPage({ searchParams }: { searchParams
     <>
       <PageHead title="Products">
         <SearchForm action={PATH} label="Search products" value={q} keep={{ view }} />
-        <ButtonLink href={`${PATH}/new`} icon="add">
+        <ButtonLink data-testid="new-product" href={`${PATH}/new`} icon="add">
           New product
         </ButtonLink>
       </PageHead>
       <ListFilters>
         <Tabs
+          testId="product-tabs"
           label="State"
           entries={VIEWS.map((entry) => ({
+            key: entry,
             label: VIEW[entry].label,
             count: entry === 'waiting' ? tasks.products : undefined,
             href: hrefOf({ view: entry }),

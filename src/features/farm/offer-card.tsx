@@ -54,7 +54,7 @@ export function OfferCard({ offer }: { offer: OwnProduct }) {
   };
   const changes = before ? changesOf(before, offer) : [];
   return (
-    <article className="offer-card">
+    <article data-testid="offer-card" data-id={offer.id} className="offer-card">
       <Photo
         image={offer.image}
         photoId={offer.photoId}
@@ -88,10 +88,17 @@ export function OfferCard({ offer }: { offer: OwnProduct }) {
         )}
         {/* A new version closes an open question, because it was about the old one. */}
         <div key={version} className="offer-answers">
-          <Button small busy={isBusy} aria-label={`Accept ${name}`} onClick={accept}>
+          <Button
+            data-testid="accept-offer"
+            small
+            busy={isBusy}
+            aria-label={`Accept ${name}`}
+            onClick={accept}
+          >
             Accept
           </Button>
           <AskButton
+            testId="counter-offer"
             small
             button="Accept with another price"
             label={`Accept with another price, ${name}`}
@@ -119,6 +126,7 @@ export function OfferCard({ offer }: { offer: OwnProduct }) {
             )}
           </AskButton>
           <AskButton
+            testId="decline-offer"
             small
             look="text"
             button="Decline"

@@ -17,6 +17,8 @@ type Props<T extends z.ZodType> = {
   small?: boolean;
   icon?: IconName;
   title: string;
+  /** The button is "<testId>-button". The dialog and the form in it start with the same word. */
+  testId: string;
   schema: T;
   submit: string;
   isDanger?: boolean;
@@ -33,7 +35,14 @@ export function AskButton<T extends z.ZodType>(props: Props<T>) {
   const toast = useToast();
   return (
     <>
-      <Button look={look} small={small} icon={icon} aria-label={label} onClick={() => setOpen(true)}>
+      <Button
+        look={look}
+        small={small}
+        icon={icon}
+        aria-label={label}
+        data-testid={`${props.testId}-button`}
+        onClick={() => setOpen(true)}
+      >
         {button}
       </Button>
       <Ask

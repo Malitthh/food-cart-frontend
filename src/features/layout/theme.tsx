@@ -21,7 +21,7 @@ function change() {
  */
 export function ThemeButton() {
   return (
-    <button type="button" onClick={change} className="theme-button state">
+    <button data-testid="theme-button" type="button" onClick={change} className="theme-button state">
       <span className="when-light">
         <Icon name="moon" size={24} />
         <span className="tooltip">Switch to dark mode</span>

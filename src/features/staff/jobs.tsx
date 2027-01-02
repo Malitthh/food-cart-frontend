@@ -10,50 +10,54 @@ export function Jobs({ summary, warehouseId }: Props) {
   const todo: Task[] = [
     {
       ...{ icon: 'receipt', count: summary.pending, href: hrefOf('orders'), todo: 'Accept' },
-      ...{ one: 'new order', many: 'new orders' },
+      ...{ key: 'new-orders', one: 'new order', many: 'new orders' },
     },
     {
       ...{ icon: 'wheel', count: summary.waitingForRun, href: hrefOf('runs/new'), todo: 'Plan a run' },
-      ...{ one: 'order without a driver', many: 'orders without a driver' },
+      ...{ key: 'without-run', one: 'order without a driver', many: 'orders without a driver' },
     },
     {
       ...{ icon: 'box', count: summary.coming, todo: 'Count' },
       href: hrefOf('transfers', { status: 'on-the-way' }),
-      ...{ one: 'load on its way to you', many: 'loads on their way to you' },
+      ...{ key: 'coming-loads', one: 'load on its way to you', many: 'loads on their way to you' },
     },
     {
       ...{ icon: 'warehouse', count: summary.lowStock, href: hrefOf('stock'), todo: 'Fill up' },
-      ...{ one: 'shelf runs low', many: 'shelves run low' },
+      ...{ key: 'low-stock', one: 'shelf runs low', many: 'shelves run low' },
     },
   ];
   const moving: Task[] = [
     {
       ...{ icon: 'check', count: summary.processing, href: hrefOf('orders', { status: 'processing' }) },
-      ...{ one: 'order accepted', many: 'orders accepted' },
+      ...{ key: 'accepted-orders', one: 'order accepted', many: 'orders accepted' },
     },
     {
       ...{ icon: 'transfer', count: summary.waitingForGoods },
       href: hrefOf('transfers', { status: 'planned' }),
-      ...{ one: 'order waits for food from another store', many: 'orders wait for food from another store' },
+      ...{
+        key: 'waiting-for-goods',
+        one: 'order waits for food from another store',
+        many: 'orders wait for food from another store',
+      },
     },
     {
       ...{ icon: 'van', count: summary.driving, href: hrefOf('runs', { status: 'driving' }) },
-      ...{ one: 'run on the road', many: 'runs on the road' },
+      ...{ key: 'driving', one: 'run on the road', many: 'runs on the road' },
     },
     {
       ...{ icon: 'home', count: summary.shipped, href: hrefOf('orders', { status: 'shipped' }) },
-      ...{ one: 'order close to its door', many: 'orders close to their door' },
+      ...{ key: 'shipped', one: 'order close to its door', many: 'orders close to their door' },
     },
   ];
   return (
     <div className="grid gap-9">
-      <section aria-labelledby="todo">
+      <section data-testid="todo-section" aria-labelledby="todo">
         <h2 id="todo" className="mb-3 text-heading">
           To do
         </h2>
         <TaskTiles tasks={todo} />
       </section>
-      <section aria-labelledby="moving">
+      <section data-testid="moving-section" aria-labelledby="moving">
         <h2 id="moving" className="mb-3 text-heading">
           On the move
         </h2>

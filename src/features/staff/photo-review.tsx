@@ -20,6 +20,7 @@ export function PhotoReview({ photo: { id, status, farm, product } }: { photo: S
     <>
       {status !== 'approved' && (
         <Button
+          data-testid="accept-photo"
           busy={isBusy}
           aria-label={`Accept ${name}`}
           onClick={() =>
@@ -36,6 +37,7 @@ export function PhotoReview({ photo: { id, status, farm, product } }: { photo: S
       )}
       {status !== 'rejected' && (
         <AskButton
+          testId="decline-photo"
           button={isShown ? 'Take down' : 'Decline'}
           label={isShown ? `Take down ${name}` : `Decline ${name}`}
           title={isShown ? 'Take this photo down?' : 'Decline this photo?'}

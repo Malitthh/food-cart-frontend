@@ -14,7 +14,7 @@ type Props = {
 /** Where somebody is, and a way back to what they have filled in. */
 export function Steps({ now, upTo, done }: Props) {
   return (
-    <nav aria-label="Steps" className="mb-8">
+    <nav data-testid="join-steps" aria-label="Steps" className="mb-8">
       <ol className="join-steps">
         {STEPS.map((name, index) => {
           const step = (index + 1) as Step;
@@ -29,9 +29,13 @@ export function Steps({ now, upTo, done }: Props) {
             </>
           );
           return (
-            <li key={name} data-done={isDone || undefined}>
+            <li data-testid="join-step" data-id={step} key={name} data-done={isDone || undefined}>
               {step <= upTo ? (
-                <Link href={`/join?step=${step}`} aria-current={step === now ? 'step' : undefined}>
+                <Link
+                  data-testid="join-step-link"
+                  href={`/join?step=${step}`}
+                  aria-current={step === now ? 'step' : undefined}
+                >
                   {face}
                 </Link>
               ) : (

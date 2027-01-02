@@ -14,6 +14,7 @@ export function DishButton({ dish, large }: { dish: Pick<RecipeInList, 'id' | 'n
   const text = isIn ? 'On your menu' : 'Add to menu';
   return (
     <button
+      data-testid="dish-button"
       type="button"
       aria-pressed={isIn}
       aria-label={large ? undefined : `${text}, ${dish.name}`}
@@ -37,7 +38,7 @@ export function DishCard({
 }) {
   const { id, name, image, minutes, summary, vegetarian, kcal, costCents } = dish;
   return (
-    <article className="relative flex h-full flex-col">
+    <article data-testid="dish-card" data-id={id} className="dish-card relative flex h-full flex-col">
       <Photo
         image={image}
         shape="dish"
@@ -46,7 +47,7 @@ export function DishCard({
         className="w-full rounded-lg"
       />
       <h3 className="mt-3 font-text text-lg leading-snug font-semibold">
-        <Link href={`/menus/${id}${query}`} className="cover-link">
+        <Link data-testid="dish-link" href={`/menus/${id}${query}`} className="cover-link">
           {name}
         </Link>
       </h3>

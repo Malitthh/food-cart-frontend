@@ -41,6 +41,7 @@ function BuildingFields({ warehouse, errors }: FieldsProps) {
 export function EditWarehouse({ warehouse }: { warehouse: WatchedWarehouse }) {
   return (
     <AskButton
+      testId="edit-store"
       small
       button="Edit"
       label={`Edit ${warehouse.name}`}

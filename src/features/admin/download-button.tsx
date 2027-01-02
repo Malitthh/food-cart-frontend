@@ -17,7 +17,7 @@ export function DownloadReport({ report, name }: { report: SalesReport; name: st
     URL.revokeObjectURL(link.href);
   };
   return (
-    <Button look="line" icon="download" onClick={download}>
+    <Button data-testid="download-csv" look="line" icon="download" onClick={download}>
       Download CSV
     </Button>
   );

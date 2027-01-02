@@ -19,7 +19,7 @@ export function Troubles({ troubles, now }: { troubles: Overview['troubles']; no
       </Empty>
     );
   return (
-    <table className="stack-table [--facts:2]">
+    <table id="trouble-table" data-testid="trouble-table" className="stack-table [--facts:2]">
       <caption className="sr-only">Orders that stand still</caption>
       <thead>
         <tr>
@@ -34,9 +34,13 @@ export function Troubles({ troubles, now }: { troubles: Overview['troubles']; no
       </thead>
       <tbody>
         {troubles.map(({ id, number, store, trouble, createdAt, ...time }) => (
-          <tr key={id}>
+          <tr data-testid="trouble-row" data-id={id} className="trouble-row" key={id}>
             <th scope="row">
-              <Link href={`/store/orders/${id}`} className="cover-link tabular-nums">
+              <Link
+                data-testid="trouble-link"
+                href={`/store/orders/${id}`}
+                className="cover-link tabular-nums"
+              >
                 {number}
               </Link>
             </th>
@@ -46,7 +50,9 @@ export function Troubles({ troubles, now }: { troubles: Overview['troubles']; no
               {formatWait(createdAt, now)}
             </td>
             <td className="at-end">
-              <Tag tone="bad">{WORDS[trouble]}</Tag>
+              <Tag tone="bad" status={trouble}>
+                {WORDS[trouble]}
+              </Tag>
             </td>
           </tr>
         ))}

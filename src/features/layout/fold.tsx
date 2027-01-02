@@ -24,7 +24,7 @@ export function FoldingHeader({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <header ref={ref} className="site-header">
+    <header data-testid="site-header" id="site-header" ref={ref} className="site-header">
       {children}
     </header>
   );

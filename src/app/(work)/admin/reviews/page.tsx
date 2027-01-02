@@ -52,23 +52,32 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
       </div>
       <ListFilters>
         <Tabs
+          testId="rating-tabs"
           label="About"
           entries={[
-            { label: 'All', href: PATH + toQuery({ low }), isActive: !about },
+            { key: 'all', label: 'All', href: PATH + toQuery({ low }), isActive: !about },
             ...RATED.map((kind) => ({
+              key: kind,
               label: NAMES[kind],
               href: PATH + toQuery({ about: kind, low }),
               isActive: about === kind && !person,
             })),
-            ...(person ? [{ label: person.name, href: hrefOf({}), isActive: true }] : []),
+            ...(person ? [{ key: 'person', label: person.name, href: hrefOf({}), isActive: true }] : []),
           ]}
         />
         <FilterLinks
+          testId="star-filter"
           label="Stars"
           isJoined
           entries={[
-            { label: 'All stars', href: hrefOf({ low: undefined }), isActive: !low },
-            { label: 'Not happy', count: lowHere, href: hrefOf({ low: true }), isActive: Boolean(low) },
+            { key: 'all', label: 'All stars', href: hrefOf({ low: undefined }), isActive: !low },
+            {
+              key: 'low',
+              label: 'Not happy',
+              count: lowHere,
+              href: hrefOf({ low: true }),
+              isActive: Boolean(low),
+            },
           ]}
         />
       </ListFilters>

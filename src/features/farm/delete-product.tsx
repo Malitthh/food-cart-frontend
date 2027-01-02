@@ -13,6 +13,7 @@ export function DeleteProduct({ id, name }: { id: string; name: string }) {
   };
   return (
     <Confirm
+      testId="delete-product"
       button="Delete"
       title={`Delete ${name}?`}
       yes="Yes, delete it"

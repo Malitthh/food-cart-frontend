@@ -37,6 +37,8 @@ export function PhotoCard(props: Props) {
   };
   return (
     <li
+      data-testid="farm-photo"
+      data-id={photo.id}
       className="photo-card"
       data-over={isOver || undefined}
       onDragOver={over(true)}
@@ -64,12 +66,14 @@ export function PhotoCard(props: Props) {
           <PhotoTag status={photo.status} />
           <span className="-mr-2.5 flex">
             <IconButton
+              data-testid="farm-photo-earlier"
               icon="back"
               label={`Move earlier, ${name}`}
               aria-disabled={place === 1}
               onClick={() => onMove(place - 2)}
             />
             <IconButton
+              data-testid="farm-photo-later"
               icon="next"
               label={`Move later, ${name}`}
               aria-disabled={place === count}
@@ -86,13 +90,20 @@ export function PhotoCard(props: Props) {
         <CaptionField photo={photo} label="Caption" onSaved={onSaved} />
         <div className="-mr-3 flex flex-wrap justify-between gap-2">
           {photo.status === 'approved' && !isCover ? (
-            <Button small look="line" aria-label={`Make cover, ${name}`} onClick={() => onMove(0)}>
+            <Button
+              data-testid="farm-photo-cover"
+              small
+              look="line"
+              aria-label={`Make cover, ${name}`}
+              onClick={() => onMove(0)}
+            >
               Make cover
             </Button>
           ) : (
             <span />
           )}
           <Confirm
+            testId="delete-farm-photo"
             small
             look="text"
             button="Delete"

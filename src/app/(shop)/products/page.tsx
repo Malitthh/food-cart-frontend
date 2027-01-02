@@ -36,7 +36,7 @@ async function Results({ filters }: { filters: Filters }) {
         icon="search"
         title="Nothing matches"
         action={
-          <ButtonLink href="/products" look="line">
+          <ButtonLink data-testid="show-all-products" href="/products" look="line">
             Show all food
           </ButtonLink>
         }
@@ -65,7 +65,9 @@ export default async function ProductsPage({ searchParams }: Props) {
   const filters = readFilters(await searchParams);
   return (
     <div className="wrap pt-8">
-      <h1 className="mb-4 text-title">{titleOf(filters)}</h1>
+      <h1 id="page-title" data-testid="page-title" className="mb-4 text-title">
+        {titleOf(filters)}
+      </h1>
       <FilterBar filters={filters} />
       <div className="pt-6">
         <Suspense fallback={<GridPlaceholder count={PAGE_SIZE} />}>

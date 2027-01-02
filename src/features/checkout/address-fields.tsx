@@ -17,7 +17,7 @@ type Props = {
 export function AddressFields({ customer, area, errors, onPlace }: Props) {
   const known = customer.address;
   return (
-    <section aria-labelledby="where" className="grid content-start gap-5">
+    <section data-testid="where-section" aria-labelledby="where" className="grid content-start gap-5">
       <div>
         <h2 id="where" className="text-heading">
           Where do we deliver?

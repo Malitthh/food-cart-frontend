@@ -9,8 +9,8 @@ import harvest from '../../../public/photos/harvest.webp';
 export default function SignLayout({ children }: { children: ReactNode }) {
   return (
     <div className="grid flex-1 lg:grid-cols-[1fr_1.1fr]">
-      <main id="content" className="flex flex-col px-6 py-8 sm:px-12">
-        <Link href="/" aria-label={`${BRAND}, home`} className="w-fit rounded-sm">
+      <main data-testid="main" id="content" className="flex flex-col px-6 py-8 sm:px-12">
+        <Link data-testid="logo-link" href="/" aria-label={`${BRAND}, home`} className="w-fit rounded-sm">
           <Logo className="h-12 w-auto" />
         </Link>
         <div className="m-auto w-full max-w-sm py-10">{children}</div>

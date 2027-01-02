@@ -36,7 +36,7 @@ export default async function OwnStockPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHead title="Stock">
-        <ButtonLink href="/farm/deliveries/new" icon="van">
+        <ButtonLink data-testid="bring-goods" href="/farm/deliveries/new" icon="van">
           Bring goods
         </ButtonLink>
       </PageHead>
@@ -45,8 +45,10 @@ export default async function OwnStockPage({ searchParams }: { searchParams: Pro
       </p>
       <ListFilters>
         <Tabs
+          testId="stock-tabs"
           label="State"
           entries={VIEWS.map((entry) => ({
+            key: entry,
             label: VIEW_NAMES[entry],
             href: hrefOf({ view: entry }),
             isActive: view === entry,

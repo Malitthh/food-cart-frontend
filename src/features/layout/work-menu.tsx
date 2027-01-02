@@ -30,8 +30,14 @@ function Groups({ role, counts }: Props) {
       {title && <h2 className="mb-1 px-3 font-text text-[0.875rem] font-semibold text-ink-soft">{title}</h2>}
       <ul className="grid gap-0.5">
         {entries.map(({ href, label, icon }) => (
-          <li key={href}>
-            <Link href={href} aria-current={href === active ? 'page' : undefined} className="work-link state">
+          <li data-testid="work-nav-item" key={href}>
+            <Link
+              data-testid="work-nav-link"
+              data-id={href}
+              href={href}
+              aria-current={href === active ? 'page' : undefined}
+              className="work-link state"
+            >
               <Icon name={icon} />
               {label}
               <Count count={counts[href]} />
@@ -46,7 +52,7 @@ function Groups({ role, counts }: Props) {
 /** The menu on a wide screen. It stands still while the page scrolls. */
 export function SideMenu(props: Props) {
   return (
-    <nav aria-label="Work" className="work-side max-lg:hidden">
+    <nav data-testid="work-nav" aria-label="Work" className="work-side max-lg:hidden">
       <Groups {...props} />
     </nav>
   );
@@ -75,6 +81,7 @@ export function WorkBar({ role, counts }: Props) {
         {[
           ...places.map((entry) => <Place key={entry.href} entry={entry} isActive={entry.href === active} />),
           <button
+            data-testid="more-button"
             key="more"
             type="button"
             aria-expanded={isOpen}
@@ -86,9 +93,9 @@ export function WorkBar({ role, counts }: Props) {
           </button>,
         ]}
       </Bar>
-      <Dialog open={isOpen} onClose={() => setOpen(false)} title="Menu" sheet>
+      <Dialog testId="more" open={isOpen} onClose={() => setOpen(false)} title="Menu" sheet>
         <div className="scroll-box px-3 pb-5">
-          <nav aria-label="Work">
+          <nav data-testid="more-nav" aria-label="Work">
             <Groups role={role} counts={counts} />
           </nav>
         </div>

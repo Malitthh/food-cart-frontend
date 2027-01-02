@@ -65,7 +65,7 @@ export function PhotoBoard({ first }: { first: OwnPhoto[] }) {
         {said}
       </p>
       {photos.length > 0 && (
-        <ul aria-label="Your photos" className="photo-cards">
+        <ul data-testid="farm-photo-list" aria-label="Your photos" className="photo-cards">
           {photos.map((photo, index) => (
             <PhotoCard
               key={photo.id}

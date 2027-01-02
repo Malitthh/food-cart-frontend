@@ -8,6 +8,7 @@ import { PlaceField } from '@/features/area/place-field';
 import { farmForm } from '@/lib/forms';
 import { LENGTHS, lengthHint } from '@/lib/limits';
 import { Field, TextArea } from '@/ui/field';
+import { NamedForm } from '@/ui/named-form';
 import { Notice } from '@/ui/notice';
 import { SubmitButton } from '@/ui/submit-button';
 import { useToast } from '@/ui/toast';
@@ -28,7 +29,7 @@ export function FarmForm({ farm, products = [] }: { farm: OwnFarm | null; produc
     router.refresh();
   });
   return (
-    <form {...form} className="grid max-w-xl gap-5">
+    <NamedForm name="farm-profile" {...form} className="grid max-w-xl gap-5">
       {problem && <Notice>{problem}</Notice>}
       <Field
         name="name"
@@ -64,6 +65,6 @@ export function FarmForm({ farm, products = [] }: { farm: OwnFarm | null; produc
       <SubmitButton busy={isBusy} className="w-fit">
         Save
       </SubmitButton>
-    </form>
+    </NamedForm>
   );
 }

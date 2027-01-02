@@ -29,9 +29,14 @@ function Product({ choice, onChange }: ProductProps) {
   const { product, quantity, needed, left, unit: measure, isIn } = choice;
   const rest = isIn ? leftText({ unit: product.unit, quantity, needed, left, measure }) : null;
   return (
-    <li>
+    <li data-testid="menu-product-item" data-id={choice.food}>
       <label className="menu-product">
-        <input type="checkbox" checked={isIn} onChange={(event) => onChange(event.target.checked)} />
+        <input
+          data-testid="menu-product-input"
+          type="checkbox"
+          checked={isIn}
+          onChange={(event) => onChange(event.target.checked)}
+        />
         <Photo
           image={product.image}
           photoId={product.photoId}
@@ -57,12 +62,12 @@ type NeedsProps = { needs: MenuBasket; choices: Choice[]; isOld: boolean };
 function NeedsList({ needs, choices, isOld }: NeedsProps) {
   return (
     <div aria-busy={isOld || undefined} className={isOld ? 'grid gap-5 opacity-60' : 'grid gap-5'}>
-      <section aria-labelledby="menu-products">
+      <section data-testid="menu-products-section" aria-labelledby="menu-products">
         <h3 id="menu-products" className="font-bold">
           We bring
         </h3>
         <p className="text-[0.9375rem] text-ink-soft">Take the tick away from what you have at home.</p>
-        <ul className="mt-1 divide-y divide-line">
+        <ul data-testid="menu-product-list" className="mt-1 divide-y divide-line">
           {choices.map((choice) => (
             <Product key={choice.food} choice={choice} onChange={(isIn) => bring(choice.food, isIn)} />
           ))}
@@ -74,13 +79,13 @@ function NeedsList({ needs, choices, isOld }: NeedsProps) {
         </Notice>
       )}
       {needs.atHome.length > 0 && (
-        <section aria-labelledby="menu-home">
+        <section data-testid="menu-home-section" aria-labelledby="menu-home">
           <h3 id="menu-home" className="font-bold">
             You also need
           </h3>
-          <ul className="mt-1 text-[0.9375rem]">
+          <ul data-testid="menu-home-list" className="mt-1 text-[0.9375rem]">
             {needs.atHome.map(({ food, name, amount, unit }) => (
-              <li key={food}>
+              <li data-testid="menu-home-item" data-id={food} key={food}>
                 {name}, {amountText(amount, unit)}
               </li>
             ))}
@@ -128,7 +133,12 @@ export function MenuPanel({ menu, dishes, shelf, keeping, found, choices }: Prop
   };
 
   return (
-    <section id="your-menu" aria-labelledby="menu-title" className="menu-side below-head">
+    <section
+      data-testid="your-menu"
+      id="your-menu"
+      aria-labelledby="menu-title"
+      className="menu-side below-head"
+    >
       <h2 id="menu-title" className="mb-4 text-title">
         Your menu
       </h2>
@@ -140,16 +150,23 @@ export function MenuPanel({ menu, dishes, shelf, keeping, found, choices }: Prop
         ) : (
           <>
             <div className="menu-scroll scroll-box">
-              <ul>
+              <ul data-testid="menu-dish-list">
                 {dishes.map((dish) => (
-                  <li key={dish.id} className="flex items-center justify-between gap-2">
+                  <li
+                    data-testid="menu-dish"
+                    data-id={dish.id}
+                    key={dish.id}
+                    className="menu-dish flex items-center justify-between gap-2"
+                  >
                     <Link
+                      data-testid="menu-dish-link"
                       href={`/menus/${dish.id}?people=${people}&portion=${portion}`}
                       className="font-semibold hover:underline"
                     >
                       {dish.name}
                     </Link>
                     <IconButton
+                      data-testid="menu-dish-remove"
                       icon="close"
                       label={`Take ${dish.name} off the menu`}
                       onClick={() => toggleDish(dish.id)}
@@ -165,8 +182,8 @@ export function MenuPanel({ menu, dishes, shelf, keeping, found, choices }: Prop
                 </p>
               )}
               {perPerson && (
-                <details className="border-t border-line pt-3">
-                  <summary className="font-semibold">
+                <details data-testid="menu-nutrition" className="border-t border-line pt-3">
+                  <summary data-testid="menu-nutrition-toggle" className="font-semibold">
                     Per person: {kcalText(perPerson.kcal) ?? energyText(perPerson)}
                   </summary>
                   <div className="mt-3">
@@ -193,12 +210,17 @@ export function MenuPanel({ menu, dishes, shelf, keeping, found, choices }: Prop
                         <Icon name="check" size={20} />
                         In your basket
                       </p>
-                      <ButtonLink ref={onward} href="/basket" look="soft">
+                      <ButtonLink data-testid="to-basket" ref={onward} href="/basket" look="soft">
                         See the basket
                       </ButtonLink>
                     </>
                   ) : (
-                    <Button busy={isSending} disabled={isOld || wanted === 0} onClick={put}>
+                    <Button
+                      data-testid="menu-to-basket"
+                      busy={isSending}
+                      disabled={isOld || wanted === 0}
+                      onClick={put}
+                    >
                       {wanted === 0 ? 'Choose a product' : `Add ${productsText(wanted)} to the basket`}
                     </Button>
                   )}

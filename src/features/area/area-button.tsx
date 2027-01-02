@@ -24,6 +24,7 @@ export function AreaButton({ area, className }: { area: Area | null; className?:
   return (
     <>
       <button
+        data-testid="area-button"
         type="button"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}

@@ -12,12 +12,18 @@ export default async function FavouritesPage() {
   const products = await api.favourites();
   return (
     <div className="wrap pt-8">
-      <h1 className="mb-6 text-title">Favourites</h1>
+      <h1 id="page-title" data-testid="page-title" className="mb-6 text-title">
+        Favourites
+      </h1>
       {products.length === 0 ? (
         <Empty
           icon="heart"
           title="No favourites yet"
-          action={<ButtonLink href="/products">Look around</ButtonLink>}
+          action={
+            <ButtonLink data-testid="to-products" href="/products">
+              Look around
+            </ButtonLink>
+          }
         >
           Press the heart on a product, and you find it here next time.
         </Empty>

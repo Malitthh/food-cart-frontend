@@ -14,7 +14,7 @@ export function SendApplication({ isReady }: { isReady: boolean }) {
     if (await run(() => api.sendApplication(), 'We have your application')) router.replace('/join');
   };
   return (
-    <Button busy={isBusy} disabled={!isReady} onClick={send} className="w-fit">
+    <Button data-testid="send-application" busy={isBusy} disabled={!isReady} onClick={send} className="w-fit">
       Send my application
     </Button>
   );
@@ -24,6 +24,7 @@ export function TakeBack() {
   const { run, isBusy } = useAction();
   return (
     <Button
+      data-testid="change-application"
       look="line"
       busy={isBusy}
       onClick={() => run(() => api.takeBackApplication(), 'You can change it now')}

@@ -12,6 +12,8 @@ export function RunLink({ run, now }: { run: Run; now: Date }) {
   const homes = homesOf(run);
   return (
     <Link
+      data-testid="run-link"
+      data-id={run.id}
       href={`/drive/${run.id}`}
       className="state flex items-center gap-4 rounded-lg border border-line p-4"
     >

@@ -117,9 +117,11 @@ export function DayChart({ days }: { days: SalesReport['byDay'] }) {
           );
         })}
       </svg>
-      <details className="mt-3">
-        <summary className="w-fit rounded-sm font-semibold text-primary">Show the days as a table</summary>
-        <table className="mt-3 w-full max-w-md tabular-nums">
+      <details data-testid="day-details" className="mt-3">
+        <summary data-testid="day-details-toggle" className="w-fit rounded-sm font-semibold text-primary">
+          Show the days as a table
+        </summary>
+        <table id="day-table" data-testid="day-table" className="mt-3 w-full max-w-md tabular-nums">
           <thead>
             <tr className="border-b border-outline text-left">
               <th scope="col">Day</th>
@@ -133,7 +135,7 @@ export function DayChart({ days }: { days: SalesReport['byDay'] }) {
           </thead>
           <tbody>
             {days.map((entry) => (
-              <tr key={entry.day} className="border-b border-line">
+              <tr data-testid="day-row" data-id={entry.day} key={entry.day} className="border-b border-line">
                 <th scope="row" className="py-1 text-left font-normal">
                   {formatPlainDay(entry.day)}
                 </th>

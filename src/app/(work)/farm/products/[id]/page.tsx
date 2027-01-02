@@ -24,7 +24,9 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 className="text-title">{product.name}</h1>
+        <h1 id="page-title" data-testid="page-title" className="text-title">
+          {product.name}
+        </h1>
         <ProductTag status={product.status} />
         {mayDelete(product) && <DeleteProduct id={product.id} name={product.name} />}
       </div>

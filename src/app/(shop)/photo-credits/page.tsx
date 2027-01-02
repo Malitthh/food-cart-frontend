@@ -16,11 +16,11 @@ const list = (name: string) => readFile(join(process.cwd(), 'public/pictures', n
 function Source({ original, by, licence }: Pick<Credit, 'original' | 'by' | 'licence'>) {
   return (
     <p>
-      <a href={original.href} className="text-primary underline">
+      <a data-testid="credit-original" href={original.href} className="text-primary underline">
         {original.text}
       </a>{' '}
       by {by},{' '}
-      <a href={licence.href} className="text-primary underline">
+      <a data-testid="credit-licence" href={licence.href} className="text-primary underline">
         {licence.text}
       </a>
     </p>
@@ -31,14 +31,16 @@ export default async function PhotoCreditsPage() {
   const [credits, farms] = await Promise.all([list('CREDITS.md'), list('CREDITS-FARMS.md')]);
   return (
     <div className="wrap pt-8">
-      <h1 className="text-title">Photo credits</h1>
+      <h1 id="page-title" data-testid="page-title" className="text-title">
+        Photo credits
+      </h1>
       <p className="mt-2 max-w-prose text-lg text-ink-soft">
         Thank you to the people who took these photos and let others use them. Each photo keeps its own
         licence.
       </p>
-      <ul className="mt-8 grid gap-x-12 gap-y-6 lg:grid-cols-2">
+      <ul data-testid="credit-list" className="mt-8 grid gap-x-12 gap-y-6 lg:grid-cols-2">
         {readCredits(credits).map((credit) => (
-          <li key={credit.file} className="flex gap-4">
+          <li data-testid="credit" key={credit.file} className="credit flex gap-4">
             <Image
               src={new URL(credit.file, `https://shop${FOLDER}`).pathname}
               alt=""
@@ -54,16 +56,16 @@ export default async function PhotoCreditsPage() {
           </li>
         ))}
       </ul>
-      <section aria-labelledby="farms" className="mt-14">
+      <section data-testid="farms-section" aria-labelledby="farms" className="mt-14">
         <h2 id="farms" className="text-title">
           Farms
         </h2>
         <p className="mt-2 max-w-prose text-lg text-ink-soft">
           Our farms are invented. The photos show real places that have nothing to do with Freshbee.
         </p>
-        <ul className="mt-6 grid gap-x-12 gap-y-6 lg:grid-cols-2">
+        <ul data-testid="farm-credit-list" className="mt-6 grid gap-x-12 gap-y-6 lg:grid-cols-2">
           {readFarmCredits(farms).map((credit) => (
-            <li key={credit.file} className="min-w-0 wrap-anywhere">
+            <li data-testid="farm-credit" key={credit.file} className="farm-credit min-w-0 wrap-anywhere">
               <h3 className="font-text text-base font-semibold">{credit.caption}</h3>
               <Source {...credit} />
               <p className="text-[0.9375rem] text-ink-soft">

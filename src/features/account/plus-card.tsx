@@ -15,7 +15,7 @@ export function PlusCard({ plus, prices }: { plus: User['plus']; prices: Prices 
   const change = (active: boolean) =>
     run(() => api.savePlus(active), active ? `${BRAND} Plus is on` : `${BRAND} Plus is off`);
   return (
-    <section aria-labelledby="plus" className="self-start">
+    <section data-testid="plus-section" aria-labelledby="plus" className="self-start">
       <h2 id="plus" className="text-heading">
         {BRAND} Plus
       </h2>
@@ -30,6 +30,7 @@ export function PlusCard({ plus, prices }: { plus: User['plus']; prices: Prices 
         </p>
       )}
       <Button
+        data-testid="plus-switch"
         className="mt-5"
         look={plus.active ? 'line' : 'filled'}
         busy={isBusy}

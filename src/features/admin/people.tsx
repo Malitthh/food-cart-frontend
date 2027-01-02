@@ -18,7 +18,12 @@ type Row = Overview['people'][number];
 function Joining({ role, waiting, toRead }: Pick<Row, 'role' | 'waiting' | 'toRead'>) {
   if (toRead > 0)
     return (
-      <Link href={`/admin/applications?role=${role}`} className="people-new">
+      <Link
+        data-testid="people-to-approve"
+        data-id={role}
+        href={`/admin/applications?role=${role}`}
+        className="people-new"
+      >
         {toRead} to approve
       </Link>
     );
@@ -27,10 +32,14 @@ function Joining({ role, waiting, toRead }: Pick<Row, 'role' | 'waiting' | 'toRe
 
 /** How many of each kind are with us, and how many are on their way in. All tiles have the same size. */
 export const People = ({ people }: Pick<Overview, 'people'>) => (
-  <ul className="people-row">
+  <ul data-testid="people-list" className="people-row">
     {people.map(({ role, approved, ...joining }) => (
-      <li key={role} className="people-tile">
-        <Link href={`/admin/users?role=${role}`} className="cover-link flex items-center gap-2 font-semibold">
+      <li data-testid="people-item" data-id={role} key={role} className="people-tile">
+        <Link
+          data-testid="people-link"
+          href={`/admin/users?role=${role}`}
+          className="cover-link flex items-center gap-2 font-semibold"
+        >
           <span className="text-primary">
             <Icon name={NAMES[role].icon} size={22} />
           </span>

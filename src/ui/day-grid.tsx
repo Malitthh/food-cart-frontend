@@ -89,6 +89,7 @@ export function DayGrid(props: Props) {
       ref={grid}
       // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: this is how a grid of days is written
       role="grid"
+      data-testid="calendar-grid"
       aria-label={label}
       className={cx('day-grid', className)}
       onKeyDown={onKeyDown}
@@ -104,10 +105,11 @@ export function DayGrid(props: Props) {
       </thead>
       <tbody>
         {weeks.map((week) => (
-          <tr key={week[0]}>
+          <tr data-testid="calendar-week" key={week[0]}>
             {week.map((day) => {
               const what = nameOf?.(day);
               const shared = {
+                'data-testid': 'calendar-day',
                 'data-day': day,
                 tabIndex: day === stop ? 0 : -1,
                 'aria-current': day === today ? ('date' as const) : undefined,

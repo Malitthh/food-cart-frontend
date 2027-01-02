@@ -17,8 +17,9 @@ export function WorkFrame({ visitor, counts = {}, children }: Props) {
   const hasMenu = visitor !== null && area !== undefined && area.groups.length > 0;
   return (
     <div data-role={visitor?.role} className="contents">
-      <header className="work-top">
+      <header data-testid="site-header" id="site-header" className="work-top">
         <Link
+          data-testid="logo-link"
           href={area?.home ?? '/'}
           aria-label={`${BRAND} ${area?.name ?? ''}, home`}
           className="flex w-fit items-baseline gap-2.5 rounded-sm"
@@ -45,7 +46,7 @@ export function WorkFrame({ visitor, counts = {}, children }: Props) {
       </header>
       <div className="flex flex-1">
         {hasMenu && <SideMenu role={visitor.role} counts={counts} />}
-        <main id="content" className="work-page">
+        <main data-testid="main" id="content" className="work-page">
           <div className="work-content">{children}</div>
         </main>
       </div>

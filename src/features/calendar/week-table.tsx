@@ -23,7 +23,7 @@ export function WeekTable({ days, today, entries, viewer, warehouseId, hrefOf }:
   // Payouts and goods on the move have a day but no time. Without any of them the line would stay empty.
   const rows = [null, ...WINDOWS].filter((row) => row || entries.some(({ window }) => window === null));
   return (
-    <table className="week-table">
+    <table id="week-table" data-testid="week-table" className="week-table">
       <caption className="sr-only">The week, by delivery time</caption>
       <thead>
         <tr>
@@ -32,7 +32,7 @@ export function WeekTable({ days, today, entries, viewer, warehouseId, hrefOf }:
           </th>
           {days.map((day) => (
             <th key={day} scope="col" aria-current={day === today ? 'date' : undefined}>
-              <Link href={hrefOf(day)}>
+              <Link data-testid="week-day" data-day={day} href={hrefOf(day)}>
                 <span className="sr-only">{formatLongDay(day)}</span>
                 <span aria-hidden="true">
                   {shortName(day)}
@@ -45,7 +45,7 @@ export function WeekTable({ days, today, entries, viewer, warehouseId, hrefOf }:
       </thead>
       <tbody>
         {rows.map((row) => (
-          <tr key={row ?? 'day'}>
+          <tr data-testid="week-row" key={row ?? 'day'}>
             <th scope="row">{row ? windowName(row) : 'All day'}</th>
             {days.map((day) => {
               const here = entries.filter((entry) => entry.day === day && entry.window === row);
@@ -57,6 +57,7 @@ export function WeekTable({ days, today, entries, viewer, warehouseId, hrefOf }:
                     const isAlarm = entry.kind === 'orders' && entry.withoutRun > 0;
                     return (
                       <Link
+                        data-testid="week-entry"
                         key={`${entry.kind} ${'id' in entry ? entry.id : ''}`}
                         href={href}
                         className="week-entry state"
@@ -71,7 +72,7 @@ export function WeekTable({ days, today, entries, viewer, warehouseId, hrefOf }:
                     );
                   })}
                   {cut < here.length && (
-                    <Link href={hrefOf(day)} className="week-more">
+                    <Link data-testid="week-more" href={hrefOf(day)} className="week-more">
                       {here.length - cut} more
                     </Link>
                   )}

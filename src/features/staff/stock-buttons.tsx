@@ -17,6 +17,7 @@ export function StockButton({ shelf }: { shelf: Shelf }) {
   const { product, warehouse, quantity } = shelf;
   return (
     <AskButton
+      testId="correct-stock"
       small
       look="text"
       button="Correct"
@@ -60,6 +61,7 @@ export function AskFarm({ shelf, now }: { shelf: Shelf; now: Date }) {
   if (quantity > lowStockAt || isAskedToday) return null;
   return (
     <Button
+      data-testid="ask-farm"
       look="text"
       small
       busy={isBusy}
@@ -80,6 +82,7 @@ export function MoveStock({ shelf, warehouses }: MoveProps) {
   const { product, warehouse } = shelf;
   return (
     <AskButton
+      testId="move-stock"
       small
       button="Move here"
       label={`Move here, ${nameOf(shelf)}`}

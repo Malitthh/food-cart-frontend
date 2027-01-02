@@ -24,7 +24,11 @@ function Part({
   action?: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="grid content-start gap-3 border-t-3 border-primary pt-5">
+    <section
+      data-testid={`${id}-section`}
+      aria-labelledby={id}
+      className="grid content-start gap-3 border-t-3 border-primary pt-5"
+    >
       <h2 id={id} className="text-title">
         {title}
       </h2>
@@ -54,13 +58,23 @@ export default async function HowItWorksPage() {
   const names = new Intl.ListFormat('en-AU').format(warehouses.map(({ name }) => name));
   return (
     <div className="wrap pt-10">
-      <h1 className="text-title sm:text-[3rem] sm:leading-tight">How {BRAND} works</h1>
+      <h1 id="page-title" data-testid="page-title" className="text-title sm:text-[3rem] sm:leading-tight">
+        How {BRAND} works
+      </h1>
       <p className="mt-3 max-w-prose text-lg">
         {BRAND} brings farms, stores, drivers and buyers together. You order, the store nearest to you packs
         it, and somebody near that store brings it to your door.
       </p>
       <div className="mt-10 grid gap-x-12 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
-        <Part id="homes" title="For homes" action={<ButtonLink href="/products">Find some food</ButtonLink>}>
+        <Part
+          id="homes"
+          title="For homes"
+          action={
+            <ButtonLink data-testid="to-products" href="/products">
+              Find some food
+            </ButtonLink>
+          }
+        >
           <p>{homesText(prices)}</p>
           <p>
             Is something not in your store today? We tell you before you order. Take something like it, leave
@@ -76,7 +90,11 @@ export default async function HowItWorksPage() {
         <Part
           id="restaurants"
           title="For restaurants"
-          action={<ButtonLink href="/sign-up?as=restaurant">Open a restaurant account</ButtonLink>}
+          action={
+            <ButtonLink data-testid="join-as-restaurant" href="/sign-up?as=restaurant">
+              Open a restaurant account
+            </ButtonLink>
+          }
         >
           <p>
             Many farmers give a lower price from a certain number. You see it on the product, and the basket
@@ -88,7 +106,11 @@ export default async function HowItWorksPage() {
         <Part
           id="farmers"
           title="For farmers"
-          action={<ButtonLink href="/sign-up?as=farmer">Sell your food here</ButtonLink>}
+          action={
+            <ButtonLink data-testid="join-as-farmer" href="/sign-up?as=farmer">
+              Sell your food here
+            </ButtonLink>
+          }
         >
           <p>
             You name your price and you get all of it. What the store and we get comes on top, and you see it
@@ -100,7 +122,11 @@ export default async function HowItWorksPage() {
         <Part
           id="stores"
           title="For stores"
-          action={<ButtonLink href="/sign-up?as=store">Join with your store</ButtonLink>}
+          action={
+            <ButtonLink data-testid="join-as-store" href="/sign-up?as=store">
+              Join with your store
+            </ButtonLink>
+          }
         >
           <p>
             You have a shop or a storage room? Farms bring their food to you, and homes around you order it.
@@ -111,7 +137,11 @@ export default async function HowItWorksPage() {
         <Part
           id="drivers"
           title="For drivers"
-          action={<ButtonLink href="/sign-up?as=driver">Deliver near you</ButtonLink>}
+          action={
+            <ButtonLink data-testid="join-as-driver" href="/sign-up?as=driver">
+              Deliver near you
+            </ButtonLink>
+          }
         >
           <p>You choose which jobs you take. We show you only those near you, the shortest way first.</p>
           <p>The whole delivery fee is yours, also when the customer has free delivery.</p>
@@ -125,7 +155,7 @@ export default async function HowItWorksPage() {
           <p>After each delivery you can review the store and the driver. We read the bad ones first.</p>
         </Part>
       </div>
-      <section aria-labelledby="where" className="mt-14">
+      <section data-testid="where-section" aria-labelledby="where" className="mt-14">
         <h2 id="where" className="text-title">
           Where the stores are
         </h2>
@@ -136,18 +166,22 @@ export default async function HowItWorksPage() {
           places={warehouses.map(({ id, name, lat, lng }) => ({ id, name, lat, lng, kind: 'warehouse' }))}
         />
       </section>
-      <section aria-labelledby="practice" className="mt-14 max-w-prose">
+      <section data-testid="practice-section" aria-labelledby="practice" className="mt-14 max-w-prose">
         <h2 id="practice" className="text-heading">
           This is a practice project
         </h2>
         <p className="mt-2 text-ink-soft">
           {BRAND} is made to learn from. No food is sold, and the people, farms and orders are made up. The
           code is open:{' '}
-          <a href={REPO} className="font-semibold text-primary underline">
+          <a data-testid="to-github" href={REPO} className="font-semibold text-primary underline">
             read it on GitHub
           </a>
           . The photographs have free licences.{' '}
-          <Link href="/photo-credits" className="font-semibold text-primary underline">
+          <Link
+            data-testid="to-photo-credits"
+            href="/photo-credits"
+            className="font-semibold text-primary underline"
+          >
             Who took them
           </Link>
           . Names of places come from GeoNames, and the food values from USDA FoodData Central.

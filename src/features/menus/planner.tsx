@@ -38,13 +38,16 @@ export function Planner({ dishes, isVegetarian, shelf, keeping, filter }: Props)
             const row = dishes.filter((dish) => dish.meal === meal && (!isVegetarian || dish.vegetarian));
             if (row.length === 0) return null;
             return (
-              <section key={meal} aria-labelledby={meal}>
+              <section data-testid={`${meal}-section`} key={meal} aria-labelledby={meal}>
                 <h2 id={meal} className="mb-4 text-title">
                   {MEAL_NAMES[meal]}
                 </h2>
-                <ul className="grid gap-x-5 gap-y-9 min-[26rem]:grid-cols-2 xl:grid-cols-4">
+                <ul
+                  data-testid="dish-list"
+                  className="grid gap-x-5 gap-y-9 min-[26rem]:grid-cols-2 xl:grid-cols-4"
+                >
                   {row.map((dish) => (
-                    <li key={dish.id}>
+                    <li data-testid="dish-item" data-id={dish.id} key={dish.id}>
                       <DishCard dish={dish} query={query} eager={meal === 'breakfast'} />
                     </li>
                   ))}
@@ -53,7 +56,11 @@ export function Planner({ dishes, isVegetarian, shelf, keeping, filter }: Props)
             );
           })}
           {chosen.length > 0 && (
-            <a href="#your-menu" className="btn btn-filled state to-menu lg:hidden">
+            <a
+              data-testid="to-your-menu"
+              href="#your-menu"
+              className="btn btn-filled state to-menu lg:hidden"
+            >
               Your menu, {chosen.length} {chosen.length === 1 ? 'dish' : 'dishes'}
               {choices.length > 0 && <span className="tabular-nums">{formatMoney(totalOf(choices))}</span>}
             </a>

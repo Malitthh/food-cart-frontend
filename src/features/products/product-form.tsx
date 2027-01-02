@@ -11,6 +11,7 @@ import { digitsFor, LENGTHS, lengthHint, moneyHint, NUMBERS, shown } from '@/lib
 import { formatMoney, moneyForInput, parseMoney, withShare } from '@/lib/money';
 import { NO_PICTURE } from '@/lib/pictures';
 import { Field, Select, TextArea } from '@/ui/field';
+import { NamedForm } from '@/ui/named-form';
 import { Notice } from '@/ui/notice';
 import { SubmitButton } from '@/ui/submit-button';
 import { useToast } from '@/ui/toast';
@@ -77,7 +78,7 @@ export function ProductForm({ product, terms, foods, farm = product?.farm.name, 
   });
 
   return (
-    <form {...form} className="grid max-w-4xl gap-x-12 gap-y-8 md:grid-cols-[1fr_15rem]">
+    <NamedForm name="product" {...form} className="grid max-w-4xl gap-x-12 gap-y-8 md:grid-cols-[1fr_15rem]">
       <div className="grid content-start gap-5">
         {problem && <Notice>{problem}</Notice>}
         {farms && !product && (
@@ -235,6 +236,6 @@ export function ProductForm({ product, terms, foods, farm = product?.farm.name, 
           </p>
         )}
       </div>
-    </form>
+    </NamedForm>
   );
 }

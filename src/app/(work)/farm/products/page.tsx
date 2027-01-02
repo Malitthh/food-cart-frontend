@@ -35,12 +35,12 @@ export default async function OwnProductsPage({ searchParams }: { searchParams: 
     <>
       <PageHead title="My products">
         <SearchForm action={PATH} label="Search my products" value={q} keep={{ status }} />
-        <ButtonLink href="/farm/products/new" icon="add">
+        <ButtonLink data-testid="suggest-product" href="/farm/products/new" icon="add">
           Suggest a product
         </ButtonLink>
       </PageHead>
       {offers.data.length > 0 && (
-        <section aria-labelledby="offers" className="mt-9 mb-10">
+        <section data-testid="offers-section" aria-labelledby="offers" className="mt-9 mb-10">
           <h2 id="offers" className="text-heading">
             Freshbee asks you for
           </h2>
@@ -51,10 +51,12 @@ export default async function OwnProductsPage({ searchParams }: { searchParams: 
       )}
       <ListFilters>
         <Tabs
+          testId="product-tabs"
           label="State"
           entries={[
-            { label: 'All', href: hrefOf({ status: undefined }), isActive: !status },
+            { key: 'all', label: 'All', href: hrefOf({ status: undefined }), isActive: !status },
             ...TABS.map((entry) => ({
+              key: entry,
               label: PRODUCT_NAMES[entry],
               href: hrefOf({ status: entry }),
               isActive: status === entry,
@@ -74,6 +76,7 @@ export default async function OwnProductsPage({ searchParams }: { searchParams: 
           actions={(product) =>
             !isOffer(product) && (
               <ButtonLink
+                data-testid="product-edit"
                 href={`/farm/products/${product.id}`}
                 look="line"
                 small

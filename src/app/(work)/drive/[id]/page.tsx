@@ -44,7 +44,7 @@ export default async function DriverRunPage({ params }: { params: Promise<{ id: 
         <NextStop key={index} runId={run.id} stop={stop} index={index} count={run.stops.length} />
       )}
       {run.status === 'done' && <Notice kind="good">You are done. Thank you.</Notice>}
-      <section aria-labelledby="stops" className="mt-9">
+      <section data-testid="stops-section" aria-labelledby="stops" className="mt-9">
         <h2 id="stops" className="mb-3 text-heading">
           Order of stops
         </h2>

@@ -23,6 +23,7 @@ export function RecordPayout({ payout }: { payout: OpenPayout }) {
   const { payee, unpaidCents, bonusCents, payCents, orders } = payout;
   return (
     <Confirm
+      testId="record-payout"
       look="filled"
       button="Record payout"
       label={`Record payout, ${payee.name}`}

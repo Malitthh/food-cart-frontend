@@ -19,7 +19,7 @@ export function FreeDelivery({ goodsCents, freeFromCents }: Props) {
   const share = Math.min(1, goodsCents / freeFromCents);
   return (
     <div className="grid gap-2 text-[0.9375rem]">
-      <p className="tabular-nums">
+      <p data-testid="free-delivery" className="tabular-nums">
         {missing > 0 ? `${formatMoney(missing)} more for free delivery` : 'Your delivery is free'}
       </p>
       <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-surface-high">
@@ -48,24 +48,30 @@ export function FarDelivery({ warehouse, nearKm }: FarProps) {
 export function Totals({ amounts, isOld }: { amounts: Amounts; isOld?: boolean }) {
   const { goodsCents, deliveryCents, transferCents, plusCents, totalCents } = amounts;
   const rows = [
-    { name: 'Goods', text: formatMoney(goodsCents) },
-    { name: 'Delivery', text: deliveryCents === 0 ? 'Free' : formatMoney(deliveryCents) },
-    transferCents > 0 && { name: 'Bringing it over', text: formatMoney(transferCents) },
-    plusCents > 0 && { name: `${BRAND} Plus`, text: formatMoney(plusCents) },
+    { key: 'goods', name: 'Goods', text: formatMoney(goodsCents) },
+    { key: 'delivery', name: 'Delivery', text: deliveryCents === 0 ? 'Free' : formatMoney(deliveryCents) },
+    transferCents > 0 && { key: 'transfer', name: 'Bringing it over', text: formatMoney(transferCents) },
+    plusCents > 0 && { key: 'plus', name: `${BRAND} Plus`, text: formatMoney(plusCents) },
   ].filter((row) => row !== false);
   return (
     <dl
+      data-testid="totals"
       aria-busy={isOld || undefined}
       className={cx('grid grid-cols-[1fr_auto] gap-y-1.5 tabular-nums', isOld && 'opacity-60')}
     >
-      {rows.map(({ name, text }) => (
-        <div key={name} className="contents">
+      {rows.map(({ key, name, text }) => (
+        <div key={key} className="contents">
           <dt>{name}</dt>
-          <dd className="text-right">{text}</dd>
+          <dd data-testid={`total-${key}`} className="text-right">
+            {text}
+          </dd>
         </div>
       ))}
       <dt className="mt-2 border-t border-line pt-3 text-heading font-bold">Total</dt>
-      <dd className="mt-2 border-t border-line pt-3 text-right text-heading font-bold">
+      <dd
+        data-testid="total-sum"
+        className="mt-2 border-t border-line pt-3 text-right text-heading font-bold"
+      >
         {formatMoney(totalCents)}
       </dd>
     </dl>

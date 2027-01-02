@@ -34,10 +34,12 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       </PageHead>
       <ListFilters>
         <Tabs
+          testId="user-tabs"
           label="Role"
           entries={[
-            { label: 'All', href: hrefOf({ role: undefined }), isActive: !role },
+            { key: 'all', label: 'All', href: hrefOf({ role: undefined }), isActive: !role },
             ...ROLES.map((entry) => ({
+              key: entry,
               label: ROLE_NAMES[entry],
               href: hrefOf({ role: entry }),
               isActive: role === entry,
@@ -50,7 +52,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
           Try another name or role.
         </Empty>
       ) : (
-        <table className="stack-table">
+        <table id="user-table" data-testid="user-table" className="stack-table">
           <caption className="sr-only">Users</caption>
           <thead>
             <tr>
@@ -67,7 +69,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
           </thead>
           <tbody>
             {users.data.map((user) => (
-              <tr key={user.id}>
+              <tr data-testid="user-row" data-id={user.id} className="user-row" key={user.id}>
                 <th scope="row">
                   {user.name}
                   <span className="under">{user.email}</span>
@@ -77,7 +79,11 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                   {ROLE_NAMES[user.role]}
                   {!user.approved && (
                     <span className="under">
-                      <Link href={`/admin/applications/${user.id}`} className="text-primary underline">
+                      <Link
+                        data-testid="user-application"
+                        href={`/admin/applications/${user.id}`}
+                        className="text-primary underline"
+                      >
                         Application open
                       </Link>
                     </span>
@@ -87,7 +93,9 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                   {formatDay(user.createdAt)}
                 </td>
                 <td className="at-end">
-                  <Tag tone={user.active ? 'good' : 'quiet'}>{user.active ? 'On' : 'Switched off'}</Tag>
+                  <Tag tone={user.active ? 'good' : 'quiet'} status={user.active ? 'on' : 'off'}>
+                    {user.active ? 'On' : 'Switched off'}
+                  </Tag>
                 </td>
                 <td>
                   <div className="row-actions">

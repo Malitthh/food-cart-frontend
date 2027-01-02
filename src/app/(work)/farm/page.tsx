@@ -20,7 +20,11 @@ export default async function FarmOverviewPage() {
         icon="barn"
         as="h1"
         title="Welcome. First tell us about your farm"
-        action={<ButtonLink href="/farm/profile">Set up my farm</ButtonLink>}
+        action={
+          <ButtonLink data-testid="set-up-farm" href="/farm/profile">
+            Set up my farm
+          </ButtonLink>
+        }
       >
         Customers read who grew their food. After that you can add your first product.
       </Empty>
@@ -34,12 +38,12 @@ export default async function FarmOverviewPage() {
   return (
     <>
       <PageHead title={farm.name}>
-        <ButtonLink href="/farm/deliveries/new" icon="van">
+        <ButtonLink data-testid="bring-goods" href="/farm/deliveries/new" icon="van">
           Bring goods
         </ButtonLink>
       </PageHead>
       <EarnedFigures money={money} />
-      <section aria-labelledby="low" className="mt-9">
+      <section data-testid="low-section" aria-labelledby="low" className="mt-9">
         <h2 id="low" className="mb-3 text-heading">
           Running low
         </h2>
@@ -50,13 +54,17 @@ export default async function FarmOverviewPage() {
         )}
         {low.total > low.data.length && (
           <p className="mt-3">
-            <Link href="/farm/stock" className="font-semibold text-primary hover:underline">
+            <Link
+              data-testid="all-low-stock"
+              href="/farm/stock"
+              className="font-semibold text-primary hover:underline"
+            >
               See all {low.total}
             </Link>
           </p>
         )}
       </section>
-      <section aria-labelledby="coming" className="mt-9">
+      <section data-testid="coming-section" aria-labelledby="coming" className="mt-9">
         <h2 id="coming" className="mb-3 text-heading">
           On the way to a store
         </h2>

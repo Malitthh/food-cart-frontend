@@ -23,9 +23,9 @@ export function Waiting({ application: { role, sentAt } }: { application: Applic
   ];
   return (
     <div className="grid gap-6">
-      <ol className="join-stages">
+      <ol data-testid="join-stages" className="join-stages">
         {stages.map(({ icon, title, text, isNow }) => (
-          <li key={title} aria-current={isNow ? 'step' : undefined}>
+          <li data-testid="join-stage" key={title} aria-current={isNow ? 'step' : undefined}>
             <span className="join-number">
               <Icon name={icon} size={18} />
             </span>
@@ -37,7 +37,7 @@ export function Waiting({ application: { role, sentAt } }: { application: Applic
         ))}
       </ol>
       <div className="flex flex-wrap gap-3">
-        <ButtonLink href="/" look="soft">
+        <ButtonLink data-testid="to-shop" href="/" look="soft">
           Look around the shop
         </ButtonLink>
         <TakeBack />

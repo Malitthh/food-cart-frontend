@@ -72,8 +72,10 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
       </PageHead>
       <ListFilters>
         <Tabs
+          testId="application-tabs"
           label="State"
           entries={VIEWS.map((entry) => ({
+            key: entry,
             label: VIEW_NAMES[entry],
             count: counts[entry],
             href: hrefOf({ view: entry }),
@@ -101,7 +103,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
           {q || role ? 'Try another name or group.' : EMPTY[view]}
         </Empty>
       ) : (
-        <table className="stack-table [--facts:2]">
+        <table id="application-table" data-testid="application-table" className="stack-table [--facts:2]">
           <caption className="sr-only">{VIEW_NAMES[view]}</caption>
           <thead>
             <tr>
@@ -118,9 +120,15 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
             {found.data.map((one) => {
               const end = firstEnd(one);
               return (
-                <tr key={one.id}>
+                <tr
+                  data-testid="application-row"
+                  data-id={one.id}
+                  data-status={one.status}
+                  className="application-row"
+                  key={one.id}
+                >
                   <th scope="row">
-                    <Link href={`${PATH}/${one.id}`} className="cover-link">
+                    <Link data-testid="application-link" href={`${PATH}/${one.id}`} className="cover-link">
                       {one.person.name}
                       <span className="under">{one.person.email}</span>
                     </Link>

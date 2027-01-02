@@ -11,11 +11,11 @@ export function rangeProblem({ from, to }: Range): string | null {
 }
 
 /** The ranges that people ask for most. This month ends today: later days have no sales yet. */
-export function usualRanges(today: string): (Range & { label: string })[] {
+export function usualRanges(today: string): (Range & { key: string; label: string })[] {
   const before = addMonths(firstOfMonth(today), -1);
   return [
-    { label: 'Last 7 days', from: addDays(today, -6), to: today },
-    { label: 'This month', from: firstOfMonth(today), to: today },
-    { label: 'Last month', from: before, to: lastOfMonth(before) },
+    { key: 'last-7-days', label: 'Last 7 days', from: addDays(today, -6), to: today },
+    { key: 'this-month', label: 'This month', from: firstOfMonth(today), to: today },
+    { key: 'last-month', label: 'Last month', from: before, to: lastOfMonth(before) },
   ];
 }

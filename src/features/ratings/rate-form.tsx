@@ -1,12 +1,12 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useId } from 'react';
 import { api } from '@/api/browser';
 import type { OrderRatings, Rated } from '@/api/platform-schemas';
 import { reviewForm } from '@/lib/forms';
 import { LENGTHS, lengthHint } from '@/lib/limits';
 import { TextArea } from '@/ui/field';
+import { NamedForm } from '@/ui/named-form';
 import { Notice } from '@/ui/notice';
 import { SubmitButton } from '@/ui/submit-button';
 import { useToast } from '@/ui/toast';
@@ -24,16 +24,22 @@ type Props = { orderId: string; about: Rated; rated: NonNullable<OrderRatings['d
 export function RateForm({ orderId, about, rated: { name, own } }: Props) {
   const router = useRouter();
   const toast = useToast();
-  const id = useId();
+  const id = `rate-${about}`;
   const { errors, problem, isBusy, form } = useSubmit(reviewForm, async (values) => {
     await api.rateOrder(orderId, { about, ...values });
     toast(own ? 'Your review is changed' : `Thank you. ${name} gets your review.`);
     router.refresh();
   });
   return (
-    <form {...form} aria-labelledby={id} className="grid content-start gap-4 rounded-lg bg-surface-low p-5">
+    <NamedForm
+      name="rate"
+      of={about}
+      {...form}
+      aria-labelledby={`${id}-title`}
+      className="grid content-start gap-4 rounded-lg bg-surface-low p-5"
+    >
       <div>
-        <h3 id={id} className="text-heading">
+        <h3 id={`${id}-title`} data-testid="rate-title" className="text-heading">
           {ASK[about].question} {name}?
         </h3>
         <p className="mt-1 text-ink-soft">{ASK[about].hint}</p>
@@ -51,6 +57,6 @@ export function RateForm({ orderId, about, rated: { name, own } }: Props) {
       <SubmitButton busy={isBusy} look={own ? 'line' : 'filled'} className="w-fit">
         {own ? 'Save the change' : 'Send review'}
       </SubmitButton>
-    </form>
+    </NamedForm>
   );
 }

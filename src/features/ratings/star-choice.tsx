@@ -18,7 +18,13 @@ export function StarChoice({ label, value, error, errorId }: Props) {
       >
         {STAR_NAMES.map((name, index) => (
           <label key={name}>
-            <input type="radio" name="stars" value={index + 1} defaultChecked={value === index + 1} />
+            <input
+              data-testid="star-input"
+              type="radio"
+              name="stars"
+              value={index + 1}
+              defaultChecked={value === index + 1}
+            />
             <Icon name="star-full" size={30} />
             <span className="sr-only">{name}</span>
           </label>

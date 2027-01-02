@@ -1,10 +1,13 @@
 'use client';
 
-import { type KeyboardEvent, useId, useRef, useState } from 'react';
+import { type KeyboardEvent, useRef, useState } from 'react';
 import { readDay } from '@/lib/calendar';
 import { formatDate } from '@/lib/dates';
+import { useNames } from './named-form';
 
 type Props = {
+  /** Only for finding it. The form around it does not send this field. */
+  name: string;
   label: string;
   value: string | undefined;
   /** Why this day does not go with the other one. */
@@ -14,8 +17,8 @@ type Props = {
 };
 
 /** A day as text inside the small calendar, for somebody who knows it already. Enter counts, and leaving it too. */
-export function TypedDay({ label, value, error, onDay }: Props) {
-  const id = useId();
+export function TypedDay({ name, label, value, error, onDay }: Props) {
+  const { id, testId } = useNames(name);
   const shown = value ? formatDate(value) : '';
   const [text, setText] = useState(shown);
   // The day was chosen in the calendar below, so the text follows.
@@ -47,6 +50,7 @@ export function TypedDay({ label, value, error, onDay }: Props) {
       </label>
       <input
         id={id}
+        data-testid={`${testId}-input`}
         value={text}
         placeholder="2 Dec 2026"
         autoComplete="off"
@@ -58,7 +62,7 @@ export function TypedDay({ label, value, error, onDay }: Props) {
         className="control"
       />
       {problem && (
-        <p id={`${id}-help`} className="text-[0.875rem] text-error">
+        <p id={`${id}-help`} data-testid={`${testId}-error`} className="text-[0.875rem] text-error">
           {problem}
         </p>
       )}

@@ -7,6 +7,7 @@ import { StarChoice } from '@/features/ratings/star-choice';
 import { reviewForm } from '@/lib/forms';
 import { LENGTHS, lengthHint } from '@/lib/limits';
 import { TextArea } from '@/ui/field';
+import { NamedForm } from '@/ui/named-form';
 import { Notice } from '@/ui/notice';
 import { SubmitButton } from '@/ui/submit-button';
 import { useToast } from '@/ui/toast';
@@ -23,7 +24,7 @@ export function ReviewForm({ productId, review }: Props) {
     router.refresh();
   });
   return (
-    <form {...form} className="grid content-start gap-4 rounded-lg bg-surface-low p-5">
+    <NamedForm name="review" {...form} className="grid content-start gap-4 rounded-lg bg-surface-low p-5">
       <h3 className="text-heading">{review ? 'Change your review' : 'How was it?'}</h3>
       {problem && <Notice>{problem}</Notice>}
       <StarChoice label="Stars" value={review?.stars} error={errors.stars} errorId="stars-error" />
@@ -38,6 +39,6 @@ export function ReviewForm({ productId, review }: Props) {
       <SubmitButton busy={isBusy} className="w-fit">
         {review ? 'Save the change' : 'Send review'}
       </SubmitButton>
-    </form>
+    </NamedForm>
   );
 }

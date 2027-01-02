@@ -20,15 +20,17 @@ const SIGNS: Record<Role, IconName> = {
 export function DemoList({ accounts, next }: { accounts: DemoAccount[]; next: string | undefined }) {
   const { run, isBusy } = useAction();
   return (
-    <section aria-labelledby="demo" className="mt-10 border-t border-line pt-6">
+    <section data-testid="demo-section" aria-labelledby="demo" className="mt-10 border-t border-line pt-6">
       <h2 id="demo" className="text-heading">
         Look around as somebody else
       </h2>
       <p className="mt-1 mb-3 text-ink-soft">This is the demo. These people are made up.</p>
-      <ul className="-mx-3 grid">
+      <ul data-testid="demo-list" className="-mx-3 grid">
         {accounts.map(({ name, role, does, email, password }) => (
-          <li key={email}>
+          <li data-testid="demo-account" key={email}>
             <button
+              data-testid="demo-sign-in"
+              data-id={role}
               type="button"
               disabled={isBusy}
               onClick={() =>

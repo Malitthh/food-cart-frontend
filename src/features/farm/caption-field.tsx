@@ -42,6 +42,7 @@ export function CaptionField({ photo: { id, caption }, label, onSaved }: Props) 
     <div className="relative">
       <Field
         name={`caption-${id}`}
+        testId="farm-photo-caption"
         label={label}
         optional
         value={text}

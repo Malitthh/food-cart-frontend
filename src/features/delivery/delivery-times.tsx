@@ -1,6 +1,6 @@
 'use client';
 
-import { type KeyboardEvent, useId, useState } from 'react';
+import { type KeyboardEvent, useState } from 'react';
 import type { DeliveryDay } from '@/api/schemas';
 import { cx } from '@/lib/cx';
 import { plainDay } from '@/lib/dates';
@@ -24,7 +24,6 @@ type Props = { days: DeliveryDay[]; now: Date; error: string | undefined };
 
 /** Days as tabs, and the four times of a day. A time that is full or closed stays in view, so people see why. */
 export function DeliveryTimes({ days, now, error }: Props) {
-  const id = useId();
   const [shown, setShown] = useState(nextTime(days)?.day ?? days[0]?.day);
   const [chosen, setChosen] = useState('');
 
@@ -39,17 +38,22 @@ export function DeliveryTimes({ days, now, error }: Props) {
 
   return (
     <div
+      data-testid="delivery-times"
       role="radiogroup"
-      aria-labelledby={`${id}-title`}
+      aria-labelledby="delivery-times-title"
       aria-invalid={error ? true : undefined}
-      aria-describedby={error && `${id}-error`}
+      aria-describedby={error && 'delivery-times-error'}
       tabIndex={-1}
     >
-      <h2 id={`${id}-title`} className="text-heading">
+      <h2 id="delivery-times-title" className="text-heading">
         When do we come?
       </h2>
       {error && (
-        <p id={`${id}-error`} className="mt-2 flex items-center gap-1.5 font-medium text-error">
+        <p
+          id="delivery-times-error"
+          data-testid="delivery-times-error"
+          className="mt-2 flex items-center gap-1.5 font-medium text-error"
+        >
           <Icon name="warning" size={18} />
           {error}
         </p>
@@ -65,12 +69,14 @@ export function DeliveryTimes({ days, now, error }: Props) {
           const isShown = day === shown;
           return (
             <button
+              data-testid="delivery-day"
+              data-day={day}
               key={day}
               type="button"
               role="tab"
-              id={`${id}-${day}`}
+              id={`delivery-${day}`}
               aria-selected={isShown}
-              aria-controls={`${id}-${day}-times`}
+              aria-controls={`delivery-${day}-times`}
               tabIndex={isShown ? 0 : -1}
               onClick={() => setShown(day)}
               className={cx(
@@ -88,8 +94,10 @@ export function DeliveryTimes({ days, now, error }: Props) {
         <div
           key={day}
           role="tabpanel"
-          id={`${id}-${day}-times`}
-          aria-labelledby={`${id}-${day}`}
+          data-testid="delivery-day-times"
+          data-day={day}
+          id={`delivery-${day}-times`}
+          aria-labelledby={`delivery-${day}`}
           hidden={day !== shown}
         >
           <div className="grid gap-3 pt-4 grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
@@ -99,6 +107,7 @@ export function DeliveryTimes({ days, now, error }: Props) {
               return (
                 <label key={value} className="choice">
                   <input
+                    data-testid="delivery-time"
                     type="radio"
                     name="delivery"
                     value={value}

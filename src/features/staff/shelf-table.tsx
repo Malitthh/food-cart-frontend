@@ -27,7 +27,7 @@ export function ShelfTable({
   askedName = 'The store asks for more',
 }: Props) {
   return (
-    <table className="stack-table [--facts:2]">
+    <table id="stock-table" data-testid="stock-table" className="stack-table [--facts:2]">
       <caption className="sr-only">{caption}</caption>
       <thead>
         <tr>
@@ -50,12 +50,18 @@ export function ShelfTable({
         {shelves.map((shelf) => {
           const { product, warehouse, quantity, lowStockAt, askedAt, coming } = shelf;
           return (
-            <tr key={`${warehouse.id} ${product.id}`}>
+            <tr
+              data-testid="stock-row"
+              data-id={product.id}
+              data-store={warehouse.id}
+              className="stock-row"
+              key={`${warehouse.id} ${product.id}`}
+            >
               <th scope="row">
                 <ProductName product={product} />
                 {askedAt && (
                   <span className="mt-2 block">
-                    <Tag tone="waiting">{`${askedName}, ${formatDay(askedAt)}`}</Tag>
+                    <Tag tone="waiting" status="asked">{`${askedName}, ${formatDay(askedAt)}`}</Tag>
                   </span>
                 )}
               </th>

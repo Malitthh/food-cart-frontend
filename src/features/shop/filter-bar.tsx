@@ -17,6 +17,9 @@ export function FilterBar({ filters }: { filters: Filters }) {
     <div className="easy-hide flex flex-wrap items-center gap-x-6 gap-y-1" aria-busy={isLoading}>
       <label className="flex min-h-11 items-center gap-2.5 font-medium">
         <input
+          data-testid="in-stock-filter"
+          id="in-stock"
+          name="inStock"
           type="checkbox"
           className="size-5 accent-primary"
           checked={filters.inStock}
@@ -27,6 +30,9 @@ export function FilterBar({ filters }: { filters: Filters }) {
       <label className="flex items-center gap-2.5 font-medium">
         <span className="max-sm:sr-only">Sort</span>
         <select
+          data-testid="sort-select"
+          id="sort"
+          name="sort"
           className="control w-auto"
           value={filters.sort}
           onChange={(event) => go({ sort: event.target.value as Sort })}

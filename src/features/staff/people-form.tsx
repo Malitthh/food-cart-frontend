@@ -8,7 +8,13 @@ type Props = Omit<SearchProps, 'action'> & { list: PeopleList };
 export function PeopleSearch({ list, ...fields }: Props) {
   return (
     <search className="contents">
-      <form action={searchPeople} className="list-search">
+      <form
+        data-testid="people-search-form"
+        id="people-search"
+        name="people-search"
+        action={searchPeople}
+        className="list-search"
+      >
         <input type="hidden" name="list" value={list} />
         <SearchBox {...fields} action={list} />
       </form>

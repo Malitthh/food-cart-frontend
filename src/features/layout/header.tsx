@@ -20,7 +20,7 @@ import { ThemeButton } from './theme';
 
 function HomeLink() {
   return (
-    <Link href="/" aria-label={`${BRAND}, home`} className="rounded-sm">
+    <Link data-testid="logo-link" href="/" aria-label={`${BRAND}, home`} className="rounded-sm">
       <Logo className="h-8.5 w-auto min-[22.5rem]:h-9.5 lg:h-12.5" />
     </Link>
   );
@@ -32,7 +32,7 @@ const pick = ({ name, role, approved }: User) => ({ name, role, approved });
 function Account({ visitor }: { visitor: User | null }) {
   if (visitor) return <AccountMenu user={pick(visitor)} />;
   return (
-    <Link href="/sign-in" className="head-link state">
+    <Link data-testid="sign-in-link" href="/sign-in" className="head-link state">
       <Icon name="person" size={24} />
       Sign in
     </Link>

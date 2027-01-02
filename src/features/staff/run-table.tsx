@@ -8,7 +8,7 @@ import { RunTag } from '@/ui/tag';
 /** Runs with their driver. The whole line opens the run. */
 export function RunTable({ runs, now }: { runs: Run[]; now: Date }) {
   return (
-    <table className="stack-table [--facts:2]">
+    <table id="run-table" data-testid="run-table" className="stack-table [--facts:2]">
       <caption className="sr-only">Runs</caption>
       <thead>
         <tr>
@@ -28,9 +28,15 @@ export function RunTable({ runs, now }: { runs: Run[]; now: Date }) {
       </thead>
       <tbody>
         {runs.map((run) => (
-          <tr key={run.id}>
+          <tr
+            data-testid="run-row"
+            data-id={run.id}
+            data-status={run.status}
+            className="run-row"
+            key={run.id}
+          >
             <th scope="row">
-              <Link href={`/store/runs/${run.id}`} className="cover-link">
+              <Link data-testid="run-table-link" href={`/store/runs/${run.id}`} className="cover-link">
                 {dayName(run.day, now)}
                 <span className="sr-only">, </span>
                 <span className="under whitespace-nowrap">{windowName(run.window)}</span>

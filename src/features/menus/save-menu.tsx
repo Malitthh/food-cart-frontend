@@ -36,7 +36,11 @@ export function SaveMenu({ menu, keeping }: { menu: Menu; keeping: Keeping }) {
   if (keeping === 'no') return null;
   if (keeping === 'sign-in') {
     return (
-      <ButtonLink href={`/sign-in${toQuery({ next: '/menus', why: 'menu' })}`} look="text">
+      <ButtonLink
+        data-testid="save-menu-sign-in"
+        href={`/sign-in${toQuery({ next: '/menus', why: 'menu' })}`}
+        look="text"
+      >
         Sign in to save this menu
       </ButtonLink>
     );
@@ -48,7 +52,7 @@ export function SaveMenu({ menu, keeping }: { menu: Menu; keeping: Keeping }) {
           <Icon name="check" size={20} />
         </span>
         Saved as “{saved.name}”.
-        <Link href={MY_MENUS.href} className="font-semibold underline">
+        <Link data-testid="to-my-menus" href={MY_MENUS.href} className="font-semibold underline">
           {MY_MENUS.label}
         </Link>
       </p>
@@ -56,10 +60,11 @@ export function SaveMenu({ menu, keeping }: { menu: Menu; keeping: Keeping }) {
   }
   return (
     <>
-      <Button look="text" onClick={() => setOpen(true)}>
+      <Button data-testid="save-menu-button" look="text" onClick={() => setOpen(true)}>
         {saved ? `Save the changes to “${saved.name}”` : 'Save this menu'}
       </Button>
       <Ask
+        testId="save-menu"
         open={isOpen}
         onClose={() => setOpen(false)}
         title={saved ? 'Save the changes' : 'Save this menu'}
