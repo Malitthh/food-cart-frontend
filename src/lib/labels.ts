@@ -1,6 +1,7 @@
 import type {
   Category,
   OrderStatus,
+  PayeeKind,
   PhotoStatus,
   ProductStatus,
   Role,
@@ -20,14 +21,22 @@ export const CATEGORY_NAMES: Record<Category, string> = {
   meat: 'Meat & Poultry',
   'grains-flour': 'Grains & Flour',
   spices: 'Spices',
+  'honey-nuts': 'Honey & Nuts',
 };
 
-/** For the row in the header, where nine of them stand side by side. */
+/** For the row in the header, where ten of them stand side by side. */
 export const CATEGORY_TABS: Record<Category, string> = {
   ...CATEGORY_NAMES,
   fish: 'Fish',
   meat: 'Meat',
   'grains-flour': 'Grains',
+};
+
+/** Who gets money from us, one of them and all of them. */
+export const PAYEE_NAMES: Record<PayeeKind, { one: string; many: string }> = {
+  farm: { one: 'Farm', many: 'Farms' },
+  store: { one: 'Store', many: 'Stores' },
+  driver: { one: 'Driver', many: 'Drivers' },
 };
 
 export const ORDER_NAMES: Record<OrderStatus, string> = {
@@ -49,14 +58,14 @@ export const ORDER_NAMES_FOR_CUSTOMERS: Record<OrderStatus, string> = {
 
 /** For the farmer. */
 export const PRODUCT_NAMES: Record<ProductStatus, string> = {
-  draft: 'Waiting for Honeydew',
+  draft: 'Waiting for Freshbee',
   approved: 'In the shop',
   rejected: 'Declined',
-  offered: 'Honeydew asks you',
+  offered: 'Freshbee asks you',
   declined: 'You declined',
 };
-/** For Honeydew, which sees who said no. */
-export const OFFICE_PRODUCT_NAMES: Record<ProductStatus, string> = {
+/** For Freshbee, which sees who said no. */
+export const ADMIN_PRODUCT_NAMES: Record<ProductStatus, string> = {
   draft: 'Waiting',
   approved: 'In the shop',
   rejected: 'Declined',
@@ -65,7 +74,7 @@ export const OFFICE_PRODUCT_NAMES: Record<ProductStatus, string> = {
 };
 
 export const PHOTO_NAMES: Record<PhotoStatus, string> = {
-  draft: 'Waiting for Honeydew',
+  draft: 'Waiting for Freshbee',
   approved: 'On your page',
   rejected: 'Declined',
 };
@@ -87,8 +96,8 @@ export const ROLE_NAMES: Record<Role, string> = {
   customer: 'Customer',
   restaurant: 'Restaurant',
   farmer: 'Farmer',
+  store: 'Store',
   driver: 'Driver',
-  employee: 'Office',
   admin: 'Admin',
 };
 

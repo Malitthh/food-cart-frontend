@@ -10,7 +10,7 @@ type Props = {
   customer: Pick<User, 'name' | 'phone' | 'address'>;
   area?: Area | null;
   errors: FieldErrors;
-  /** Another suburb can mean another warehouse, so the caller asks for the price again. */
+  /** Another suburb can mean another store, so the caller asks for the price again. */
   onPlace?: (to: Destination) => void;
 };
 

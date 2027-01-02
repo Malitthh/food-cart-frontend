@@ -17,7 +17,7 @@ const filters = (isVegetarian: boolean) => [
 export default async function MenusPage({ searchParams }: { searchParams: Promise<RawParams> }) {
   const isVegetarian = (await searchParams).vegetarian === 'true';
   const [dishes, shelf, visitor] = await Promise.all([(await getApi()).recipes(), getShelf(), getVisitor()]);
-  const isBuyer = visitor !== null && canBuy(visitor.role);
+  const isBuyer = visitor !== null && canBuy(visitor);
   return (
     <div className="wrap pt-8">
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">

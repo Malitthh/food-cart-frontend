@@ -1,15 +1,21 @@
 import type { Metadata } from 'next';
-import { ROLES } from '@/api/schemas';
-import { getApi, requireRole } from '@/api/server';
+import type { Role } from '@/api/schemas';
+import { getApi, requireAccount } from '@/api/server';
 import { AddressForm, PasswordForm, ProfileForm } from '@/features/account/account-forms';
 import { CloseAccount } from '@/features/account/close-account';
 import { PlusCard } from '@/features/account/plus-card';
+import { EasyCard } from '@/features/easy/card';
+import { isEasy } from '@/features/easy/server';
+import { canBeEasy } from '@/features/easy/view';
 import { canBuy } from '@/features/layout/menu';
 
 export const metadata: Metadata = { title: 'Profile and password' };
 
+/** Work accounts are closed by an admin, because money or stock may still be open. */
+const BUYERS: Role[] = ['customer', 'restaurant'];
+
 export default async function AccountPage() {
-  const user = await requireRole(ROLES);
+  const user = await requireAccount();
   const { name, phone, email, role, address, plus } = user;
   const prices = role === 'customer' ? await (await getApi()).prices() : null;
   return (
@@ -28,9 +34,10 @@ export default async function AccountPage() {
           </h2>
           <PasswordForm />
         </section>
-        {canBuy(role) && <AddressForm user={{ name, phone, address }} />}
+        {canBuy(user) && <AddressForm user={{ name, phone, address }} />}
+        {canBeEasy(user) && <EasyCard isOn={await isEasy()} />}
         {prices && <PlusCard plus={plus} prices={prices} />}
-        {canBuy(role) && <CloseAccount />}
+        {BUYERS.includes(role) && <CloseAccount />}
       </div>
     </div>
   );

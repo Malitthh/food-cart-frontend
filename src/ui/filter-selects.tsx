@@ -29,6 +29,7 @@ export function FilterSelects({ action, keep, filters, day }: Props) {
     const now = Object.fromEntries(all.map((filter) => [filter.name, filter.value]));
     router.push(action + toQuery({ ...keep, ...now, [name]: value }));
   };
+  if (filters.length === 0 && !day) return null;
   return (
     <form action={action} className="filter-selects">
       <HiddenFields keep={keep} />

@@ -20,7 +20,7 @@ export function PlusCard({ plus, prices }: { plus: User['plus']; prices: Prices 
         {BRAND} Plus
       </h2>
       <p className="mt-2">
-        Free delivery near our warehouses from {formatMoney(freeFromCents)} of food, and not only from{' '}
+        Free delivery near our stores from {formatMoney(freeFromCents)} of food, and not only from{' '}
         {formatMoney(prices.freeFromCents)}. It costs {formatMoney(cents)} for {days} days and comes on your
         next order.
       </p>

@@ -12,7 +12,7 @@ import { AcceptOrder } from './order-buttons';
 const TOO_LONG_H = 2;
 const GOODS_SHOWN = 2;
 
-/** What an accepted order waits for: goods from another warehouse, a run, or nothing any more. */
+/** What an accepted order waits for: goods from another store, a run, or nothing any more. */
 function NextStep({ order, now }: { order: Order; now: Date }) {
   if (order.status === 'pending') return <AcceptOrder order={order} small />;
   if (order.status !== 'processing') return null;
@@ -27,7 +27,7 @@ function NextStep({ order, now }: { order: Order; now: Date }) {
   const { day, window } = order.delivery;
   return (
     <ButtonLink
-      href={`/office/runs/new${toQuery({ warehouseId: order.warehouse.id, day, window })}`}
+      href={`/store/runs/new${toQuery({ warehouseId: order.warehouse.id, day, window })}`}
       small
       aria-label={`Plan a run, order ${order.number}`}
     >
@@ -48,7 +48,7 @@ function OrderRow({ order, now, withWarehouse, isOpen }: Shown & { order: Order 
       <div className="min-w-0">
         <div className="flex items-baseline gap-x-3">
           <h3 className="min-w-0 font-text text-base font-bold">
-            <Link href={`/office/orders/${order.id}`} className="cover-link">
+            <Link href={`/store/orders/${order.id}`} className="cover-link">
               {business?.name ?? address.name}
             </Link>
           </h3>

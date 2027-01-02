@@ -50,7 +50,9 @@ describe('R7 a basket that somebody changed by hand does not break the shop', ()
 
 describe('R2 a basket that cannot be delivered is stopped before the checkout', () => {
   const trouble = (code: 'OUT_OF_STOCK' | 'NOT_FOR_SALE', available: number) => {
-    const quote = makeQuote({ problems: [{ productId: 'p1', name: 'Navel Orange', code, available }] });
+    const quote = makeQuote({
+      problems: [{ productId: 'p1', name: 'Navel Orange', code, available, similar: [] }],
+    });
     return checkLines([line()], quote)[0]?.trouble;
   };
 

@@ -2,12 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { Role } from '@/api/schemas';
 import { BasketIcon, useBasketWords } from '@/features/basket/basket-icon';
 import { SEARCH_FIELD } from '@/features/shop/search-box';
 import { Icon } from '@/ui/icon';
 import { Bar, barPlace, Place } from './bar';
-import { activeEntry, BASKET, canBuy, type Entry, FAVOURITES, homeOf, ORDERS } from './menu';
+import { activeEntry, BASKET, canBuy, type Entry, FAVOURITES, homeOf, ORDERS, type Who } from './menu';
 
 const HOME: Entry = { href: '/', label: 'Home', icon: 'home' };
 
@@ -40,14 +39,15 @@ function SearchPlace() {
   );
 }
 
-export function ShopBar({ role }: { role: Role | undefined }) {
+export function ShopBar({ visitor }: { visitor: Who | null }) {
   const path = usePathname();
   const entry = (item: Entry) => <Place entry={item} isActive={activeEntry([item], path) !== undefined} />;
   const home = <Place entry={HOME} isActive={path === HOME.href} />;
-  if (role && !canBuy(role)) {
+  if (visitor && !canBuy(visitor)) {
+    const label = visitor.approved ? 'Work' : 'My application';
     return (
       <Bar label="Shop" className="md:hidden">
-        {[home, <SearchPlace key="search" />, entry({ href: homeOf(role), label: 'Work', icon: 'store' })]}
+        {[home, <SearchPlace key="search" />, entry({ href: homeOf(visitor), label, icon: 'store' })]}
       </Bar>
     );
   }

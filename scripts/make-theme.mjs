@@ -34,7 +34,7 @@ const tone = (seed, value) => colourAt(SEEDS[seed], value);
 const WORK_ROLES = {
   farmer: ['#a9d8b0', '#0f3a1c', '#1f6b36', '#ddf1e0', 145],
   driver: ['#f6bd96', '#4a1f04', '#94470f', '#fde8da', 50],
-  employee: ['#c9bbf2', '#2a1a5e', '#5b3fa8', '#e9e3fb', 295],
+  store: ['#c9bbf2', '#2a1a5e', '#5b3fa8', '#e9e3fb', 295],
   admin: ['#8fd6cf', '#06332f', '#0f6864', '#d5f0ed', 190],
 };
 
@@ -45,6 +45,7 @@ const CHART = [
   ['#7a56c2', '#9a78e0'],
   ['#5f9a1e', '#6fa32a'],
   ['#c8387a', '#d64f8c'],
+  ['#8f4a00', '#b06a20'],
 ];
 
 /** Role: [seed, tone in light, tone in dark]. Tones 50 apart are always readable as text. */

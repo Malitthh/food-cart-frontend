@@ -61,7 +61,9 @@ const list = new Intl.ListFormat('en-AU');
 /** Says only what is in it. Nobody checked a farm or a kitchen, so it never says "free from". */
 export const containsText = (contains: Allergen[] | null) =>
   contains?.length ? `Contains ${list.format(contains.map(allergenName))}` : null;
-const allergenName = (allergen: Allergen) => (allergen === 'mollusc' ? 'molluscs' : allergen);
+/** On a list of what is in a food, most names are the word itself. */
+const SPOKEN: Partial<Record<Allergen, string>> = { mollusc: 'molluscs', 'tree-nuts': 'tree nuts' };
+const allergenName = (allergen: Allergen) => SPOKEN[allergen] ?? allergen;
 
 export const NUTRIENTS = [
   { key: 'protein', name: 'Protein' },

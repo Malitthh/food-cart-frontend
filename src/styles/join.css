@@ -1,0 +1,418 @@
+/* Joining, documents, jobs and notices. */
+@layer components {
+  .join-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .join-steps :is(a, .join-later) {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding-block: 0.25rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .join-later {
+    color: var(--on-surface-soft);
+  }
+  .join-number {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1.5px solid var(--outline);
+    border-radius: 99px;
+    background: var(--surface);
+    font-variant-numeric: tabular-nums;
+  }
+  [aria-current="step"] .join-number {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  [data-done] .join-number,
+  .join-stages li:first-child .join-number {
+    border-color: transparent;
+    background: var(--leaf-soft);
+    color: var(--on-leaf-soft);
+  }
+  @media (max-width: 30rem) {
+    .join-steps :is(a, .join-later) {
+      flex-direction: column;
+      align-items: flex-start;
+      font-size: 0.9375rem;
+    }
+  }
+
+  /* What happens after sending, one under the other with a line between them. */
+  .join-stages li {
+    position: relative;
+    display: flex;
+    gap: 1rem;
+    padding-bottom: 1.75rem;
+  }
+  .join-stages li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 2.25rem;
+    bottom: 0.25rem;
+    left: 1rem;
+    border-left: 1.5px solid var(--outline-soft);
+  }
+
+  .paper-card {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--outline-soft);
+    border-radius: var(--radius-lg);
+  }
+  .paper-parts {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 40rem) {
+    .paper-parts {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  /* A document keeps its own shape. */
+  .paper-picture {
+    width: 100%;
+    height: auto;
+    max-height: 18rem;
+    border-radius: var(--radius-md);
+    background: var(--surface-low);
+    object-fit: contain;
+  }
+
+  .details-list {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .details-list > div {
+    display: grid;
+    gap: 0 1.5rem;
+  }
+  .details-list dt {
+    color: var(--on-surface-soft);
+  }
+  .details-list dd {
+    font-weight: 500;
+  }
+  @media (min-width: 40rem) {
+    .details-list > div {
+      grid-template-columns: 9rem minmax(0, 1fr);
+    }
+  }
+}
+
+/* News, jobs, ratings, and the first page of an admin. */
+@layer components {
+  .bell-count {
+    position: absolute;
+    top: 0.2rem;
+    right: 0.1rem;
+    min-width: 1.15rem;
+    padding-inline: 0.25rem;
+    border-radius: 99px;
+    background: var(--error);
+    color: var(--on-error);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.15rem;
+    text-align: center;
+  }
+  .news-panel {
+    position: absolute;
+    z-index: 50;
+    right: 0;
+    width: 22rem;
+    max-height: min(32rem, calc(100dvh - 6rem));
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+    overflow-y: auto;
+    border: 1px solid var(--outline-soft);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--on-surface);
+    box-shadow: var(--shadow-floating);
+  }
+  /* On a phone it takes the whole width, because the bell is not at the edge. */
+  @media (max-width: 40rem) {
+    .news-panel {
+      position: fixed;
+      top: 3.75rem;
+      right: 0.75rem;
+      left: 0.75rem;
+      width: auto;
+    }
+  }
+  .news-panel:focus {
+    outline: none;
+  }
+  /* Stays in sight while the list scrolls. */
+  .news-head {
+    position: sticky;
+    z-index: 1;
+    top: -0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3rem;
+    margin-top: -0.5rem;
+    padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+    background: var(--surface);
+  }
+  .news-clear {
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-md);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .news-row {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--radius-md);
+  }
+  .news-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 99px;
+    background: var(--surface-high);
+    color: var(--on-surface-soft);
+  }
+  .news-icon.is-new {
+    background: var(--primary-soft);
+    color: var(--on-primary-soft);
+  }
+
+  .job-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--outline-soft);
+    border-radius: var(--radius-lg);
+  }
+  @media (max-width: 30rem) {
+    .job-card .btn {
+      width: 100%;
+    }
+  }
+
+  .rating-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2.5rem;
+    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface-low);
+  }
+  .rating-summary > ol {
+    min-width: 14rem;
+  }
+  .rating-bar {
+    flex: 1;
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: 99px;
+    background: var(--surface-high);
+  }
+  .rating-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--honey-sign);
+  }
+
+  .rated-cards {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+  @container work (min-width: 44rem) {
+    .rated-cards {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .rated-card {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--outline-soft);
+    border-radius: var(--radius-lg);
+  }
+  .rated-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 3rem;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    margin-inline: -0.6rem;
+    padding-inline: 0.6rem;
+    border-radius: var(--radius-md);
+  }
+  .rated-line > :last-child {
+    grid-column: 3;
+  }
+  .rated-line[aria-current] {
+    background: var(--primary-soft);
+    color: var(--on-primary-soft);
+  }
+  .rated-low {
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--error-soft);
+    color: var(--on-error-soft);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .rated-more summary {
+    width: fit-content;
+    padding-block: 0.6rem;
+    color: var(--primary);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .rated-more[open] summary {
+    display: none;
+  }
+  .rating-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.4rem 1.25rem;
+    padding-block: 0.9rem;
+  }
+  .rating-row > div {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .rating-order {
+    color: var(--primary);
+    font-weight: 600;
+    text-align: right;
+  }
+  .rating-order:hover {
+    text-decoration: underline;
+  }
+  @container work (min-width: 40rem) {
+    .rating-row {
+      grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+      align-items: baseline;
+    }
+    .rating-row > div {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+
+  .task-tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  @container work (min-width: 44rem) {
+    .task-tiles {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .task-tile {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 0.5rem;
+    height: 100%;
+    min-height: 8.5rem;
+    padding: 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    background: var(--primary-soft);
+    color: var(--on-primary-soft);
+  }
+  .task-todo {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 600;
+  }
+  .task-tile.is-news {
+    border-color: var(--outline-soft);
+    background: var(--surface);
+    color: var(--on-surface);
+  }
+  .task-tile.is-news .task-todo {
+    color: var(--primary);
+  }
+  .task-tile.is-alarm {
+    background: var(--error-soft);
+    color: var(--on-error-soft);
+  }
+  .task-tile.is-quiet,
+  .task-tile.is-quiet .task-todo {
+    border-color: transparent;
+    background: var(--surface-low);
+    color: var(--on-surface-soft);
+    font-weight: 400;
+  }
+  .people-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .people-tile {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto auto 1.75rem;
+    justify-items: start;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1rem;
+    border: 1px solid var(--outline-soft);
+    border-radius: var(--radius-lg);
+  }
+  .people-tile:hover {
+    border-color: var(--primary);
+  }
+  /* It lies above the link of the whole tile. */
+  .people-new {
+    position: relative;
+    z-index: 1;
+    padding: 0.15rem 0.6rem;
+    border-radius: var(--radius-sm);
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  @container work (min-width: 34rem) {
+    .people-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @container work (min-width: 64rem) {
+    .people-row {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+  .job-list {
+    display: grid;
+    gap: 0.75rem;
+  }
+  @container work (min-width: 52rem) {
+    .job-list {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+}

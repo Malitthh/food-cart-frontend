@@ -5,9 +5,9 @@ import { contentPolicy } from './lib/content-policy';
 import { uploadProblem } from './lib/uploads';
 
 const API = '/api/v1/';
-const PHOTO_UPLOAD = /\/photos?$/;
+const PHOTO_UPLOAD = /\/(photos?|documents)$/;
 const NEEDS_ACCOUNT =
-  /^\/(checkout|orders|favourites|my-menus|account|business|admin|office|farm|drive)(\/|$)/;
+  /^\/(checkout|orders|favourites|my-menus|account|business|join|admin|store|farm|drive)(\/|$)/;
 
 function signInFirst(request: NextRequest) {
   const { pathname, search } = request.nextUrl;

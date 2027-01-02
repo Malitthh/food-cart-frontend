@@ -14,7 +14,7 @@ export function FilterBar({ filters }: { filters: Filters }) {
   const go = (change: Partial<Filters>) => startTransition(() => router.push(hrefFor(filters, change)));
 
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-1" aria-busy={isLoading}>
+    <div className="easy-hide flex flex-wrap items-center gap-x-6 gap-y-1" aria-busy={isLoading}>
       <label className="flex min-h-11 items-center gap-2.5 font-medium">
         <input
           type="checkbox"

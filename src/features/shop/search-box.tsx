@@ -39,7 +39,7 @@ function Suggestion({ product }: { product: Product }) {
 
 const MOST = 5;
 
-/** Search with suggestions from the shelf of the visitor's own warehouse. The last entry opens the full list. */
+/** Search with suggestions from the shelf of the visitor's own store. The last entry opens the full list. */
 export function SearchBox({ shelf, className }: { shelf: string | undefined; className?: string }) {
   const router = useRouter();
   const [text, setText] = useState('');

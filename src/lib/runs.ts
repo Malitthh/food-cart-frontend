@@ -7,7 +7,7 @@ export const RUN_NAMES: Record<RunStatus, string> = {
   done: 'Done',
 };
 
-/** One run has one warehouse and one delivery time, so orders that share both belong together. */
+/** One run has one store and one delivery time, so orders that share both belong together. */
 export function groupForRuns(orders: Order[]): Order[][] {
   const keyOf = ({ warehouse, delivery }: Order) => `${warehouse.id} ${delivery.day} ${delivery.window}`;
   const groups = new Map<string, Order[]>();

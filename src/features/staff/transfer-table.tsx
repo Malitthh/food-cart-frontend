@@ -36,7 +36,7 @@ function Goods({ items }: { items: Transfer['items'] }) {
   );
 }
 
-/** Goods on the move, from a farm or from another warehouse. */
+/** Goods on the move, from a farm or from another store. */
 export function TransferTable({ transfers, caption, now, actions }: Props) {
   return (
     <table className="stack-table">

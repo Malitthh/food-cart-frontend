@@ -15,7 +15,7 @@ export function StartRun({ id, warehouse }: { id: string; warehouse: string }) {
     <Button
       icon="wheel"
       busy={isBusy}
-      onClick={() => run(() => api.startRun(id), `Drive to ${warehouse} first`)}
+      onClick={() => run(() => api.startRun(id), `Go to ${warehouse} first`)}
     >
       Start this run
     </Button>
@@ -38,7 +38,7 @@ export function NextStop({ runId, stop, index, count }: Props) {
   const cash = cashCents === null ? '' : ` and you have ${formatMoney(cashCents)}`;
   const isWarehouse = kind === 'warehouse';
   const finish = () =>
-    run(() => api.finishStop(runId, index), isWarehouse ? 'Loaded. Have a good drive.' : `${name} is done`);
+    run(() => api.finishStop(runId, index), isWarehouse ? 'Loaded. Have a good trip.' : `${name} is done`);
   return (
     <section aria-labelledby="next" className="rounded-lg border-2 border-primary p-5">
       <p className="font-semibold text-primary">
@@ -87,8 +87,8 @@ export function NextStop({ runId, stop, index, count }: Props) {
         className="mt-5 w-full"
         look="filled"
         button={isWarehouse ? 'Everything is loaded' : 'Delivered'}
-        title={isWarehouse ? 'Is everything in the van?' : `Is ${name} done?`}
-        yes={isWarehouse ? 'Yes, drive on' : 'Yes, delivered'}
+        title={isWarehouse ? 'Do you have everything?' : `Is ${name} done?`}
+        yes={isWarehouse ? 'Yes, go on' : 'Yes, delivered'}
         isBusy={isBusy}
         onYes={finish}
       >

@@ -23,7 +23,8 @@ export async function Hero() {
           your door
         </h1>
         <p className="mt-4 max-w-sm text-[1.0625rem] leading-snug md:text-[1.1875rem]">
-          Fruit, fish, meat, spices, or a whole menu. Choose a time, and we bring it.
+          Fruit, fish, meat, honey, or a whole menu, from a store near you. Choose a time, and somebody brings
+          it.
         </p>
         <NextDelivery className="mt-2 font-semibold min-[100rem]:hidden" />
         <div className="hero-actions">

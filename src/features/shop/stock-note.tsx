@@ -3,7 +3,7 @@ import { isMany } from '@/lib/stock';
 
 type Props = { product: Pick<Product, 'stock' | 'here'>; place: string | undefined };
 
-/** What the shelf of the visitor's own warehouse says. Before we know the area, all warehouses count together. */
+/** What the shelf of the visitor's own store says. Before we know the area, all stores count together. */
 export function StockNote({ product: { stock, here }, place }: Props) {
   const count = here ?? stock;
   if (stock === 0) return <span className="font-semibold text-error">Sold out</span>;

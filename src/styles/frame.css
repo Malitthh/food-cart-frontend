@@ -151,8 +151,8 @@
     font-weight: 600;
     white-space: nowrap;
   }
-  /* Between tablet and desktop all the words fit, but not with the icons. */
-  @media (min-width: 64rem) and (max-width: 79.99rem) {
+  /* Up to a wide screen all the words fit, but not with the icons. */
+  @media (min-width: 64rem) and (max-width: 89.99rem) {
     .head-tabs svg {
       display: none;
     }

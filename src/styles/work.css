@@ -1,4 +1,4 @@
-/* The work areas: office, admin, farm and drive. */
+/* The work areas: store, admin, farm and drive. */
 @layer components {
   .work-side {
     position: sticky;

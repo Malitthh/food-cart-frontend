@@ -1,3 +1,4 @@
+import type { Quote } from '@/api/schemas';
 import { BRAND } from '@/lib/brand';
 import { cx } from '@/lib/cx';
 import { formatMoney } from '@/lib/money';
@@ -28,6 +29,18 @@ export function FreeDelivery({ goodsCents, freeFromCents }: Props) {
         />
       </div>
     </div>
+  );
+}
+
+type FarProps = { warehouse: Quote['warehouse']; nearKm: number };
+
+/** Only restaurants with a large order get here. It says why the way costs more than usual. */
+export function FarDelivery({ warehouse, nearKm }: FarProps) {
+  if (!warehouse) return null;
+  return (
+    <p className="text-[0.9375rem]">
+      {warehouse.name} is {warehouse.km}&nbsp;km away. Each km after the first {nearKm} costs extra.
+    </p>
   );
 }
 

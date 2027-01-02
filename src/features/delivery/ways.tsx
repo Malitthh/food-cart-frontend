@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { type ReactNode, useId } from 'react';
 import type { Quote, Way } from '@/api/schemas';
 import { nextTime, timeName } from '@/lib/delivery';
 import { formatMoney } from '@/lib/money';
@@ -44,15 +44,17 @@ function WayCard({ way, isChosen, onChoose }: { way: Way; isChosen: boolean; onC
 }
 
 type Props = {
-  quote: Pick<Quote, 'missing' | 'ways' | 'warehouse'>;
+  quote: Pick<Quote, 'ways' | 'warehouse'> & { missing: Omit<Quote['missing'][number], 'similar'>[] };
   chosen: Way | undefined;
   /** Without it the cards only inform, as on the page of a product. */
   onChoose?: (id: string) => void;
   error?: string;
+  /** What a customer can do about each missing food. Without it the list only names them. */
+  children?: ReactNode;
 };
 
-/** Says what the nearest warehouse lacks, and puts the ways side by side. Nothing is chosen for the customer. */
-export function Ways({ quote: { missing, ways, warehouse }, chosen, onChoose, error }: Props) {
+/** Says what the nearest store lacks, and puts the ways side by side. Nothing is chosen for the customer. */
+export function Ways({ quote: { missing, ways, warehouse }, chosen, onChoose, error, children }: Props) {
   const id = useId();
   if (!warehouse || missing.length === 0) return null;
   return (
@@ -67,14 +69,16 @@ export function Ways({ quote: { missing, ways, warehouse }, chosen, onChoose, er
       <h2 id={`${id}-title`} className="text-heading">
         Not everything is in {warehouse.name} today
       </h2>
-      <ul className="mt-2">
-        {missing.map((entry) => (
-          <li key={entry.productId}>{missingText(entry, warehouse.name)}</li>
-        ))}
-      </ul>
+      {children ?? (
+        <ul className="mt-2">
+          {missing.map((entry) => (
+            <li key={entry.productId}>{missingText(entry, warehouse.name)}</li>
+          ))}
+        </ul>
+      )}
       {ways.length > 0 && (
-        <p className="mt-2">
-          {onChoose ? 'You can still have it all. Choose how:' : 'You can still have it:'}
+        <p className={children ? 'mt-5 font-semibold' : 'mt-2'}>
+          {onChoose ? 'Or have everything as you chose it:' : 'You can still have it:'}
         </p>
       )}
       {error && (

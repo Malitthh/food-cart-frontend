@@ -41,7 +41,7 @@ export default async function OwnStockPage({ searchParams }: { searchParams: Pro
         </ButtonLink>
       </PageHead>
       <p className="mb-4 max-w-prose text-ink-soft">
-        This is what our warehouses have of your food, the emptiest shelf first.
+        This is what our stores have of your food, the emptiest shelf first.
       </p>
       <ListFilters>
         <Tabs
@@ -52,7 +52,7 @@ export default async function OwnStockPage({ searchParams }: { searchParams: Pro
             isActive: view === entry,
           }))}
         />
-        <FilterSelects action={PATH} keep={{ view }} filters={[warehouseFilter(warehouses, warehouseId)]} />
+        <FilterSelects action={PATH} keep={{ view }} filters={warehouseFilter(warehouses, warehouseId)} />
       </ListFilters>
       {shelves.data.length === 0 ? (
         <Empty icon="warehouse" title={view === 'all' ? 'Nothing here yet' : 'Every shelf has enough'}>

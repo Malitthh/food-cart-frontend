@@ -10,16 +10,11 @@
 }
 
 @layer components {
-  /* The parts of the bee turn around the place where they grow. */
+  /* A wing moves where it grows, and a letter stands on the line. */
   .bee,
-  .bee-eye,
   .bee-wing,
-  .bee-leaf,
-  .logo-letter {
+  .logo-perch {
     transform-box: fill-box;
-    transform-origin: center;
-  }
-  .bee-wing {
     transform-origin: bottom;
   }
 
@@ -38,14 +33,14 @@
     left: -60px;
     animation: go-through 1900ms linear infinite;
   }
-  /* The dots behind her. */
+  /* The dots behind it. */
   .flying-bee::before {
     content: "";
     position: absolute;
     top: 55%;
     right: calc(100% + 4px);
     width: 3.5rem;
-    border-top: 4px dotted var(--logo-trail);
+    border-top: 4px dotted var(--logo-wing);
   }
   .flying-bee .bee {
     animation: bob 475ms ease-in-out infinite alternate;
@@ -58,41 +53,46 @@
     clip-path: inset(50%);
   }
 
-  /* Point at the logo, or reach it with the keys: she jumps off her leaf and lands on it again. */
+  /* Point at the logo, or reach it with the keys: the wings take off from the b, and land on it again. */
   a > .logo[data-bounce],
   a:focus-visible > .logo {
     & .bee {
-      animation: hover var(--time-bee) ease-in-out;
+      animation: hover 1000ms ease-in-out;
     }
     & .bee-wing {
-      animation: flap 80ms 10 ease-in-out alternate;
+      animation: flap 90ms 10 ease-in-out alternate;
+    }
+    & .logo-perch {
+      animation: give 360ms 780ms ease-in-out;
     }
   }
 
   /*
-   * The first page of a visit, and the first one after signing in: she flies in along the dots, once around
-   * the loop. Every letter drops in when she passes. Then she turns around, lands on her leaf, and blinks.
+   * The first page of a visit, and the first one after signing in: a thin line draws the letters around the b.
+   * The wings glide in and land on it. It gives a little, and from there the colour runs through the name.
    */
   :root[data-arrival] a > .logo {
+    & .logo-letter {
+      stroke: var(--logo-word);
+      stroke-width: 2.4;
+      stroke-dasharray: 1;
+      animation:
+        letter-line 1150ms calc(var(--n) * 40ms) cubic-bezier(0.5, 0, 0.2, 1) backwards,
+        letter-line-out 260ms 1740ms linear forwards,
+        letter-colour 360ms calc(1440ms + var(--far) * 50ms) ease-out backwards;
+    }
+    & .logo-perch {
+      animation:
+        letter-in 480ms 275ms var(--curve-out) backwards,
+        give 380ms 1480ms ease-in-out;
+    }
     & .bee {
-      animation: bee-in 1700ms linear backwards;
+      animation: bee-in 1250ms 280ms cubic-bezier(0.35, 0.1, 0.35, 1) backwards;
     }
     & .bee-wing {
-      animation: flap 80ms 20 ease-in-out alternate;
-    }
-    & .logo-trail {
-      animation: trail-in 1360ms linear backwards;
-    }
-    & .logo-letter {
-      animation: letter-in 450ms calc(120ms + var(--n) * 150ms) var(--curve-out) backwards;
-    }
-    & .bee-leaf {
       animation:
-        leaf-in 500ms 700ms var(--curve-out) backwards,
-        give 400ms 1620ms ease-in-out;
-    }
-    & .bee-eye {
-      animation: bee-blink 300ms 2100ms ease-in-out;
+        flap 90ms 280ms 13 ease-in-out alternate,
+        settle 520ms 1560ms ease-in-out;
     }
   }
 
@@ -107,123 +107,92 @@
     animation-timing-function: var(--curve-out);
   }
 
-  /* The places are those of the trail in logo-shapes.json. She looks to the left until she lands. */
+  /* From the right, down over the two e, and up to the b. */
   @keyframes bee-in {
     0% {
-      transform: translate(690px, -8px) scale(-0.7, 0.7);
+      transform: translate(150px, -34px) rotate(-14deg) scale(0.8);
       opacity: 0;
     }
-    9% {
-      transform: translate(650px, -40px) scale(-0.7, 0.7);
+    18% {
+      transform: translate(118px, -10px) rotate(-10deg) scale(0.84);
       opacity: 1;
     }
-    18% {
-      transform: translate(570px, -55px) scale(-0.7, 0.7);
+    42% {
+      transform: translate(76px, 4px) rotate(-4deg) scale(0.9);
     }
-    28% {
-      transform: translate(478px, -44px) scale(-0.7, 0.7);
+    66% {
+      transform: translate(32px, -8px) rotate(6deg) scale(0.96);
     }
-    36% {
-      transform: translate(396px, -37px) scale(-0.7, 0.7);
+    84% {
+      transform: translate(3px, -13px);
     }
-    40% {
-      transform: translate(377px, -56px) scale(-0.7, 0.7) rotate(40deg);
-    }
-    44% {
-      transform: translate(396px, -75px) scale(-0.7, 0.7) rotate(20deg);
-    }
-    48% {
-      transform: translate(415px, -56px) scale(-0.7, 0.7) rotate(-15deg);
-    }
-    52% {
-      transform: translate(396px, -37px) scale(-0.7, 0.7);
-    }
-    60% {
-      transform: translate(320px, -51px) scale(-0.74, 0.74);
-    }
-    68% {
-      transform: translate(228px, -72px) scale(-0.8, 0.8);
-    }
-    76% {
-      transform: translate(151px, -65px) scale(-0.88, 0.88);
-    }
-    82% {
-      transform: translate(70px, -58px) scale(-0.94, 0.94);
-    }
-    89% {
-      transform: translate(6px, -46px);
-    }
-    95% {
-      transform: translate(0, 5px) scale(1.05, 0.93);
-    }
-  }
-  @keyframes trail-in {
-    from {
-      clip-path: inset(-10px -10px -10px 100%);
-    }
-    to {
-      clip-path: inset(-10px);
+    100% {
+      transform: none;
     }
   }
   @keyframes letter-in {
     from {
-      transform: translateY(-55%);
+      transform: translateY(40%);
       opacity: 0;
     }
-    60% {
-      transform: translateY(10%);
-      opacity: 1;
-    }
   }
-  @keyframes leaf-in {
+  @keyframes letter-line {
     from {
-      transform: scale(0.2);
-      opacity: 0;
-    }
-    65% {
-      transform: scale(1.06);
+      stroke-dashoffset: 1;
     }
   }
-  /* A leaf under a bee that has just landed. */
+  @keyframes letter-line-out {
+    to {
+      stroke-opacity: 0;
+    }
+  }
+  @keyframes letter-colour {
+    from {
+      fill-opacity: 0;
+    }
+  }
+  /* A letter on which something has just landed. */
   @keyframes give {
     40% {
-      transform: translateY(6px) rotate(2deg);
+      transform: scale(1.03, 0.95);
     }
     75% {
-      transform: translateY(-2px) rotate(-1deg);
+      transform: scale(0.99, 1.02);
     }
   }
   @keyframes hover {
-    25% {
-      transform: translateY(-20px) rotate(-6deg);
+    28% {
+      transform: translateY(-15px) rotate(-5deg);
     }
-    50% {
-      transform: translateY(-13px) rotate(4deg);
+    55% {
+      transform: translateY(-17px) rotate(5deg);
     }
-    72% {
-      transform: translateY(-18px);
+    82% {
+      transform: translateY(0);
     }
-    88% {
-      transform: translateY(4px) scale(1.04, 0.95);
+    91% {
+      transform: translateY(-2px);
+    }
+  }
+  @keyframes settle {
+    35% {
+      transform: scaleY(0.72);
+    }
+    70% {
+      transform: scaleY(1.1);
     }
   }
   @keyframes flap {
     to {
-      transform: scaleX(0.5) rotate(12deg);
-    }
-  }
-  @keyframes bee-blink {
-    45%,
-    60% {
-      transform: scaleY(0.08);
+      transform: scaleY(0.6);
     }
   }
   @keyframes bob {
     from {
-      transform: translateY(-14px) rotate(-3deg);
+      transform: translateY(-12px) rotate(-3deg);
     }
     to {
-      transform: translateY(14px) rotate(3deg);
+      transform: translateY(12px) rotate(3deg);
     }
   }
   @keyframes go-through {

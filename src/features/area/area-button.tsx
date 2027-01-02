@@ -4,13 +4,17 @@ import { useState } from 'react';
 import { cx } from '@/lib/cx';
 import { Icon } from '@/ui/icon';
 import { AreaDialog } from './area-dialog';
-import type { Area } from './place';
+import { type Area, storeFor } from './place';
 
-/** What it is, the suburb, and where the food comes from. The last one only has room on a wide screen. */
+/** What it is, the suburb, and where the food comes from. The last one only stands where it has room. */
 function wordsFor(area: Area | null): [above: string, below: string, from?: string] {
   if (!area) return ['Where do you live?', 'Choose your suburb'];
-  if (!area.delivers) return ['Too far for us', area.to.city];
-  return ['Delivering to', area.to.city, ` · from ${area.warehouse.name}`];
+  if (!storeFor(area)) return ['Too far for us', area.to.city];
+  return [
+    area.delivers ? 'Delivering to' : 'Large orders to',
+    area.to.city,
+    ` · from ${area.warehouse.name}`,
+  ];
 }
 
 /** Two lines beside the logo on a wide screen, one line under the search on a small one. */
@@ -29,12 +33,17 @@ export function AreaButton({ area, className }: { area: Area | null; className?:
           <Icon name="pin" size={24} />
         </span>
         <span className="flex min-w-0 items-baseline gap-x-1.5 xl:block xl:leading-tight">
-          <span className="font-normal text-ink-soft max-[22.5rem]:hidden xl:block xl:text-[0.875rem]">
+          <span
+            className={cx(
+              'font-normal text-ink-soft xl:block xl:text-[0.875rem]',
+              area ? 'max-[22.5rem]:hidden' : 'max-sm:hidden',
+            )}
+          >
             {above}
           </span>{' '}
           <span className="block truncate">
             {below}
-            {from && <span className="max-md:hidden">{from}</span>}
+            {from && <span className="max-md:hidden xl:hidden">{from}</span>}
           </span>
         </span>
       </button>

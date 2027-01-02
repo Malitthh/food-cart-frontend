@@ -18,7 +18,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
     api.foods(),
   ]);
 
-  // An offer of Honeydew is answered in the list. It cannot be changed here.
+  // An offer of Freshbee is answered in the list. It cannot be changed here.
   if (isOffer(product)) redirect('/farm/products');
 
   return (
@@ -30,7 +30,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
       </div>
       {product.rejectionReason && (
         <Notice className="mb-6 max-w-4xl">
-          Honeydew declined: {product.rejectionReason} Change it and save, and we look again.
+          Freshbee declined: {product.rejectionReason} Change it and save, and we look again.
         </Notice>
       )}
       <ProductForm product={product} terms={terms} foods={foods} />

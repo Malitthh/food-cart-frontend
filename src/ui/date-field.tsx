@@ -10,15 +10,23 @@ import { describe, Frame, type Texts } from './field';
 import { useDismiss } from './use-dismiss';
 import { useReady } from './use-ready';
 
-type Props = Texts & { value: string; today: string; min: string; max: string };
+type Props = Texts & {
+  /** Empty while nobody has chosen one. */
+  value: string;
+  today: string;
+  min: string;
+  max: string;
+  /** For a day that is saved by itself, as soon as it can be read. */
+  onDay?: (day: string) => void;
+};
 
 /**
  * A day of a form. It can be typed, "2 Dec 2026" or "2/12/2026", or chosen from a small calendar.
  * Before the scripts run it is the date field of the browser.
  */
-export function DateField({ name, label, hint, error, value, today, min, max }: Props) {
+export function DateField({ name, label, hint, error, value, today, min, max, onDay }: Props) {
   const base = { id: useId(), name, label, hint, error };
-  const [text, setText] = useState(formatDate(value));
+  const [text, setText] = useState(value && formatDate(value));
   const [isOpen, setOpen] = useState(false);
   const isReady = useReady();
   const box = useRef<HTMLSpanElement>(null);
@@ -37,6 +45,7 @@ export function DateField({ name, label, hint, error, value, today, min, max }: 
     flushSync(() => setText(formatDate(next)));
     // The form hears of a day that was typed by itself, and of a chosen one only like this.
     sent.current?.dispatchEvent(new Event('input', { bubbles: true }));
+    onDay?.(next);
     close();
     box.current?.querySelector<HTMLElement>('[aria-expanded]')?.focus();
   };
@@ -51,7 +60,11 @@ export function DateField({ name, label, hint, error, value, today, min, max }: 
           value={text}
           autoComplete="off"
           onChange={(event) => setText(event.target.value)}
-          onBlur={() => day && setText(formatDate(day))}
+          onBlur={() => {
+            if (!day) return;
+            setText(formatDate(day));
+            onDay?.(day);
+          }}
           className="control pr-12"
         />
         <IconButton

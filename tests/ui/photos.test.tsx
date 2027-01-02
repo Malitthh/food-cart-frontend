@@ -34,7 +34,7 @@ describe('R10 a farmer adds photos', () => {
       .upload(screen.getByLabelText('Add your first photos'), files);
   };
 
-  it('sends one after the other, and each says that Honeydew looks at it first', async () => {
+  it('sends one after the other, and each says that Freshbee looks at it first', async () => {
     const ends: ((photo: OwnPhoto) => void)[] = [];
     const send = vi
       .spyOn(uploads, 'uploadFarmPhoto')
@@ -44,7 +44,7 @@ describe('R10 a farmer adds photos', () => {
     await act(async () => ends[0]?.(makeOwnPhoto({ id: 'n1', status: 'draft', caption: '' })));
     expect(send).toHaveBeenCalledTimes(2);
     const cards = within(screen.getByRole('list', { name: 'Your photos' }));
-    expect(cards.getByText('Waiting for Honeydew')).toBeInTheDocument();
+    expect(cards.getByText('Waiting for Freshbee')).toBeInTheDocument();
   });
 
   it('shows how far it is', async () => {
@@ -130,7 +130,7 @@ describe('R10 a farmer looks after the photos', () => {
     await userEvent.tab();
     expect(await screen.findByText('Saved')).toBeInTheDocument();
     expect(save).toHaveBeenCalledExactlyOnceWith('a', 'Our field');
-    expect(screen.getByText('Waiting for Honeydew')).toBeInTheDocument();
+    expect(screen.getByText('Waiting for Freshbee')).toBeInTheDocument();
   });
 
   it.each([
@@ -182,7 +182,7 @@ describe('R10 a farmer chooses favourites', () => {
   });
 });
 
-describe('R10 the office checks a photo', () => {
+describe('R10 the admin checks a photo', () => {
   const photo = { ...WAITS, farm: { id: 'f1', name: 'Hillside Farm', town: 'Gatton' }, product: null };
 
   it('accepts it with one press', async () => {

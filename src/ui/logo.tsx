@@ -2,34 +2,27 @@
 
 import type { AnimationEvent, CSSProperties, PointerEvent } from 'react';
 import { cx } from '@/lib/cx';
-import { BeeShapes, LeafShapes } from './bee';
-import { letters, trail } from './logo-shapes.json';
+import { Wings } from './bee';
+import { letters } from './logo-shapes.json';
 
-/** "honey" has one colour and "dew" the other. */
-const FIRST_PART = 5;
-const BASELINE = 140;
+/** The b of "bee". The wings sit on its stem. */
+const PERCH = 5;
+const STEM = 235.3;
 
 function Name() {
-  return (
-    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-      {letters.map(({ x, d, bar }, index) => (
-        <g
-          key={x}
-          transform={`translate(${x} ${BASELINE})`}
-          className={index < FIRST_PART ? 'stroke-(--logo-first)' : 'stroke-(--logo-second)'}
-        >
-          {/* She comes from the right, so the last letter is the first one she passes. */}
-          <g className="logo-letter" style={{ '--n': letters.length - 1 - index } as CSSProperties}>
-            <path d={d} strokeWidth="16" />
-            {bar && <path d={bar} strokeWidth="11" />}
-          </g>
-        </g>
-      ))}
+  return letters.map(({ x, d }, index) => (
+    <g key={x} transform={`translate(${x} 0)`}>
+      <path
+        d={d}
+        pathLength={1}
+        className={cx('fill-(--logo-word)', index === PERCH ? 'logo-perch' : 'logo-letter')}
+        style={{ '--n': index, '--far': Math.abs(index - PERCH) } as CSSProperties}
+      />
     </g>
-  );
+  ));
 }
 
-/** She always lands again, also when the mouse has left. Nothing starts while she is still flying in. */
+/** The wings always land again, also when the mouse has left. Nothing starts while they are still flying in. */
 function jump({ currentTarget }: PointerEvent<SVGElement>) {
   if (!('arrival' in document.documentElement.dataset)) currentTarget.dataset.bounce = '';
 }
@@ -37,27 +30,22 @@ function land({ animationName, currentTarget }: AnimationEvent<SVGElement>) {
   if (animationName === 'hover') delete currentTarget.dataset.bounce;
 }
 
-/** The bee on her leaf, the way she came, and the name. The link around it carries the spoken name. */
+/** The name, with two leaves on the b that are its wings. The link around it carries the spoken name. */
 export function Logo({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="-6 -5 792 201"
+      viewBox="0 -96 387 97.5"
       aria-hidden="true"
       onPointerEnter={jump}
       onAnimationEnd={land}
       className={cx('logo overflow-visible', className)}
     >
-      <path
-        d={trail}
-        fill="none"
-        strokeWidth="7.5"
-        strokeLinecap="round"
-        strokeDasharray="0.1 14.5"
-        className="logo-trail stroke-(--logo-trail)"
-      />
       <Name />
-      <LeafShapes />
-      <BeeShapes />
+      <g transform={`translate(${STEM} -74)`}>
+        <g className="bee">
+          <Wings gap={1.6} />
+        </g>
+      </g>
     </svg>
   );
 }

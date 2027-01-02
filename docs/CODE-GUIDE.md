@@ -72,7 +72,8 @@ await writeFileSync(`./public/db/${uuid}.json`, JSON.stringify(req.body));
 
 ```ts
 // better: this shop saves nothing. A call goes to the back end, which asks who you are
-if (pathname.startsWith(API)) return NextResponse.rewrite(new URL(pathname + search, apiUrl()));
+if (pathname.startsWith(API))
+  return NextResponse.rewrite(new URL(pathname + search, apiUrl()));
 ```
 
 ### 5. The server closes the area, not the menu
@@ -106,7 +107,7 @@ A hidden link is not a lock. The back end checks every call again, because a lay
 - **One address.** Every call goes to this shop. `src/proxy.ts` passes it on, so the session cookie never goes to another website.
 - **Maps come from outside.** A page with a map loads its pictures from `tiles.openfreemap.org`, which then sees the address of the computer and which part of the country is on the map. A driver can open the map of a suburb on `openstreetmap.org`. That link has the middle of the suburb, never a street or a name.
 - **What the browser keeps:** the basket, the dishes of a menu, the chosen colours and the suburb. No name, no address, no key. Signing out removes what belongs to a person.
-- **Nothing private in an address.** People in the office search by name or email with a form that is sent, not with a link. A link ends up in histories and logs.
+- **Nothing private in an address.** Stores and the admin search by name or email with a form that is sent, not with a link. A link ends up in histories and logs.
 - **No stale pages.** Pages of an account are never stored, and the back button loads them again. After signing out it shows the sign-in page.
 - **A page after the login must be ours.** `safeNext` in `src/lib/params.ts` refuses `//evil.example` and its relatives.
 - **Scripts need a word.** Each answer has a new random word, and only scripts with that word run. Somebody who gets a script into a product name gets nothing.

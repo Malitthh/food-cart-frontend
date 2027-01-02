@@ -7,10 +7,10 @@ export type DemoAccount = { name: string; role: Role; does: string; email: strin
 const PEOPLE: [name: string, role: Role, does: string][] = [
   ['Emma Clarke', 'customer', 'buys food for a home'],
   ['Lucy Harper', 'restaurant', 'buys for a restaurant'],
-  ['Ruby Anderson', 'farmer', 'sells from a farm'],
-  ['Noah Parker', 'driver', 'brings the food'],
-  ['Liam Walker', 'employee', 'works in the office'],
-  ['Olivia Bennett', 'admin', 'runs the business'],
+  ['Ruby Anderson', 'farmer', 'grows food and brings it to the stores'],
+  ['Liam Walker', 'store', 'keeps the food in a store and packs orders'],
+  ['Noah Parker', 'driver', 'collects orders and brings them home'],
+  ['Olivia Bennett', 'admin', 'checks everybody and keeps the numbers'],
 ];
 const PASSWORD = 'Practice-123';
 

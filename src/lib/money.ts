@@ -14,7 +14,7 @@ export function parseMoney(text: string): number | null {
 export const centsInWords = (cents: number) =>
   cents < 100 ? `${cents} ${cents === 1 ? 'cent' : 'cents'}` : formatMoney(cents);
 
-/** What customers pay when the farmer gets `farmCents`: the share of Honeydew on top, up to the next 5 cents. */
+/** What customers pay when the farmer gets `farmCents`: the share of Freshbee on top, up to the next 5 cents. */
 export const withShare = (farmCents: number, percent: number) =>
   Math.ceil((farmCents * (100 + percent)) / 500) * 5;
 

@@ -1,3 +1,4 @@
+import type { ApplicationStatus } from '@/api/platform-schemas';
 import type {
   OrderStatus,
   PhotoStatus,
@@ -65,6 +66,16 @@ const TRANSFER_TONES: Record<TransferStatus, Tone> = {
   cancelled: 'quiet',
 };
 
+const APPLICATION: Record<ApplicationStatus, { tone: Tone; name: string }> = {
+  draft: { tone: 'quiet', name: 'Not sent yet' },
+  sent: { tone: 'waiting', name: 'To read' },
+  returned: { tone: 'bad', name: 'Sent back' },
+  approved: { tone: 'good', name: 'Approved' },
+};
+
+export const ApplicationTag = ({ status }: { status: ApplicationStatus }) => (
+  <Tag tone={APPLICATION[status].tone}>{APPLICATION[status].name}</Tag>
+);
 export const PhotoTag = ({ status }: { status: PhotoStatus }) => (
   <Tag tone={PHOTO_TONES[status]}>{PHOTO_NAMES[status]}</Tag>
 );

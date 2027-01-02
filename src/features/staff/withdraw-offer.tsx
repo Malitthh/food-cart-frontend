@@ -10,7 +10,7 @@ export function WithdrawOffer({ id, name }: { id: string; name: string }) {
   const router = useRouter();
   const withdraw = async () => {
     if (await run(() => api.withdrawOffer(id), `The offer of ${name} is gone`))
-      router.replace('/office/products?view=asked');
+      router.replace('/admin/products?view=asked');
   };
   return (
     <Confirm

@@ -9,16 +9,15 @@ type Group = { title?: string; entries: Entry[] };
 /** `name` stands next to the logo. `onPhone` are the places of the bar at the bottom; "More" has all of them. */
 export type Area = { name: string; home: string; groups: Group[]; onPhone: string[] };
 
-const OFFICE: Entry[] = [
-  { href: '/office', label: 'Today', icon: 'clock' },
-  { href: '/office/calendar', label: 'Calendar', icon: 'calendar' },
-  { href: '/office/orders', label: 'Orders', icon: 'receipt' },
-  { href: '/office/runs', label: 'Runs', icon: 'wheel' },
-  { href: '/office/stock', label: 'Stock', icon: 'warehouse' },
-  { href: '/office/transfers', label: 'Transfers', icon: 'transfer' },
-  { href: '/office/products', label: 'Products', icon: 'box' },
-  { href: '/office/photos', label: 'Photos', icon: 'images' },
-  { href: '/office/vehicles', label: 'Vehicles', icon: 'van' },
+/** One store sees only its own. The admin has the same lists for all of them. */
+const STORE: Entry[] = [
+  { href: '/store', label: 'Today', icon: 'clock' },
+  { href: '/store/calendar', label: 'Calendar', icon: 'calendar' },
+  { href: '/store/orders', label: 'Orders', icon: 'receipt' },
+  { href: '/store/runs', label: 'Runs', icon: 'wheel' },
+  { href: '/store/stock', label: 'Stock', icon: 'warehouse' },
+  { href: '/store/transfers', label: 'Transfers', icon: 'transfer' },
+  { href: '/store/vehicles', label: 'Vehicles', icon: 'van' },
 ];
 
 /** The work places of the roles. It only decides what is shown; every page and the back end check the role again. */
@@ -41,12 +40,34 @@ export const AREAS: Partial<Record<Role, Area>> = {
     ],
     onPhone: ['/farm', '/farm/products', '/farm/deliveries', '/farm/earnings'],
   },
-  driver: { name: 'Drive', home: '/drive', groups: [], onPhone: [] },
-  employee: {
-    name: 'Office',
-    home: '/office',
-    groups: [{ entries: OFFICE }],
-    onPhone: ['/office', '/office/orders', '/office/runs', '/office/stock'],
+  driver: {
+    name: 'Drive',
+    home: '/drive',
+    groups: [
+      {
+        entries: [
+          { href: '/drive', label: 'Jobs', icon: 'wheel' },
+          { href: '/drive/calendar', label: 'Calendar', icon: 'calendar' },
+          { href: '/drive/earnings', label: 'Earnings', icon: 'coins' },
+          { href: '/drive/reviews', label: 'Reviews', icon: 'star' },
+        ],
+      },
+    ],
+    onPhone: ['/drive', '/drive/calendar', '/drive/earnings', '/drive/reviews'],
+  },
+  store: {
+    name: 'Store',
+    home: '/store',
+    groups: [
+      {
+        entries: [
+          ...STORE,
+          { href: '/store/earnings', label: 'Earnings', icon: 'coins' },
+          { href: '/store/reviews', label: 'Reviews', icon: 'star' },
+        ],
+      },
+    ],
+    onPhone: ['/store', '/store/orders', '/store/runs', '/store/stock'],
   },
   admin: {
     name: 'Admin',
@@ -55,15 +76,19 @@ export const AREAS: Partial<Record<Role, Area>> = {
       {
         entries: [
           { href: '/admin', label: 'Overview', icon: 'home' },
+          { href: '/admin/applications', label: 'Applications', icon: 'paper' },
+          { href: '/admin/products', label: 'Products', icon: 'box' },
+          { href: '/admin/photos', label: 'Photos', icon: 'images' },
+          { href: '/admin/reviews', label: 'Reviews', icon: 'star' },
           { href: '/admin/revenue', label: 'Revenue', icon: 'chart' },
           { href: '/admin/payouts', label: 'Payouts', icon: 'coins' },
-          { href: '/admin/warehouses', label: 'Warehouses', icon: 'warehouse' },
+          { href: '/admin/warehouses', label: 'Stores', icon: 'warehouse' },
           { href: '/admin/users', label: 'Users and roles', icon: 'users' },
         ],
       },
-      { title: 'Office', entries: OFFICE },
+      { title: 'All stores', entries: STORE },
     ],
-    onPhone: ['/admin', '/admin/revenue', '/admin/payouts', '/office'],
+    onPhone: ['/admin', '/admin/applications', '/admin/products', '/store/orders'],
   },
 };
 
@@ -73,20 +98,28 @@ export const MENUS: Entry = { href: '/menus', label: 'Menus', icon: 'pot' };
 export const MY_MENUS: Entry = { href: '/my-menus', label: 'My menus', icon: 'pot' };
 export const BASKET: Entry = { href: '/basket', label: 'Basket', icon: 'basket' };
 
+/** An account as the menus see it. Without `approved` it waits for an admin, and can only work on its papers. */
+export type Who = { role: Role; approved: boolean };
+
+/** Where somebody tells us who they are, and sends their papers. */
+export const JOIN: Entry = { href: '/join', label: 'My application', icon: 'paper' };
+export const PAPERS: Entry = { ...JOIN, label: 'My papers' };
+
 /** Guests can shop too. They sign in when they pay, or when they want to keep something. */
-export const canBuy = (role: Role | undefined) => role === undefined || AREAS[role] === undefined;
+export const canBuy = (visitor: Who | null | undefined) =>
+  !visitor || (visitor.approved && AREAS[visitor.role] === undefined);
 
 /** Who looks at the shop: nobody can put something in a basket from a work account. */
 export type Buyer = 'home' | 'restaurant' | null;
-export function buyerOf(visitor: { role: Role } | null): Buyer {
-  if (!canBuy(visitor?.role)) return null;
+export function buyerOf(visitor: Who | null): Buyer {
+  if (!canBuy(visitor)) return null;
   return visitor?.role === 'restaurant' ? 'restaurant' : 'home';
 }
 
 /** Where a person lands after signing in. */
-export const homeOf = (role: Role) => AREAS[role]?.home ?? '/';
+export const homeOf = ({ role, approved }: Who) => (approved ? (AREAS[role]?.home ?? '/') : JOIN.href);
 
-/** The longest matching entry wins, or "/office" would also light up on "/office/orders". */
+/** The longest matching entry wins, or "/store" would also light up on "/store/orders". */
 export function activeEntry(entries: { href: string }[], path: string): string | undefined {
   return entries
     .map((entry) => entry.href)

@@ -111,7 +111,8 @@ export const makeQuote = (change: Partial<Quote> = {}): Quote => ({
   goodsCents: 900,
   plusCents: 0,
   freeFromCents: 8000,
-  freeKm: 15,
+  nearKm: 20,
+  farFromCents: 30_000,
   warehouse: { ...BRISBANE, km: 8 },
   problem: null,
   missing: [],
@@ -238,7 +239,7 @@ const ENTRIES: { [K in CalendarEntry['kind']]: EntryOf<K> } = {
     day: DAY,
     window: null,
     id: 'y1',
-    farm: { id: 'f1', name: 'Hillside Farm' },
+    payee: { kind: 'farm', id: 'f1', name: 'Hillside Farm' },
     cents: 1250,
   },
 };

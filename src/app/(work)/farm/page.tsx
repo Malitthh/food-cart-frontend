@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getApi } from '@/api/server';
+import { EarnedFigures } from '@/features/earnings/own-earnings';
 import { CancelDelivery } from '@/features/farm/cancel-delivery';
 import { ShelfTable } from '@/features/staff/shelf-table';
 import { TransferTable } from '@/features/staff/transfer-table';
 import { ButtonLink } from '@/ui/button';
 import { Empty } from '@/ui/empty';
-import { Figures } from '@/ui/figures';
 import { PageHead } from '@/ui/page-head';
 
 export const metadata: Metadata = { title: 'Overview' };
@@ -38,27 +38,13 @@ export default async function FarmOverviewPage() {
           Bring goods
         </ButtonLink>
       </PageHead>
-      <Figures
-        figures={[
-          {
-            name: 'Waits for you',
-            cents: money.unpaidCents,
-            note: 'We pay it with the next payout',
-          },
-          {
-            name: 'On its way',
-            cents: money.comingCents,
-            note: 'In orders that are not delivered yet',
-          },
-          { name: 'Paid so far', cents: money.paidCents },
-        ]}
-      />
+      <EarnedFigures money={money} />
       <section aria-labelledby="low" className="mt-9">
         <h2 id="low" className="mb-3 text-heading">
           Running low
         </h2>
         {low.data.length === 0 ? (
-          <p className="text-ink-soft">All warehouses have enough of your products.</p>
+          <p className="text-ink-soft">All stores have enough of your products.</p>
         ) : (
           <ShelfTable shelves={low.data} caption="Products that run low" withWarehouse />
         )}
@@ -72,7 +58,7 @@ export default async function FarmOverviewPage() {
       </section>
       <section aria-labelledby="coming" className="mt-9">
         <h2 id="coming" className="mb-3 text-heading">
-          On the way to a warehouse
+          On the way to a store
         </h2>
         {coming.data.length === 0 ? (
           <p className="text-ink-soft">Nothing at the moment.</p>

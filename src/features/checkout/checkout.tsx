@@ -7,11 +7,12 @@ import { api } from '@/api/browser';
 import { ApiError } from '@/api/client';
 import type { User } from '@/api/schemas';
 import { type CheckedLine, stopsTheOrder } from '@/features/basket/check';
+import { MissingFood } from '@/features/basket/missing-food';
 import { useBasketState } from '@/features/basket/provider';
 import { basket } from '@/features/basket/store';
 import { Totals } from '@/features/basket/totals';
 import { DeliveryTimes } from '@/features/delivery/delivery-times';
-import { Ways } from '@/features/delivery/ways';
+import { farText } from '@/lib/delivery';
 import { checkoutForm } from '@/lib/forms';
 import { LENGTHS, lengthHint } from '@/lib/limits';
 import { formatMoney } from '@/lib/money';
@@ -99,6 +100,7 @@ export function Checkout({ customer, now }: Props) {
   const quote = checked?.quote;
   const way = checked?.way;
   const newCents = way?.totalCents;
+  const far = quote && farText(quote, 'This place');
   const isNewPrice = oldCents !== null && newCents !== undefined && newCents !== oldCents;
   const isStopped = checked?.lines.some((line) => stopsTheOrder(line.trouble)) ?? true;
   return (
@@ -127,13 +129,9 @@ export function Checkout({ customer, now }: Props) {
           </Notice>
         )}
         <AddressFields customer={customer} area={area} errors={errors} onPlace={setDestination} />
-        {quote?.problem === 'TOO_FAR' && (
-          <Notice kind="info">
-            This place is too far from all our warehouses. Please choose another suburb.
-          </Notice>
-        )}
+        {far && <Notice kind="info">{far}</Notice>}
         {quote && quote.missing.length > 0 ? (
-          <Ways quote={quote} chosen={way} onChoose={chooseWay} error={errors.way} />
+          <MissingFood quote={quote} chosen={way} onChoose={chooseWay} error={errors.way} />
         ) : (
           way && <input type="hidden" name="way" value={wayId(way)} />
         )}

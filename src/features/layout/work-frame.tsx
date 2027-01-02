@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { User } from '@/api/schemas';
+import { Bell } from '@/features/notices/bell';
 import { BRAND } from '@/lib/brand';
 import { Logo } from '@/ui/logo';
 import { AccountMenu } from './account-menu';
@@ -12,7 +13,7 @@ import { SideMenu, WorkBar } from './work-menu';
 type Props = { visitor: User | null; counts?: Counts; children: ReactNode };
 
 export function WorkFrame({ visitor, counts = {}, children }: Props) {
-  const area = visitor ? AREAS[visitor.role] : undefined;
+  const area = visitor?.approved ? AREAS[visitor.role] : undefined;
   const hasMenu = visitor !== null && area !== undefined && area.groups.length > 0;
   return (
     <div data-role={visitor?.role} className="contents">
@@ -20,18 +21,26 @@ export function WorkFrame({ visitor, counts = {}, children }: Props) {
         <Link
           href={area?.home ?? '/'}
           aria-label={`${BRAND} ${area?.name ?? ''}, home`}
-          className="flex w-fit items-center gap-2.5 rounded-sm"
+          className="flex w-fit items-baseline gap-2.5 rounded-sm"
         >
           <Logo className="h-8 w-auto" />
           {area && (
-            <span className="border-l border-line pl-2.5 font-semibold text-ink-soft max-[22.5rem]:hidden">
+            // The word stands on the same line as the letters of the logo. The wings above do not count.
+            <span className="flex items-baseline gap-2.5 leading-none font-semibold text-ink-soft max-[22.5rem]:hidden">
+              <span className="h-6 w-px bg-line" />
               {area.name}
             </span>
           )}
         </Link>
         <div className="flex items-center md:gap-1">
           <ThemeButton />
-          {visitor && <AccountMenu user={{ name: visitor.name, role: visitor.role }} isAtWork />}
+          {visitor && <Bell role={visitor.role} />}
+          {visitor && (
+            <AccountMenu
+              user={{ name: visitor.name, role: visitor.role, approved: visitor.approved }}
+              isAtWork
+            />
+          )}
         </div>
       </header>
       <div className="flex flex-1">

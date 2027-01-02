@@ -3,10 +3,13 @@
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
 import { api } from '@/api/browser';
+import type { Driver } from '@/api/platform-schemas';
 import type { Order, Vehicle } from '@/api/schemas';
+import { RIDE_NAMES } from '@/features/join/words';
 import { cx } from '@/lib/cx';
 import { timeName } from '@/lib/delivery';
 import { runForm } from '@/lib/forms';
+import { needsPlate } from '@/lib/join-forms';
 import { placesOf } from '@/lib/runs';
 import { Select } from '@/ui/field';
 import { Notice } from '@/ui/notice';
@@ -14,17 +17,24 @@ import { SubmitButton } from '@/ui/submit-button';
 import { useToast } from '@/ui/toast';
 import { useSubmit } from '@/ui/use-submit';
 
-type Driver = { id: string; name: string };
 type Props = { orders: Order[]; drivers: Driver[]; vehicles: Vehicle[]; now: Date };
 
-/** The orders of one warehouse and one delivery time. The line about places warns before the back end refuses. */
+/** The orders of one store and one delivery time. The line about places warns before the back end refuses. */
 export function PlanRun({ orders, drivers, vehicles, now }: Props) {
   const [first] = orders;
   const id = useId();
   const router = useRouter();
   const toast = useToast();
   const [left, setLeft] = useState<string[]>([]);
+  const [driverId, setDriverId] = useState('');
   const [vehicleId, setVehicleId] = useState('');
+  const driver = drivers.find((one) => one.id === driverId);
+  // Most drivers bring their own, and somebody on foot has shown us no licence for anything else.
+  const possible = driver && !needsPlate(driver.ride) ? [] : vehicles;
+  const choose = (next: string) => {
+    setDriverId(next);
+    setVehicleId(drivers.find((one) => one.id === next)?.vehicle.id ?? '');
+  };
   const chosen = orders.filter((order) => !left.includes(order.id));
   const needed = placesOf(chosen);
   const room = vehicles.find((vehicle) => vehicle.id === vehicleId)?.places;
@@ -33,7 +43,7 @@ export function PlanRun({ orders, drivers, vehicles, now }: Props) {
     if (!first) return;
     const run = await api.planRun({ ...who, ...first.delivery, orderIds: chosen.map((order) => order.id) });
     toast(`${run.number} is planned`);
-    router.push(`/office/runs/${run.id}`);
+    router.push(`/store/runs/${run.id}`);
     router.refresh();
   });
   if (!first) return null;
@@ -73,11 +83,17 @@ export function PlanRun({ orders, drivers, vehicles, now }: Props) {
         </ul>
         <div className="grid content-start gap-4">
           {problem && <Notice>{problem}</Notice>}
-          <Select name="driverId" label="Driver" defaultValue="" error={errors.driverId}>
+          <Select
+            name="driverId"
+            label="Driver"
+            value={driverId}
+            onChange={(event) => choose(event.target.value)}
+            error={errors.driverId}
+          >
             <option value="">Choose one</option>
-            {drivers.map((driver) => (
-              <option key={driver.id} value={driver.id}>
-                {driver.name}
+            {drivers.map(({ id: value, name, ride, town }) => (
+              <option key={value} value={value}>
+                {name}, {RIDE_NAMES[ride].toLowerCase()}, {town}
               </option>
             ))}
           </Select>
@@ -89,7 +105,12 @@ export function PlanRun({ orders, drivers, vehicles, now }: Props) {
             error={errors.vehicleId}
           >
             <option value="">Choose one</option>
-            {vehicles.map(({ id: value, plate, type, places }) => (
+            {driver && (
+              <option value={driver.vehicle.id}>
+                {driver.vehicle.plate ? `${driver.vehicle.plate}, their own` : RIDE_NAMES[driver.ride]}
+              </option>
+            )}
+            {possible.map(({ id: value, plate, type, places }) => (
               <option key={value} value={value}>
                 {plate}, {type}, {places} places
               </option>

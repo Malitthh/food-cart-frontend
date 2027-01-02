@@ -1,6 +1,6 @@
 import type { OwnProduct } from '@/api/schemas';
 
-/** Honeydew asked for it, and the farm has not said yes. It belongs to Honeydew until then. */
+/** Freshbee asked for it, and the farm has not said yes. It belongs to Freshbee until then. */
 export const isOffer = ({ status }: Pick<OwnProduct, 'status'>) =>
   status === 'offered' || status === 'declined';
 
@@ -8,6 +8,6 @@ export const isOffer = ({ status }: Pick<OwnProduct, 'status'>) =>
 export const mayDelete = ({ status, stock }: Pick<OwnProduct, 'status' | 'stock'>) =>
   (status === 'draft' || status === 'rejected') && stock === 0;
 
-/** The photo that waits for Honeydew. One that was declined does not come back like this. */
+/** The photo that waits for Freshbee. One that was declined does not come back like this. */
 export const photoToApprove = ({ newPhoto }: Pick<OwnProduct, 'newPhoto'>) =>
   newPhoto?.status === 'draft' ? newPhoto.id : null;

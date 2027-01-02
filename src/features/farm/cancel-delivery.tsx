@@ -19,7 +19,7 @@ export function CancelDelivery({ transfer: { id, number, status } }: { transfer:
       isBusy={isBusy}
       onYes={() => run(() => api.cancelDelivery(id), `${number} is cancelled`)}
     >
-      The warehouse no longer waits for these goods.
+      The store no longer waits for these goods.
     </Confirm>
   );
 }

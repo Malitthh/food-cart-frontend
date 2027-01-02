@@ -1,36 +1,39 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-dark.svg">
-  <img src="public/brand/logo-light.svg" alt="Honeydew" width="280">
+  <img src="public/brand/logo-light.svg" alt="Freshbee" width="280">
 </picture>
 
-A marketplace for fresh food around Brisbane, Australia. Farms sell, homes and restaurants buy, and Honeydew brings it to the door. This repo is **everything people see**: the shop, and a workplace each for farmers, drivers, the office and the admin.
+A marketplace for fresh food around Brisbane, Australia. Farms grow it, stores near the customer keep and pack it, people from the same area bring it to the door, and homes and restaurants buy it. Freshbee owns no store and no van: it checks everybody who joins, and keeps the order moving. This repo is **everything people see**: the shop, and a workplace each for farms, stores, drivers and the admin.
 
-A web shop can promise too much. The nearest warehouse is out of strawberries, the truck is full, the price has changed since breakfast. Here a customer reads that before they order, with the time and the price of each way out, on a small phone and with a screen reader too.
+A web shop can promise too much. The nearest store is out of strawberries, nobody is free to drive, the price has changed since breakfast. Here a customer reads that before they order, and decides: something similar, without it, or wait, with the time and the price of each. On a small phone and with a screen reader too.
 
 ![The start page: a large photo of vegetables, the search, and the food that people buy most](docs/pictures/home.webp)
 
 ## What it does
 
-- **Homes** buy food, or pick from 24 dishes for up to twenty people. The menu works out the packs, the calories and what a restaurant would take for the same meal.
-- **My menus**: homes and restaurants give a menu a name and keep it, with the nutrition for each person. One click brings all of its food again, at the price of today.
-- **Restaurants** buy in bulk at lower prices, with a reference for their own books.
-- **Farmers** publish food, tell us what they bring, see what they earn, and make a page of their own with photos.
-- **Drivers** get one stop at a time: address, boxes, cash to take.
-- **The office** accepts orders, plans runs, watches the shelves of each warehouse, and approves products and photos.
-- **The admin** watches the warehouses, reads the report of the last 30 days, pays the farmers, and decides who has which role.
+- **Joining.** Restaurants, farms, stores and drivers sign up in three steps: their details, photos of their papers, check and send. An admin says yes, or says what is missing. Who shops for a home starts at once.
+- **Homes** buy food, or pick from 24 dishes for up to twenty people. The menu works out the packs, the calories and what a restaurant would take for the same meal. A menu with a name is one click away from the next dinner.
+- **Easy view** makes everything larger and calmer, with words beside every sign, for people who do not grow up with apps. One click turns it on, and one turns it off.
+- **Restaurants** buy in bulk at lower prices, with a reference for their own books. Large orders also reach kitchens that are more than 20 km from a store.
+- **Stores** accept orders, pack them, plan runs, and watch their shelves. When one runs low, they ask the farm for more.
+- **Drivers** see the orders near them and take one. No car? On foot or by bicycle they can bring food to a neighbour. Each job says what it pays. On the way they get one stop at a time: address, boxes, cash to take.
+- **Farms** publish food, tell us what they bring, see what they earn, and make a page of their own with photos.
+- **The admin** reads the applications, approves products and photos, sees the orders that stand still and all numbers on one page, and pays farms, stores and drivers.
+- **The money** of each order is split at the door. The farm gets its full price, the store a part for packing, the driver the whole delivery fee, and Freshbee what is left. Each of them sees the own part under **Earnings**.
+- **Everybody** has a bell with the news that is theirs, and buyers rate the store and the driver after a delivery.
 
-|                                                                                                          |                                                                                                             |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| ![A menu of two dishes, with a list of the food to buy](docs/pictures/menu.webp)                         | ![A basket that the nearest warehouse cannot fill, with two ways to get it](docs/pictures/ways.webp)        |
-| Two dishes become one list of packs, and you see what stays in the kitchen.                              | Not everything is near? Each way shows its time and price, and you choose.                                  |
-| ![The page of an orchard, with a large photo and more photos below](docs/pictures/farm.webp)             | ![A photo of a farm that waits, with the buttons Accept and Decline](docs/pictures/photos.webp)             |
-| A farm tells its story with its own photos.                                                              | No photo and no product reaches the shop before a person has looked at it.                                  |
-| ![The orders of the office, sorted by delivery time, each with its next step](docs/pictures/orders.webp) | ![A month of the office, with orders, runs and transfers on each day](docs/pictures/month.webp)             |
-| The office sees which order needs a hand.                                                                | Orders, runs and transfers, all in one month.                                                               |
-| ![The four warehouses in a table with their stock, and on a map](docs/pictures/warehouses.webp)          | ![Fruit in the shop, in dark colours](docs/pictures/dark.webp)                                              |
-| The admin sees where a shelf runs low.                                                                   | Every page has a dark side.                                                                                 |
-| ![Two saved menus with their dishes and calories](docs/pictures/my-menus.webp)                           | ![The overview of the admin: four numbers and two charts for the last 30 days](docs/pictures/overview.webp) |
-| A menu with a name is one click away from the next dinner.                                               | The admin sees the last 30 days at a glance.                                                                |
+|                                                                                                          |                                                                                                                                    |
+| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| ![A restaurant adds a photo of its licence and the day until which it is valid](docs/pictures/join.webp) | ![The overview of the admin: eight tiles with open tasks, then the numbers](docs/pictures/overview.webp)                           |
+| Who wants to work with us shows their papers first.                                                      | The admin sees what waits, and the last 30 days.                                                                                   |
+| ![Orders near a driver, each with its time, its way and a button](docs/pictures/jobs.webp)               | ![An order on its way: four signs with their times](docs/pictures/order.webp)                                                      |
+| The first driver who says yes has the job.                                                               | The buyer follows each step.                                                                                                       |
+| ![The start page in Easy view, with large words and few buttons](docs/pictures/easy.webp)                | ![Two questions after a delivery: one about the store, one about the driver](docs/pictures/review.webp)                            |
+| Easy view asks one thing at a time.                                                                      | The store and the driver each get their own stars.                                                                                 |
+| ![A menu of two dishes, with a list of the food to buy](docs/pictures/menu.webp)                         | ![A basket that the nearest store cannot fill, with other food to take instead, and a way to wait for it](docs/pictures/ways.webp) |
+| Two dishes become one list of packs, and you see what stays in the kitchen.                              | Not everything is there? Take something like it, leave it out, or wait.                                                            |
+| ![The page of an orchard, with a large photo and more photos below](docs/pictures/farm.webp)             | ![A month of a store, with orders, runs and transfers on each day](docs/pictures/month.webp)                                       |
+| A farm tells its story with its own photos.                                                              | Orders, runs and transfers, all in one month.                                                                                      |
 
 All farms, people and prices are made up. Nothing here is really sold. The prices, the stock and the rules live in the [back end](https://github.com/Malitthh/food-cart-backend).
 
@@ -83,10 +86,10 @@ Open **Sign in** and click a person. Or type the email, with the password `Pract
 | ----------------------------- | -------------------------- | -------- | ----------------------------------------------------------- |
 | `customer@foodcart.example`   | Emma buys food for a home  | Sky blue | **Menus**: cook two dishes for four people, and save them   |
 | `restaurant@foodcart.example` | Lucy buys for a restaurant | Sky blue | Raise _Brown Onion_ to 25, and watch the price              |
-| `farmer@foodcart.example`     | Ruby sells from a farm     | Green    | **My farm**: move a photo, then look at the page as a guest |
-| `driver@foodcart.example`     | Noah brings the food       | Apricot  | Finish the first stop of today                              |
-| `employee@foodcart.example`   | Liam works in the office   | Violet   | **Products**: approve one, and find it in the shop          |
-| `admin@foodcart.example`      | Olivia runs the business   | Teal     | **Warehouses**: which one runs low?                         |
+| `farmer@foodcart.example`     | Ruby grows food on a farm  | Green    | **My farm**: move a photo, then look at the page as a guest |
+| `driver@foodcart.example`     | Noah brings the food       | Apricot  | **Jobs**: finish the next stop                              |
+| `store@foodcart.example`      | Liam runs a store          | Violet   | **Orders**: accept one, and watch who takes it              |
+| `admin@foodcart.example`      | Olivia runs Freshbee       | Teal     | **Applications**: read one, and say yes or what is missing  |
 
 They exist only in the demo.
 
@@ -94,13 +97,14 @@ They exist only in the demo.
 
 Do this before you read code. Give it 30 minutes, one walk for each person. The answers of one walk are the start of the next.
 
-1. **A guest.** Click **Choose your suburb** and take New Farm. Find _Farm Strawberry_ and put it in the basket. Change the suburb to Surfers Paradise. What does the shop say now? Which way would you choose, and do you know what it costs?
+1. **A guest.** Click **Choose your suburb** and take New Farm. Find _Farm Strawberry_ and put it in the basket. Change the suburb to Surfers Paradise. Open the basket. What does the shop say now? Would you take another berry, or wait, and do you know what that costs?
 2. **Emma, at home.** Open **Menus**, pick two dishes for four people, save them under a name, and put them in the basket. Do you know what you still need at home? Order. Where does the page say when the food comes?
 3. **Lucy, for her restaurant.** Put _Brown Onion_ in the basket and raise it to 25. What happens to the price, and does the page tell you before you get there?
-4. **Liam, in the office.** Find Emma's order and accept it. Plan a run for it, and find that run in his calendar. Then look under **Products**: approve what waits there, and find it in the shop.
-5. **Noah, on the road.** Make the window as narrow as a phone, and finish the run of today. Could you do it with one hand?
-6. **Ruby, on the farm.** Add a photo to **My farm**. Can a guest see it already? Let Liam accept it under **Photos**, and look again.
-7. **Olivia, the admin.** Which warehouse is short of the most food? Pay one farm under **Payouts**. Does Ruby see it under **Earnings**?
+4. **Liam, in his store.** Find Emma's order and accept it. Who hears of it? Look at the bell of Emma and of Noah.
+5. **Noah, on the road.** Make the window as narrow as a phone. Take the job near him, then finish the run of today. Could you do it with one hand? What does Emma see meanwhile, and how many stars does she give?
+6. **Ruby, on the farm.** Add a photo to **My farm**. Can a guest see it already? Let Olivia accept it under **Photos**, and look again.
+7. **Olivia, the admin.** Which order stands still, and why? Read one application and send it back with a reason. Pay Ruby's farm under **Payouts**. Does Ruby see it under **Earnings**? Who got how much of the last 30 days?
+8. **You, as a driver.** Sign up with **I want to deliver**, on foot. Did you know at every step what we need and why? Let Olivia approve you, and look at **Jobs**.
 
 Two people at once? Use a private window for the second one. Then two walks for everybody:
 
@@ -114,9 +118,10 @@ After each walk ask: _did I know what to do next, and was it true?_
 ```
 src/app/           the pages: which address shows what, and who may see it
   (shop)/          the shop and the account
-  (work)/          farm, drive, office, admin
+  (work)/          farm, drive, store, admin
+  (shop)/join/     the three steps for everybody who wants to work with us
   (sign)/          sign in and sign up
-src/features/      one folder for each part of the product: basket, checkout, menus, runs ...
+src/features/      one folder for each part of the product: basket, checkout, join, jobs, notices ...
 src/ui/            buttons, fields, dialogs. They know nothing about food
 src/lib/           rules without a screen: money, amounts, dates, forms
 src/api/           the calls to the back end, and what an answer must look like
@@ -171,23 +176,31 @@ Question: _does the shop say when a customer looks at the last piece?_ It says "
 1. Start with a test. In `tests/ui/basket.test.tsx`, add this line to the imports:
 
    ```tsx
-   import { StockNote } from '@/features/shop/stock-note';
+   import { StockNote } from "@/features/shop/stock-note";
    ```
 
    and this inside `describe('R2 food that is not here ...')`:
 
    ```tsx
-   it('says when it is the last one', () => {
-     render(<StockNote product={makeProduct({ stock: 9, here: 1 })} place="Brisbane" />);
-     expect(screen.getByText('The last one')).toBeInTheDocument();
+   it("says when it is the last one", () => {
+     render(
+       <StockNote
+         product={makeProduct({ stock: 9, here: 1 })}
+         place="Brisbane"
+       />,
+     );
+     expect(screen.getByText("The last one")).toBeInTheDocument();
    });
    ```
 
 2. Run `npm test -- -t "the last one"`. It is **red**.
-3. In `src/features/shop/stock-note.tsx`, add this above the line with `FEW_LEFT) return`:
+3. In `src/features/shop/stock-note.tsx`, add this above the last `return`:
 
    ```tsx
-   if (count === 1) return <span className="font-semibold text-on-honey-soft">The last one</span>;
+   if (count === 1)
+     return (
+       <span className="font-semibold text-on-honey-soft">The last one</span>
+     );
    ```
 
 4. Run the test again: green.
@@ -202,7 +215,7 @@ Red, green, then look at it in the browser. That is the whole way of working her
 | 1    | Do "Use it by hand first", and write down each moment you were not sure                                  | You have three notes that name a page and what you expected                                |
 | 2    | In `src/features/basket/check.ts`, change `<` to `<=` and run the tests                                  | You can say what a customer would have read. Then put it back                              |
 | 3    | Do "Your first change"                                                                                   | `npm run check` is green                                                                   |
-| 4    | Add a page `/warehouses` that lists the four warehouses. `api.warehouses()` is ready                     | It has a heading, works at 320 px, and a unit test shows a warehouse without a phone       |
+| 4    | Add a page `/stores` that lists the four stores. `api.warehouses()` is ready                             | It has a heading, works at 320 px, and a unit test shows a store without a phone           |
 | 5    | Listen to the checkout with a screen reader, such as the free [NVDA](https://www.nvaccess.org/download/) | You found one thing the automatic check did not, and repaired it                           |
 | 6    | Test the window that closes an account: a wrong password, then the right one                             | It fails when you remove the message at the field, and passes with it                      |
 | 7    | Let a customer leave a note for the driver. This needs both repos                                        | Both branches have the same name, and a unit test shows the note at the stop of the driver |

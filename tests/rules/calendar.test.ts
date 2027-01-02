@@ -121,7 +121,7 @@ describe('R11 the address of a calendar', () => {
     });
   });
 
-  it('leaves out what is usual, and keeps the warehouse', () => {
+  it('leaves out what is usual, and keeps the store', () => {
     expect(hrefOf(place, { view: 'week', day: '2026-12-31' })).toBe('/drive/calendar');
     expect(hrefOf({ ...place, keep: { warehouseId: 'w1' } }, { view: 'month', day: '2027-01-02' })).toBe(
       '/drive/calendar?warehouseId=w1&view=month&day=2027-01-02',
@@ -151,32 +151,34 @@ describe('R11 what a day says', () => {
       orders({ window: '08-11', byStatus: { ...states, pending: 2 }, withoutRun: 2 }),
       orders({ window: '17-20', byStatus: { ...states, processing: 3, cancelled: 1 }, withoutRun: 1 }),
     ];
-    expect(linesOf(day, 'employee').map(({ text }) => text)).toEqual(['5 orders', '3 without a run']);
+    expect(linesOf(day, 'store').map(({ text }) => text)).toEqual(['5 orders', '3 without a run']);
   });
 
   it('does not count a cancelled order as work', () => {
     const day = [orders({ byStatus: { ...states, cancelled: 1 }, withoutRun: 0 })];
-    expect(linesOf(day, 'employee').map(({ text }) => text)).toEqual(['1 cancelled order']);
+    expect(linesOf(day, 'store').map(({ text }) => text)).toEqual(['1 cancelled order']);
   });
 
   it('opens the list of orders at the first state that has some', () => {
     const entry = orders({ byStatus: { ...states, processing: 1, delivered: 4 } });
-    expect(wordsOf(entry, 'employee', 'w1').href).toBe(
-      '/office/orders?status=processing&day=2026-12-31&warehouseId=w1',
+    expect(wordsOf(entry, 'store', 'w1').href).toBe(
+      '/store/orders?status=processing&day=2026-12-31&warehouseId=w1',
     );
   });
 
-  it('says the same run to a driver and to the office, each in their words', () => {
+  it('says the same run to a driver and to the store, each in their words', () => {
     const run = makeEntry('run');
     expect(wordsOf(run, 'driver')).toMatchObject({ title: 'Run from Brisbane', href: '/drive/r1' });
-    expect(wordsOf(run, 'employee')).toMatchObject({
+    expect(wordsOf(run, 'store')).toMatchObject({
       title: 'Noah Parker drives from Brisbane',
-      href: '/office/runs/r1',
+      href: '/store/runs/r1',
     });
   });
 
   it('leads a farmer to their own pages, and an admin to the payouts of all', () => {
     expect(wordsOf(makeEntry('payout'), 'farmer').href).toBe('/farm/earnings');
+    expect(wordsOf(makeEntry('payout'), 'store').href).toBe('/store/earnings');
+    expect(wordsOf(makeEntry('payout'), 'driver').href).toBe('/drive/earnings');
     expect(wordsOf(makeEntry('payout'), 'admin')).toMatchObject({ note: 'To Hillside Farm' });
     expect(wordsOf(makeEntry('transfer'), 'farmer').href).toBe('/farm/deliveries');
     expect(linesOf([makeEntry('transfer'), makeEntry('transfer')], 'farmer')[0]?.text).toBe('2 loads');

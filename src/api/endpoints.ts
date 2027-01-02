@@ -1,13 +1,9 @@
 import { z } from 'zod';
 import type { Query, Send } from './client';
-import type { DeliveryTime, Meal, Portion, Role, WayKind } from './schemas';
+import { one, pageOf } from './envelope';
+import { platformCalls } from './platform';
+import type { DeliveryTime, Meal, Payee, Portion, Role, WayKind } from './schemas';
 import * as shape from './schemas';
-
-/** Opens the `data` envelope that every answer comes in. */
-export const one = <T>(schema: z.ZodType<T>) =>
-  z.object({ data: schema }).transform((answer) => answer.data as T);
-const pageOf = <T>(schema: z.ZodType<T>) =>
-  z.object({ data: z.array(schema), page: z.number(), pageSize: z.number(), total: z.number() });
 
 export type BasketItem = { productId: string; quantity: number };
 export type Pin = { lat: number; lng: number };
@@ -34,6 +30,8 @@ export function createApi(send: Send) {
     schema.parse(await send('GET', path, { query }));
 
   return {
+    ...platformCalls(send),
+
     me: () => read(one(shape.user), '/me'),
     signUp: (body: Fields) => send('POST', '/auth/signup', { body }),
     signIn: (body: Fields) => send('POST', '/auth/login', { body }),
@@ -112,7 +110,7 @@ export function createApi(send: Send) {
     ownDeliveries: (query: Query) => read(pageOf(shape.transfer), '/farm/deliveries', query),
     bringGoods: (body: Fields) => send('POST', '/farm/deliveries', { body }),
     cancelDelivery: (id: string) => send('POST', `/farm/deliveries/${id}/cancel`),
-    earnings: () => read(one(shape.earnings), '/farm/earnings'),
+    earnings: () => read(one(shape.earnings), '/earnings'),
 
     driverRuns: (query: Query) => read(pageOf(shape.run), '/driver/runs', query),
     driverRun: (id: string) => read(one(shape.run), `/driver/runs/${encodeURIComponent(id)}`),
@@ -143,12 +141,13 @@ export function createApi(send: Send) {
     approvePhoto: (id: string) => send('POST', `/staff/photos/${id}/approve`),
     rejectPhoto: (id: string, reason: string) =>
       send('POST', `/staff/photos/${id}/reject`, { body: { reason } }),
+    askFarm: (id: string, warehouseId: string) =>
+      send('POST', `/staff/products/${id}/ask`, { body: { warehouseId } }),
     changeStock: (id: string, body: StockChange) => send('POST', `/staff/products/${id}/stock`, { body }),
     staffOrders: (query: Query) => read(pageOf(shape.order), '/staff/orders', query),
     staffOrder: (id: string) => read(one(shape.order), `/staff/orders/${encodeURIComponent(id)}`),
     moveOrder: (id: string, status: 'processing' | 'cancelled') =>
       send('POST', `/staff/orders/${id}/status`, { body: { status } }),
-    drivers: () => read(one(z.array(z.object({ id: z.string(), name: z.string() }))), '/staff/drivers'),
     runs: (query: Query) => read(pageOf(shape.run), '/staff/runs', query),
     run: (id: string) => read(one(shape.run), `/staff/runs/${encodeURIComponent(id)}`),
     planRun: async (body: Fields) => one(shape.run).parse(await send('POST', '/staff/runs', { body })),
@@ -162,11 +161,10 @@ export function createApi(send: Send) {
     addUser: (body: Fields) => send('POST', '/admin/users', { body }),
     changeUser: (id: string, body: { role?: Role; active?: boolean }) =>
       send('PATCH', `/admin/users/${id}`, { body }),
-    addWarehouse: (body: Fields) => send('POST', '/admin/warehouses', { body }),
     changeWarehouse: (id: string, body: Fields) => send('PATCH', `/admin/warehouses/${id}`, { body }),
     openPayouts: () => read(one(z.array(shape.openPayout)), '/admin/payouts'),
-    recordPayout: (farmId: string, expectedCents: number) =>
-      send('POST', `/admin/payouts/${farmId}`, { body: { expectedCents } }),
+    recordPayout: ({ kind, id }: Pick<Payee, 'kind' | 'id'>, expectedCents: number) =>
+      send('POST', `/admin/payouts/${id}`, { body: { kind, expectedCents } }),
     salesReport: (query: Query) => read(one(shape.salesReport), '/admin/reports/sales', query),
   };
 }

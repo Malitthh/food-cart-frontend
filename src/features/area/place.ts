@@ -4,8 +4,17 @@ import type { Address, Nearest } from '@/api/schemas';
 
 export const PLACE_COOKIE = 'shop.place';
 
-/** Where a visitor lives, and the warehouse that serves them. */
-export type Area = Nearest & { to: Destination; isSaved: boolean };
+/** Where a visitor lives, and the store that serves them. */
+export type Area = Nearest & {
+  to: Destination;
+  isSaved: boolean;
+  /** For a restaurant that is further away than a store usually goes: from here on it comes. */
+  farFromCents: number | null;
+};
+
+/** The store that brings food there, be it every basket or only the large ones of a restaurant. */
+export const storeFor = (area: Area | null | undefined) =>
+  area && (area.delivers || area.farFromCents !== null) ? area.warehouse : undefined;
 
 export const placeChoice = z.object({
   city: z.string().trim().min(2).max(60),

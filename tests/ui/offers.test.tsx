@@ -43,7 +43,7 @@ const makeOffer = (version: number, change: Partial<OwnProduct> = {}) =>
     ...change,
   });
 
-describe('R5 a farmer answers what Honeydew asks for', () => {
+describe('R5 a farmer answers what Freshbee asks for', () => {
   it('says yes to exactly the version on the screen', async () => {
     const accept = vi.spyOn(api, 'acceptOffer').mockResolvedValue(answered);
     open(<OfferCard offer={makeOffer(3)} />);
@@ -69,14 +69,14 @@ describe('R5 a farmer answers what Honeydew asks for', () => {
     expect(accept).not.toHaveBeenCalled();
   });
 
-  it('sends another price, and says that Honeydew decides', async () => {
+  it('sends another price, and says that Freshbee decides', async () => {
     const accept = vi.spyOn(api, 'acceptOffer').mockResolvedValue(answered);
     open(<OfferCard offer={makeOffer(1)} />);
     await press('Accept with another price, Juicing Carrots');
     await userEvent.type(field('What you want for one, in dollars'), '9.20');
     await press('Send my price');
     expect(accept).toHaveBeenCalledExactlyOnceWith('p1', { version: 1, farmCents: 920 });
-    expect(await screen.findByText('Sent. Honeydew looks at your price.')).toBeInTheDocument();
+    expect(await screen.findByText('Sent. Freshbee looks at your price.')).toBeInTheDocument();
   });
 
   it('says no only with a reason', async () => {
@@ -97,7 +97,7 @@ describe('R5 a farmer answers what Honeydew asks for', () => {
   it('answers nothing when the offer changed meanwhile, and shows what is different', async () => {
     const accept = vi
       .spyOn(api, 'acceptOffer')
-      .mockRejectedValue(refused(409, 'Honeydew changed this offer.'));
+      .mockRejectedValue(refused(409, 'Freshbee changed this offer.'));
     const { rerender } = open(<OfferCard offer={makeOffer(1)} />);
     await press('Accept Juicing Carrots');
     await waitFor(() => expect(router.refresh).toHaveBeenCalled());
@@ -113,7 +113,7 @@ describe('R5 a farmer answers what Honeydew asks for', () => {
   });
 });
 
-describe('R5, R10 the office approves a product together with its photo', () => {
+describe('R5, R10 the admin approves a product together with its photo', () => {
   const waiting = makeOwnProduct({
     status: 'draft',
     newPhoto: { id: 'n1', status: 'draft', rejectionReason: '', createdAt: '2026-12-30T01:00:00.000Z' },
@@ -157,7 +157,7 @@ describe('R5, R10 the office approves a product together with its photo', () => 
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByRole('link', { name: 'Change the offer of Juicing Carrots' })).toHaveAttribute(
       'href',
-      '/office/products/p1',
+      '/admin/products/p1',
     );
   });
 });
@@ -175,8 +175,14 @@ describe('R5 which product can be deleted', () => {
   );
 });
 
-describe('R5, R10 one form for a farm and for Honeydew', () => {
-  const terms = { sharePercent: 20, bulkSharePercent: 10, bonus: { percent: 0, aboveCents: 0 } };
+describe('R5, R10 one form for a farm and for Freshbee', () => {
+  const terms = {
+    sharePercent: 20,
+    bulkSharePercent: 10,
+    storePercent: 10,
+    bulkStorePercent: 5,
+    bonus: { percent: 0, aboveCents: 0 },
+  };
   const farms = [{ id: 'f9', name: 'Creek Bend', town: 'Gatton' }];
 
   it('asks the chosen farm, and says what the farm gets and customers pay', async () => {
@@ -198,7 +204,7 @@ describe('R5, R10 one form for a farm and for Honeydew', () => {
     expect(offer).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ farmId: 'f9', name: 'Dutch Carrots', farmCents: 200, bulk: null }),
     );
-    expect(router.push).toHaveBeenCalledWith('/office/products?view=asked');
+    expect(router.push).toHaveBeenCalledWith('/admin/products?view=asked');
   });
 
   describe('with a photo', () => {

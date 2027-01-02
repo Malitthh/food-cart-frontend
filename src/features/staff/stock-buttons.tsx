@@ -2,10 +2,13 @@
 
 import { api } from '@/api/browser';
 import type { Shelf, Warehouse } from '@/api/schemas';
+import { plainDay } from '@/lib/dates';
 import { moveStockForm, stockForm } from '@/lib/forms';
 import { digitsFor, LENGTHS, NUMBERS, shown } from '@/lib/limits';
 import { AskButton } from '@/ui/ask-button';
+import { Button } from '@/ui/button';
 import { Field, Select } from '@/ui/field';
+import { useAction } from '@/ui/use-action';
 
 const nameOf = ({ product, warehouse }: Shelf) => `${product.name} in ${warehouse.name}`;
 
@@ -49,9 +52,30 @@ export function StockButton({ shelf }: { shelf: Shelf }) {
   );
 }
 
+/** One press a day is enough: the farm plans its own trips, and hears about it at once. */
+export function AskFarm({ shelf, now }: { shelf: Shelf; now: Date }) {
+  const { product, warehouse, quantity, lowStockAt, askedAt } = shelf;
+  const { run, isBusy } = useAction();
+  const isAskedToday = askedAt !== null && plainDay(new Date(askedAt)) === plainDay(now);
+  if (quantity > lowStockAt || isAskedToday) return null;
+  return (
+    <Button
+      look="text"
+      small
+      busy={isBusy}
+      aria-label={`Ask the farm for more ${product.name}`}
+      onClick={() =>
+        run(() => api.askFarm(product.id, warehouse.id), `The farm knows that you need ${product.name}`)
+      }
+    >
+      Ask the farm
+    </Button>
+  );
+}
+
 type MoveProps = { shelf: Shelf; warehouses: Pick<Warehouse, 'id' | 'name'>[] };
 
-/** Orders goods from another warehouse to this shelf. */
+/** Orders goods from another store to this shelf. */
 export function MoveStock({ shelf, warehouses }: MoveProps) {
   const { product, warehouse } = shelf;
   return (
@@ -69,7 +93,7 @@ export function MoveStock({ shelf, warehouses }: MoveProps) {
     >
       {(errors) => (
         <>
-          <Select name="fromId" label="From which warehouse?" defaultValue="" error={errors.fromId}>
+          <Select name="fromId" label="From which store?" defaultValue="" error={errors.fromId}>
             <option value="">Choose one</option>
             {warehouses
               .filter(({ id }) => id !== warehouse.id)

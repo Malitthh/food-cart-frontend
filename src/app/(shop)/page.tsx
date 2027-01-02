@@ -1,5 +1,7 @@
 import { getApi, getVisitor } from '@/api/server';
 import { getShelf } from '@/features/area/server';
+import { EasyHome } from '@/features/easy/home';
+import { isEasy } from '@/features/easy/server';
 import { buyerOf } from '@/features/layout/menu';
 import { DishCard } from '@/features/menus/dish-card';
 import { Hero } from '@/features/shop/hero';
@@ -13,6 +15,7 @@ const TO_CHOOSE_FROM = 2 * POPULAR;
 const DISHES = 4;
 
 export default async function HomePage() {
+  if (await isEasy()) return <EasyHome visitor={await getVisitor()} />;
   const [api, visitor, shelf] = await Promise.all([getApi(), getVisitor(), getShelf()]);
   const [{ data, total }, dishes] = await Promise.all([
     api.products({ sort: 'popular', pageSize: TO_CHOOSE_FROM, at: shelf?.id }),

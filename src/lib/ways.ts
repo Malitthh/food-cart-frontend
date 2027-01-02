@@ -16,7 +16,7 @@ export function chosenWay({ ways, missing }: Pick<Quote, 'ways' | 'missing'>, id
 }
 
 export function wayTitle({ kind, warehouse, from }: Way): string {
-  if (kind === 'transfer') return `From ${warehouse.name}, a little later`;
+  if (kind === 'transfer') return `Wait for it, from ${warehouse.name}`;
   if (kind === 'next') return `All from ${warehouse.name}`;
   return `From ${warehouse.name}${from ? ` and ${from.name}` : ''}`;
 }
@@ -24,14 +24,17 @@ export function wayTitle({ kind, warehouse, from }: Way): string {
 /** A hard space before `km`, so a line never ends with the bare number. */
 export function wayText({ kind, warehouse, from, km, transferKm }: Way): string {
   if (kind === 'transfer' && from) {
-    const first = `${from.name} sends the missing food ${transferKm}\u00a0km to ${warehouse.name}.`;
-    return `${first} From there it is ${km}\u00a0km to you.`;
+    const first = `${from.name} sends the missing food along with the next supply trip, ${transferKm}\u00a0km.`;
+    return `${first} From ${warehouse.name} it is ${km}\u00a0km to you.`;
   }
   return `It is ${km}\u00a0km to you.`;
 }
 
 /** "Brisbane has no Salmon today." or "Brisbane has 1 of the 3 Salmon you want." */
-export const missingText = ({ name, wanted, here }: Quote['missing'][number], warehouse: string) =>
+export const missingText = (
+  { name, wanted, here }: Pick<Quote['missing'][number], 'name' | 'wanted' | 'here'>,
+  warehouse: string,
+) =>
   here === 0
     ? `${warehouse} has no ${name} today.`
     : `${warehouse} has ${here} of the ${wanted} ${name} you want.`;
@@ -39,5 +42,5 @@ export const missingText = ({ name, wanted, here }: Quote['missing'][number], wa
 /** Where an order comes from, for the page of the order. */
 export const sourceText = ({ warehouse, from, km }: Pick<Order, 'warehouse' | 'from' | 'km'>) =>
   from
-    ? `From our ${warehouse.name} warehouse, ${km}\u00a0km away. Some of it comes from ${from.name} first.`
-    : `From our ${warehouse.name} warehouse, ${km}\u00a0km away.`;
+    ? `From ${warehouse.name}, ${km}\u00a0km away. Some of it comes from ${from.name} first.`
+    : `From ${warehouse.name}, ${km}\u00a0km away.`;

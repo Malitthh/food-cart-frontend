@@ -6,7 +6,7 @@ import { formatMoney } from '@/lib/money';
 const LINKS: [string, string][] = [
   ['/products', 'All food'],
   ['/menus', 'Menus'],
-  ['/farms', 'Our farms'],
+  ['/farms', 'The farms'],
   ['/how-it-works', `How ${BRAND} works`],
   ['/photo-credits', 'Photo credits'],
   ['https://github.com/Malitthh/food-cart-frontend', 'Source code'],
@@ -31,7 +31,7 @@ export async function Footer() {
         </nav>
         <p>
           {prices &&
-            `Delivery starts at ${formatMoney(prices.startCents)} and is free near our warehouses ` +
+            `Delivery starts at ${formatMoney(prices.startCents)} and is free near a store ` +
               `from ${formatMoney(prices.freeFromCents)} of goods. `}
           You pay in cash at your door. {BRAND} is a practice project: nothing here is really sold.
         </p>

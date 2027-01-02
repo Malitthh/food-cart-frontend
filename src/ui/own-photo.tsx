@@ -13,7 +13,7 @@ type Props = {
 
 const SIDE = 1000;
 
-/** The photo that a farm or Honeydew made of a product. It does not go through the image service of Next.js. */
+/** The photo that a farm or Freshbee made of a product. It does not go through the image service of Next.js. */
 export function OwnPhoto({ id, instead, className, eager }: Props) {
   const [broken, setBroken] = useState<string | null>(null);
   if (broken === id) return instead;

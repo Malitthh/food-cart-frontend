@@ -5,7 +5,7 @@ export type Trouble =
   | { kind: 'gone' }
   | { kind: 'sold-out' }
   | { kind: 'too-many'; available: number }
-  /** Every product is somewhere, but no warehouse can bring them together. */
+  /** Every product is somewhere, but no store can bring them together. */
   | { kind: 'apart' }
   | { kind: 'price-changed'; fromCents: number };
 

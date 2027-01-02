@@ -10,7 +10,7 @@ import { Confirm } from '@/ui/confirm';
 import { Field, Select } from '@/ui/field';
 import { useAction } from '@/ui/use-action';
 
-const TYPE_NAMES = { bike: 'Bike', van: 'Van', lorry: 'Lorry' };
+const TYPE_NAMES = { bike: 'Motorbike', van: 'Van', lorry: 'Truck' };
 
 type Warehouses = Pick<Warehouse, 'id' | 'name'>[];
 type FieldsProps = { vehicle?: Vehicle; warehouses: Warehouses; errors: FieldErrors };
@@ -20,8 +20,8 @@ function VehicleFields({ vehicle, warehouses, errors }: FieldsProps) {
     <div className="field-row">
       <Select
         name="warehouseId"
-        label="Warehouse"
-        defaultValue={vehicle?.warehouse.id}
+        label="Store"
+        defaultValue={vehicle?.warehouse?.id}
         error={errors.warehouseId}
       >
         {warehouses.map(({ id, name }) => (

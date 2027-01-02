@@ -123,7 +123,7 @@ const oldPassword: Case[] = [
 
 const DAY = 'Choose today or a day in the next 60 days';
 const TODAY = '2026-12-31';
-const role = choice('Choose a role', ['customer', 'restaurant', 'farmer', 'driver', 'employee', 'admin']);
+const role = choice('Choose a role', ['customer', 'admin'], ['', 'farmer', 'driver', 'store', 'employee']);
 const place = { postalCode: [['any', '4005', null]] satisfies Case[] };
 const building = { name: text(3, 60), line1: text(3, 100), phone: phone(PHONE) };
 const profile = { name: text(3, 60), phone: phone(null) };
@@ -184,7 +184,11 @@ const FORMS: Record<string, Row> = {
       name: text(3, 60),
       email,
       password: newPassword,
-      as: choice('Choose one', ['customer', 'restaurant', 'farmer'], ['', 'admin', 'employee']),
+      as: choice(
+        'Choose one',
+        ['customer', 'restaurant', 'farmer', 'store', 'driver'],
+        ['', 'admin', 'employee'],
+      ),
     },
   },
   checkoutForm: {
@@ -199,7 +203,7 @@ const FORMS: Record<string, Row> = {
       ],
       way: [
         ['not chosen', undefined, 'Choose how we bring it'],
-        ['the nearest warehouse', 'near:w1:', null],
+        ['the nearest store', 'near:w1:', null],
       ],
       reference: [...text(0, 40), ['not there, for a home', undefined, null]],
     },
@@ -236,11 +240,6 @@ const FORMS: Record<string, Row> = {
         ),
       ],
     },
-  },
-  newWarehouseForm: {
-    form: forms.newWarehouseForm,
-    good: { name: 'North', line1: '1 Example Street', phone: '0491 570 006', ...town },
-    fields: { ...building, town: chosen('Choose a town from the list'), ...place },
   },
   warehouseForm: {
     form: forms.warehouseForm,
@@ -283,7 +282,7 @@ const FORMS: Record<string, Row> = {
     },
   },
   reasonForm: { form: forms.reasonForm, good: { reason: 'Too small' }, fields: { reason: longText(3, 200) } },
-  roleForm: { form: forms.roleForm, good: { role: 'driver' }, fields: { role } },
+  roleForm: { form: forms.roleForm, good: { role: 'customer' }, fields: { role } },
   stockForm: {
     form: forms.stockForm,
     good: { change: '5', reason: 'Counted again' },
@@ -299,7 +298,7 @@ const FORMS: Record<string, Row> = {
   moveStockForm: {
     form: forms.moveStockForm,
     good: { fromId: 'w1', quantity: '5' },
-    fields: { fromId: chosen('Choose a warehouse'), quantity: whole(1, 2000, PACKS) },
+    fields: { fromId: chosen('Choose a store'), quantity: whole(1, 2000, PACKS) },
   },
   countForm: {
     form: forms.countForm([{ productId: 'p1', quantity: 40 }]),
@@ -310,7 +309,7 @@ const FORMS: Record<string, Row> = {
     form: forms.bringForm(TODAY),
     good: { warehouseId: 'w1', day: TODAY, 'count-p1': '5', 'count-p2': '3' },
     fields: {
-      warehouseId: chosen('Choose a warehouse'),
+      warehouseId: chosen('Choose a store'),
       day: [
         ['yesterday', '2026-12-30', DAY],
         ['today', '2026-12-31', null],
@@ -332,7 +331,7 @@ const FORMS: Record<string, Row> = {
     form: forms.vehicleForm,
     good: { warehouseId: 'w1', plate: 'HD-09', make: 'Ford', model: 'T', type: 'van' },
     fields: {
-      warehouseId: chosen('Choose a warehouse'),
+      warehouseId: chosen('Choose a store'),
       plate: text(4, 12),
       make: text(2, 40),
       model: text(1, 40),
@@ -341,7 +340,7 @@ const FORMS: Record<string, Row> = {
   },
   userForm: {
     form: forms.userForm,
-    good: { name: 'Emma', email: 'a@b.co', phone: '', role: 'driver', password: 'river stone ladder' },
+    good: { name: 'Emma', email: 'a@b.co', phone: '', role: 'customer', password: 'river stone ladder' },
     fields: { ...profile, email, role, password: newPassword },
   },
 };

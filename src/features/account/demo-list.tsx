@@ -11,8 +11,8 @@ const SIGNS: Record<Role, IconName> = {
   customer: 'basket',
   restaurant: 'kitchen',
   farmer: 'barn',
+  store: 'warehouse',
   driver: 'van',
-  employee: 'warehouse',
   admin: 'chart',
 };
 

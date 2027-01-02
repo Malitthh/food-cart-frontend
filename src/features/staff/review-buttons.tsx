@@ -19,12 +19,7 @@ export function ReviewButtons({ product }: { product: Reviewed }) {
   const photo = photoToApprove(product);
   if (isOffer(product))
     return (
-      <ButtonLink
-        href={`/office/products/${id}`}
-        look="line"
-        small
-        aria-label={`Change the offer of ${name}`}
-      >
+      <ButtonLink href={`/admin/products/${id}`} look="line" small aria-label={`Change the offer of ${name}`}>
         Change
       </ButtonLink>
     );

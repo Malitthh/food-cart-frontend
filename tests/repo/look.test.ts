@@ -4,8 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { CATEGORIES } from '@/api/schemas';
 import { readCredits } from '@/lib/credits';
 import { DISHES, hasPicture, PICTURES, photosFirst, pictureOf } from '@/lib/pictures';
-import { flightOver } from '@/ui/bee';
-import { bee, letters, trail } from '@/ui/logo-shapes.json';
+import { bowl, letters, wing } from '@/ui/logo-shapes.json';
 import { contrast } from '../../scripts/colour.mjs';
 import { readTheme, themeCss } from '../../scripts/make-theme.mjs';
 import demo from './demo-pictures.json';
@@ -98,7 +97,7 @@ describe('the colours', () => {
       expect(contrast(colour(text, isDark), colour(ground, isDark))).toBeGreaterThanOrEqual(TEXT);
   });
 
-  it.each(['farmer', 'driver', 'employee', 'admin'])('of a %s can be read in both themes', (role) => {
+  it.each(['farmer', 'driver', 'store', 'admin'])('of a %s can be read in both themes', (role) => {
     for (const isDark of [false, true]) {
       const own = (name: string) => colour(name, isDark, role);
       expect(contrast(own('on-primary'), own('primary'))).toBeGreaterThanOrEqual(TEXT);
@@ -139,31 +138,17 @@ describe('large amounts', () => {
 describe('the drawings', () => {
   it('the logo files are the logo of the page', () => {
     for (const file of filesLike('public/brand/*.svg'))
-      for (const shape of [...Object.values(bee), trail, ...letters.map(({ d }) => d)])
+      for (const shape of [wing, ...letters.map(({ d }) => d)])
         expect(read(file), file).toContain(`"${shape}"`);
   });
 
-  it('the tab has the same bee, on a hill in place of her leaf', () => {
-    const { leaf: _leaf, leafVein: _vein, leafSideVeins: _sideVeins, ...herself } = bee;
-    for (const shape of Object.values(herself)) expect(read('src/app/icon.svg')).toContain(`"${shape}"`);
+  it('the tab has the same wings, over the same bowl', () => {
+    for (const shape of [wing, bowl.rim, bowl.base]) expect(read('src/app/icon.svg')).toContain(`"${shape}"`);
   });
 
   it('the logo files stand still for people who asked for less movement', () => {
     for (const file of filesLike('public/brand/*.svg'))
       expect(read(file), file).toMatch(/prefers-reduced-motion:reduce\)\{\*\{animation:none/);
-  });
-
-  it.each([
-    [5, 30],
-    [100, 30],
-    [101, 30.3],
-    [-200, 60],
-    [300, 90],
-    [2000, 90],
-  ])('the bee flies %i pixels at most %i high, and lands where she stands', (distance, height) => {
-    const heights = flightOver(distance).map(({ transform }) => Number.parseFloat(`${transform}`.slice(11)));
-    expect(Math.min(...heights)).toBeCloseTo(-height);
-    expect([heights.at(0), heights.at(-1)].map(Math.abs as (value?: number) => number)).toEqual([0, 0]);
   });
 
   it('every icon is in the sprite', () => {

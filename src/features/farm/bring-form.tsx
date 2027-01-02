@@ -37,7 +37,7 @@ export function BringForm({ products, warehouses, foods, today, day = today }: P
   const [typed, setTyped] = useState<Record<string, string>>({});
   const { errors, problem, isBusy, form } = useSubmit(bringForm(today), async (goods) => {
     await api.bringGoods(goods);
-    toast('Thank you. The warehouse knows that you come.');
+    toast('Thank you. The store knows that you come.');
     router.push('/farm/deliveries');
     router.refresh();
   });
@@ -55,7 +55,7 @@ export function BringForm({ products, warehouses, foods, today, day = today }: P
     <form {...form} className="grid max-w-3xl gap-6">
       {problem && <Notice>{problem}</Notice>}
       <div className="field-row">
-        <Select name="warehouseId" label="To which warehouse?" defaultValue="" error={errors.warehouseId}>
+        <Select name="warehouseId" label="To which store?" defaultValue="" error={errors.warehouseId}>
           <option value="">Choose one</option>
           {warehouses.map(({ id, name, town }) => (
             <option key={id} value={id}>
@@ -97,7 +97,7 @@ export function BringForm({ products, warehouses, foods, today, day = today }: P
           {filled.length > 0 && load.filter(Boolean).join(', ')}
         </p>
         <SubmitButton busy={isBusy} className="w-fit">
-          Tell the warehouse
+          Tell the store
         </SubmitButton>
       </div>
     </form>
