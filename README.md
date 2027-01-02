@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-dark.svg">
-  <img src="public/brand/logo-light.svg" alt="Freshbee" width="280">
+  <img src="public/brand/logo-light.svg" alt="Freshbee" width="220">
 </picture>
 
 A marketplace for fresh food around Brisbane, Australia. Farms grow it, stores near the customer keep and pack it, people from the same area bring it to the door, and homes and restaurants buy it. Freshbee owns no store and no van: it checks everybody who joins, and keeps the order moving. This repo is **everything people see**: the shop, and a workplace each for farms, stores, drivers and the admin.
