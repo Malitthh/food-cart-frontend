@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { SalesReport } from '@/api/schemas';
-import { formatPlainDay } from '@/lib/dates';
 import { cx } from '@/lib/cx';
+import { formatPlainDay } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { labelEvery, ticksAround } from './scale';
 

@@ -91,9 +91,7 @@ describe('R2 a place that is far from every store', () => {
 
   it('hears how much more a restaurant has to order', async () => {
     await open({ ...nobody, problem: 'TOO_SMALL_FOR_FAR', goodsCents: 24_000 });
-    expect(
-      await screen.findByText(/orders from \$300\.00\. Add \$60\.00 more/),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/orders from \$300\.00\. Add \$60\.00 more/)).toBeInTheDocument();
   });
 
   it('sees why the way costs more, and no promise of a free one', async () => {

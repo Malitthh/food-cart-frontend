@@ -21,8 +21,8 @@ How this code is written, and why. The weak examples come from the first version
 
 ```js
 // weak: every script on the page can read the key, and so can the next person at this computer
-localStorage.setItem("@token", response.data.token);
-localStorage.setItem("@user", response.data.user);
+localStorage.setItem('@token', response.data.token);
+localStorage.setItem('@user', response.data.user);
 ```
 
 ```ts
@@ -36,7 +36,7 @@ const session = (await cookies()).get(SESSION_COOKIE);
 
 ```jsx
 // weak: the browser multiplies, with a price it saved before, and then writes ".00" behind it
-<span>{product.price * product.quantity}.00</span>
+<span>{product.price * product.quantity}.00</span>;
 ```
 
 ```tsx
@@ -80,12 +80,12 @@ if (pathname.startsWith(API))
 
 ```js
 // weak: the page is already in the browser when somebody asks who is looking
-const token = window.localStorage.getItem("@token");
+const token = window.localStorage.getItem('@token');
 ```
 
 ```tsx
 // better: the layout asks first. The wrong role gets a 403, and nothing of the page is made
-const visitor = await requireRole(["employee", "admin"]);
+const visitor = await requireRole(['employee', 'admin']);
 ```
 
 A hidden link is not a lock. The back end checks every call again, because a layout can be forgotten too.
@@ -94,12 +94,12 @@ A hidden link is not a lock. The back end checks every call again, because a lay
 
 ```jsx
 // weak: every product picture in the cart is announced as "shipping cart"
-<img alt="shipping cart" src={product.image} />
+<img alt="shipping cart" src={product.image} />;
 ```
 
 ```tsx
 // better: the name is right next to the picture, so the picture says nothing
-<Photo image={line.image} sizes="56px" className="size-14 rounded-md" />
+<Photo image={line.image} sizes="56px" className="size-14 rounded-md" />;
 ```
 
 ## How private data stays private

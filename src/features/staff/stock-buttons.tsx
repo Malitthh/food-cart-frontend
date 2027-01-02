@@ -2,9 +2,9 @@
 
 import { api } from '@/api/browser';
 import type { Shelf, Warehouse } from '@/api/schemas';
+import { plainDay } from '@/lib/dates';
 import { moveStockForm, stockForm } from '@/lib/forms';
 import { digitsFor, LENGTHS, NUMBERS, shown } from '@/lib/limits';
-import { plainDay } from '@/lib/dates';
 import { AskButton } from '@/ui/ask-button';
 import { Button } from '@/ui/button';
 import { Field, Select } from '@/ui/field';

@@ -13,7 +13,7 @@ export function linesFrom(role: Applicant, details: ApplicationDetails): [string
     ['Name', name],
     ['Gets around', ride && RIDE_NAMES[ride]],
     ['Vehicle', plate && `${make} ${model}, ${plate}`],
-    ['Sells', sells && sells.map((category) => CATEGORY_NAMES[category]).join(', ')],
+    ['Sells', sells?.map((category) => CATEGORY_NAMES[category]).join(', ') ?? null],
     ['Cold room', role === 'store' ? (coldRoom ? 'Yes' : 'No') : null],
     [role === 'driver' ? 'Starts from' : 'Address', place],
     ['Phone', phone],

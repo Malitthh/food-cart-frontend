@@ -67,9 +67,7 @@ describe('R2 how far a store comes', () => {
 
   it('says what is missing for a far delivery, and nothing when there is no problem', () => {
     const far = { goodsCents: 29_995, farFromCents: 30_000 };
-    expect(farText({ ...far, problem: 'TOO_SMALL_FOR_FAR' }, 'Ipswich')).toContain(
-      'Add $0.05 more.',
-    );
+    expect(farText({ ...far, problem: 'TOO_SMALL_FOR_FAR' }, 'Ipswich')).toContain('Add $0.05 more.');
     expect(farText({ ...far, problem: null }, 'Ipswich')).toBeNull();
   });
 });

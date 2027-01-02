@@ -4,7 +4,12 @@ import { Icon } from '@/ui/icon';
 const STEPS = ['Details', 'Documents', 'Check and send'] as const;
 export type Step = 1 | 2 | 3;
 
-type Props = { now: Step; /** The last step that can be opened. */ upTo: Step; done: readonly Step[] };
+type Props = {
+  now: Step;
+  /** The last step that can be opened. */
+  upTo: Step;
+  done: readonly Step[];
+};
 
 /** Where somebody is, and a way back to what they have filled in. */
 export function Steps({ now, upTo, done }: Props) {

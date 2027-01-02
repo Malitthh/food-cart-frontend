@@ -62,11 +62,9 @@ const money = (ifEmpty: string | null = MONEY): Case[] => [
   ['the most', '1000', null],
   ['the most, as we write it', '1,000.00', null],
   ['one cent too much', '1000.01', MONEY],
-  ...['0', '-3', '3,60', '3.605', '1e2', 'free', '3.', '.5'].map((value): Case => [
-    'not an amount',
-    value,
-    MONEY,
-  ]),
+  ...['0', '-3', '3,60', '3.605', '1e2', 'free', '3.', '.5'].map(
+    (value): Case => ['not an amount', value, MONEY],
+  ),
 ];
 
 const choice = (help: string, right: string[], wrong: string[] = ['', 'unknown']): Case[] => [
