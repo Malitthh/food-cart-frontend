@@ -27,13 +27,13 @@ export function RatingList({ ratings, now, withName = false }: Props) {
   return (
     <div className="grid gap-7">
       {[...days].map(([day, given]) => (
-        <section key={day} aria-label={dayName(day, now)}>
+        <section data-testid="rating-day" key={day} aria-label={dayName(day, now)}>
           <h3 className="border-b border-line pb-2 font-text text-base font-semibold text-ink-soft">
             {dayName(day, now)}
           </h3>
-          <ul className="divide-y divide-line">
+          <ul data-testid="rating-list" className="divide-y divide-line">
             {given.map((rating) => (
-              <li key={rating.id} className="rating-row">
+              <li data-testid="rating" data-id={rating.id} key={rating.id} className="rating rating-row">
                 <Stars stars={rating.stars} />
                 <div className="min-w-0">
                   {withName && (
@@ -47,7 +47,11 @@ export function RatingList({ ratings, now, withName = false }: Props) {
                   </p>
                 </div>
                 {rating.orderId && (
-                  <Link href={`/store/orders/${rating.orderId}`} className="rating-order">
+                  <Link
+                    data-testid="rating-order"
+                    href={`/store/orders/${rating.orderId}`}
+                    className="rating-order"
+                  >
                     {rating.stars <= LOW ? 'Look at the order' : 'Order'}
                     <span className="sr-only"> {rating.number}</span>
                   </Link>

@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { toQuery } from '@/api/client';
+import { kebab } from '@/lib/kebab';
 import { type DayChoice, DayFilter } from './day-filter';
 import { HiddenFields, type Keep } from './search-form';
 
@@ -31,12 +32,20 @@ export function FilterSelects({ action, keep, filters, day }: Props) {
   };
   if (filters.length === 0 && !day) return null;
   return (
-    <form action={action} className="filter-selects">
+    <form
+      action={action}
+      id="list-filters"
+      name="list-filters"
+      data-testid="list-filters"
+      className="filter-selects"
+    >
       <HiddenFields keep={keep} />
       {filters.map(({ name, label, value, options }) => (
         <select
           key={name}
+          id={`filter-${name}`}
           name={name}
+          data-testid={`filter-${kebab(name)}`}
           aria-label={label}
           value={value ?? ''}
           onChange={(event) => choose(name, event.target.value)}
@@ -51,7 +60,7 @@ export function FilterSelects({ action, keep, filters, day }: Props) {
       ))}
       {day && <DayFilter {...day} onChoose={(value) => choose(day.name, value)} />}
       <noscript>
-        <button type="submit" className="btn btn-line">
+        <button type="submit" data-testid="filter-submit" className="btn btn-line">
           Show
         </button>
       </noscript>

@@ -13,6 +13,7 @@ export function DeleteRun({ id, number }: { id: string; number: string }) {
   };
   return (
     <Confirm
+      testId="delete-run"
       button="Take back"
       title={`Take ${number} back?`}
       yes="Yes, take it back"

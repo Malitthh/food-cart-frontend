@@ -6,7 +6,7 @@ export function Summary({ title, summary }: { title: string; summary: RatingSumm
   const { average, count, byStars } = summary;
   const most = Math.max(...byStars, 1);
   return (
-    <section aria-label={title} className="rating-summary">
+    <section data-testid="rating-summary" aria-label={title} className="rating-summary">
       <div>
         <h2 className="font-text text-base font-semibold text-ink-soft">{title}</h2>
         <p className="flex items-center gap-2 font-head text-display font-bold tabular-nums">
@@ -23,7 +23,12 @@ export function Summary({ title, summary }: { title: string; summary: RatingSumm
         {byStars.toReversed().map((given, index) => {
           const stars = 5 - index;
           return (
-            <li key={stars} className="flex items-center gap-3 tabular-nums">
+            <li
+              data-testid="rating-share"
+              data-id={stars}
+              key={stars}
+              className="flex items-center gap-3 tabular-nums"
+            >
               <span className="w-12 whitespace-nowrap text-ink-soft">
                 {stars} <span className="text-[0.875rem]">{stars === 1 ? 'star' : 'stars'}</span>
               </span>

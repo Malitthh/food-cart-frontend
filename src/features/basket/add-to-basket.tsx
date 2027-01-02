@@ -47,7 +47,13 @@ export function AddToBasket({ product, large, className }: Props) {
 
   if (product.here === 0 && !isSoldOut && !isIn && !large) {
     return (
-      <ButtonLink href={`/products/${product.id}`} look="soft" small className={className}>
+      <ButtonLink
+        data-testid="see-options"
+        href={`/products/${product.id}`}
+        look="soft"
+        small
+        className={className}
+      >
         See your options
       </ButtonLink>
     );
@@ -62,11 +68,17 @@ export function AddToBasket({ product, large, className }: Props) {
           onChange={setQuantity}
         />
       ) : large ? (
-        <Button icon="add" aria-label={isSoldOut ? 'Add to basket, sold out' : undefined} {...forAdding}>
+        <Button
+          data-testid="add-to-basket"
+          icon="add"
+          aria-label={isSoldOut ? 'Add to basket, sold out' : undefined}
+          {...forAdding}
+        >
           Add to basket
         </Button>
       ) : (
         <button
+          data-testid="add-to-basket"
           type="button"
           aria-label={`Add ${product.name}${isSoldOut ? ', sold out' : ' to basket'}`}
           {...forAdding}

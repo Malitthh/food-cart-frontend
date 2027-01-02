@@ -20,7 +20,7 @@ export function Decide({ id, version, name, isComplete }: Props) {
       router.push('/admin/applications');
   };
   return (
-    <section aria-labelledby="answer" className="rounded-lg bg-surface-low p-5">
+    <section data-testid="answer-section" aria-labelledby="answer" className="rounded-lg bg-surface-low p-5">
       <h2 id="answer" className="mb-1 text-heading">
         Your answer
       </h2>
@@ -32,6 +32,7 @@ export function Decide({ id, version, name, isComplete }: Props) {
       <div className="flex flex-wrap gap-3">
         {isComplete && (
           <Confirm
+            testId="approve-application"
             look="filled"
             button="Approve"
             title={`Approve ${name}?`}
@@ -43,6 +44,7 @@ export function Decide({ id, version, name, isComplete }: Props) {
           </Confirm>
         )}
         <AskButton
+          testId="return-application"
           button="Send back"
           title={`What do we need from ${name}?`}
           schema={reasonForm}

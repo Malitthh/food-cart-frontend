@@ -27,14 +27,18 @@ export default async function OrderPage({ params, searchParams }: Props) {
   return (
     <div className="wrap pt-8">
       <p>
-        <Link href="/orders" className="font-semibold text-primary hover:underline">
+        <Link data-testid="back-link" href="/orders" className="font-semibold text-primary hover:underline">
           My orders
         </Link>
       </p>
       <div className="mt-2 mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-title">Order {order.number}</h1>
-          <p className="text-ink-soft">Placed on {formatDay(order.createdAt)}</p>
+          <h1 id="page-title" data-testid="page-title" className="text-title">
+            Order {order.number}
+          </h1>
+          <p data-testid="order-date" className="text-ink-soft">
+            Placed on {formatDay(order.createdAt)}
+          </p>
         </div>
         {order.status === 'pending' && <CancelOrder id={order.id} number={order.number} />}
       </div>

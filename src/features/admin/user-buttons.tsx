@@ -29,6 +29,7 @@ function RoleSelect({ value, error }: { value?: string; error?: string }) {
 export function AddUser() {
   return (
     <AskButton
+      testId="add-user"
       look="filled"
       icon="add"
       button="Add a user"
@@ -88,6 +89,7 @@ export function UserButtons({ user }: { user: Pick<User, 'id' | 'name' | 'role' 
     <>
       {WITHOUT_PAPERS.includes(role) && (
         <AskButton
+          testId="change-role"
           small
           look="text"
           button="Role"
@@ -103,6 +105,7 @@ export function UserButtons({ user }: { user: Pick<User, 'id' | 'name' | 'role' 
       )}
       {active && OPENED[role] ? (
         <Confirm
+          testId="switch-off-user"
           small
           button="Switch off"
           label={`Switch off ${name}`}
@@ -116,6 +119,7 @@ export function UserButtons({ user }: { user: Pick<User, 'id' | 'name' | 'role' 
         </Confirm>
       ) : (
         <Button
+          data-testid="switch-user"
           look="line"
           small
           busy={isBusy}

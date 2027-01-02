@@ -25,7 +25,7 @@ export function linesFrom(role: Applicant, details: ApplicationDetails): [string
 
 export function DetailsList({ role, details }: { role: Applicant; details: ApplicationDetails }) {
   return (
-    <dl className="details-list">
+    <dl data-testid="join-details-list" className="details-list">
       {linesFrom(role, details).map(([name, value]) => (
         <div key={name}>
           <dt>{name}</dt>

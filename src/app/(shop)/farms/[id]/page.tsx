@@ -34,7 +34,7 @@ export default async function FarmPage({ params, searchParams }: Props) {
   return (
     <div className="wrap pt-8">
       <p>
-        <Link href="/farms" className="font-semibold text-primary hover:underline">
+        <Link data-testid="back-link" href="/farms" className="font-semibold text-primary hover:underline">
           Our farms
         </Link>
       </p>
@@ -42,7 +42,13 @@ export default async function FarmPage({ params, searchParams }: Props) {
         <div className="farm-head">
           {hasPhotos ? <GalleryPhoto index={0} className="aspect-video" /> : map('aspect-video')}
           <div className="min-w-0">
-            <h1 className="text-title sm:text-[3rem] sm:leading-tight">{farm.name}</h1>
+            <h1
+              id="page-title"
+              data-testid="page-title"
+              className="text-title sm:text-[3rem] sm:leading-tight"
+            >
+              {farm.name}
+            </h1>
             {farm.headline && <p className="mt-2 text-heading">{farm.headline}</p>}
             <p className="mt-1 text-lg text-ink-soft">
               {farm.town} {farm.postalCode}
@@ -51,13 +57,13 @@ export default async function FarmPage({ params, searchParams }: Props) {
           </div>
         </div>
         {farm.photos.length > 1 && (
-          <section aria-labelledby="look" className="mt-12">
+          <section data-testid="look-section" aria-labelledby="look" className="mt-12">
             <h2 id="look" className="mb-5 text-title">
               A look around
             </h2>
-            <ul className="gallery">
+            <ul data-testid="farm-photo-list" className="gallery">
               {farm.photos.slice(1).map(({ id }, index) => (
-                <li key={id}>
+                <li data-testid="farm-photo" data-id={id} key={id}>
                   <GalleryPhoto index={index + 1} className="aspect-3/2" />
                 </li>
               ))}
@@ -66,14 +72,14 @@ export default async function FarmPage({ params, searchParams }: Props) {
         )}
       </GalleryProvider>
       {farm.favourites.length > 0 && (
-        <section aria-labelledby="proud" className="mt-12">
+        <section data-testid="proud-section" aria-labelledby="proud" className="mt-12">
           <h2 id="proud" className="mb-5 text-title">
             Their favourites
           </h2>
           <ProductGrid areTwins products={farm.favourites} buyer={buyer} place={shelf?.name} />
         </section>
       )}
-      <section aria-labelledby="food" className="mt-14">
+      <section data-testid="food-section" aria-labelledby="food" className="mt-14">
         <h2 id="food" className="mb-5 text-title">
           {farm.favourites.length > 0 ? 'Everything from this farm' : 'From this farm'}
         </h2>
@@ -81,7 +87,7 @@ export default async function FarmPage({ params, searchParams }: Props) {
         <Pager {...products} hrefOf={(to) => `/farms/${farm.id}${toQuery({ page: to })}`} />
       </section>
       {hasPhotos && (
-        <section aria-labelledby="where" className="mt-14">
+        <section data-testid="where-section" aria-labelledby="where" className="mt-14">
           <h2 id="where" className="mb-5 text-title">
             Where it is
           </h2>

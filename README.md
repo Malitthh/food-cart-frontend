@@ -129,7 +129,7 @@ src/proxy.ts       passes calls to the back end, and guards every page
 tests/             unit tests: rules, single parts, and the repo checking itself
 ```
 
-Read [the design](docs/DESIGN.md) for how it looks and why, [the test strategy](docs/TEST-STRATEGY.md) for what we test and why, and [the code guide](docs/CODE-GUIDE.md) for the principles, with weak and better examples from this repo.
+Read [the design](docs/DESIGN.md) for how it looks and why, [the test strategy](docs/TEST-STRATEGY.md) for what we test and why, [the code guide](docs/CODE-GUIDE.md) for the principles, with weak and better examples from this repo, and [the locators](docs/LOCATORS.md) for the name of every button and field, with twelve tasks to practise on.
 
 ## Commands
 
@@ -163,7 +163,7 @@ All of them are unit tests: a rule, a limit, or one part of a screen at a time, 
 
 - **Rules** in `tests/rules/`: money and baskets, the ways to deliver, calendar edges such as leap years, who may open which door, and every form field at its smallest and largest value.
 - **Parts** in `tests/ui/`: a button is found by its name and used like a person would, and the test reads what the screen says.
-- **The repo itself** in `tests/repo/`: documents, credits for every photo, and colours that can be read.
+- **The repo itself** in `tests/repo/`: documents, credits for every photo, colours that can be read, and a fixed name on everything that a test can press or fill in.
 
 38 of the tests compare the limits of our forms with the back end. They need `food-cart-backend` next to this repo, with its packages installed. Without it they are skipped, and `npm test` says so. Run `npm run demo` once, as in the quick start, and they run too.
 

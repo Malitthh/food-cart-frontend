@@ -13,7 +13,7 @@ export default async function WarehousesPage() {
   return (
     <>
       <PageHead title="Stores">
-        <ButtonLink href="/admin/applications?role=store" look="line">
+        <ButtonLink data-testid="new-stores" href="/admin/applications?role=store" look="line">
           New stores
         </ButtonLink>
       </PageHead>

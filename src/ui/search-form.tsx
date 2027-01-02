@@ -18,11 +18,13 @@ export function SearchBox({ action, label, value, keep = {} }: SearchProps) {
   return (
     <div className="search-box">
       <HiddenFields keep={keep} />
-      <button type="submit" aria-label="Search" className="icon-btn state">
+      <button type="submit" data-testid="list-search-submit" aria-label="Search" className="icon-btn state">
         <Icon name="search" size={20} />
       </button>
       <input
         key={value}
+        id="list-search"
+        data-testid="list-search-input"
         name="q"
         type="search"
         aria-label={label}
@@ -32,7 +34,12 @@ export function SearchBox({ action, label, value, keep = {} }: SearchProps) {
         className="control"
       />
       {value && (
-        <Link href={action + toQuery(keep)} aria-label="Clear the search" className="icon-btn state">
+        <Link
+          href={action + toQuery(keep)}
+          aria-label="Clear the search"
+          data-testid="list-search-clear"
+          className="icon-btn state"
+        >
           <Icon name="close" size={18} />
         </Link>
       )}
@@ -43,7 +50,7 @@ export function SearchBox({ action, label, value, keep = {} }: SearchProps) {
 /** Searches products. The word is in the address, so the list can be shared and "back" works. */
 export function SearchForm(props: SearchProps) {
   return (
-    <Form action={props.action} role="search" className="list-search">
+    <Form action={props.action} role="search" data-testid="list-search-form" className="list-search">
       <SearchBox {...props} />
     </Form>
   );

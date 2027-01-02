@@ -14,9 +14,9 @@ type Props = { products: Product[]; buyer: Buyer; place?: string; isFirst?: bool
  */
 export function ProductGrid({ products, buyer, place, isFirst, areTwins }: Props) {
   return (
-    <ul className={GRID}>
+    <ul data-testid="product-list" className={GRID}>
       {products.map((product, index) => (
-        <li key={product.id}>
+        <li data-testid="product-item" data-id={product.id} key={product.id}>
           <ProductTile
             product={product}
             buyer={buyer}

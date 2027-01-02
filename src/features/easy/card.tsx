@@ -2,7 +2,11 @@ import { EasySwitch } from './switch';
 
 /** On the page with the profile. */
 export const EasyCard = ({ isOn }: { isOn: boolean }) => (
-  <section aria-labelledby="easy" className="grid content-start justify-items-start gap-4">
+  <section
+    data-testid="easy-section"
+    aria-labelledby="easy"
+    className="grid content-start justify-items-start gap-4"
+  >
     <h2 id="easy" className="text-heading">
       Easy view
     </h2>

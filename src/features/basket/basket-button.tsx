@@ -10,6 +10,8 @@ export function BasketButton({ always }: { always?: boolean }) {
   const { count, sum, spoken } = useBasketWords();
   return (
     <button
+      data-testid="basket-button"
+      id="basket-button"
       type="button"
       onClick={() => setOpen(true)}
       aria-label={spoken}

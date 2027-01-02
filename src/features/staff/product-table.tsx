@@ -100,7 +100,7 @@ const COLUMNS: Record<Column, Cell> = {
 export function ProductTable({ products, caption, columns, nameOf, actions }: Props) {
   const shown = columns.map((name) => ({ name, ...COLUMNS[name] }));
   return (
-    <table className="stack-table [--facts:2]">
+    <table id="product-table" data-testid="product-table" className="stack-table [--facts:2]">
       <caption className="sr-only">{caption}</caption>
       <thead>
         <tr>
@@ -119,7 +119,13 @@ export function ProductTable({ products, caption, columns, nameOf, actions }: Pr
       </thead>
       <tbody>
         {products.map((product) => (
-          <tr key={product.id}>
+          <tr
+            data-testid="product-row"
+            data-id={product.id}
+            data-status={product.status}
+            className="product-row"
+            key={product.id}
+          >
             <th scope="row">
               <ProductName product={product}>{nameOf?.(product)}</ProductName>
             </th>

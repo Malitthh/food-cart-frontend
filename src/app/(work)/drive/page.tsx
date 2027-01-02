@@ -22,20 +22,20 @@ export default async function DrivePage() {
     <div className="max-w-5xl">
       <PageHead title="Jobs" />
       {next.length > 0 && (
-        <section aria-labelledby="mine">
+        <section data-testid="mine-section" aria-labelledby="mine">
           <h2 id="mine" className="mb-3 text-heading">
             You have said yes
           </h2>
-          <ul className="job-list">
+          <ul data-testid="my-run-list" className="job-list">
             {next.map((run) => (
-              <li key={run.id}>
+              <li data-testid="my-run" data-id={run.id} key={run.id}>
                 <RunLink run={run} now={now} />
               </li>
             ))}
           </ul>
         </section>
       )}
-      <section aria-labelledby="open" className="mt-9 first:mt-0">
+      <section data-testid="open-section" aria-labelledby="open" className="mt-9 first:mt-0">
         <h2 id="open" className="mb-3 text-heading">
           Near you now
         </h2>
@@ -48,13 +48,13 @@ export default async function DrivePage() {
         )}
       </section>
       {done.data.length > 0 && (
-        <section aria-labelledby="done" className="mt-9">
+        <section data-testid="done-section" aria-labelledby="done" className="mt-9">
           <h2 id="done" className="mb-3 text-heading">
             Finished
           </h2>
-          <ul className="job-list">
+          <ul data-testid="done-run-list" className="job-list">
             {done.data.map((run) => (
-              <li key={run.id}>
+              <li data-testid="done-run" data-id={run.id} key={run.id}>
                 <RunLink run={run} now={now} />
               </li>
             ))}

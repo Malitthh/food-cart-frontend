@@ -29,9 +29,9 @@ export function JobList({ jobs, now }: { jobs: Job[]; now: Date }) {
   };
   return (
     <>
-      <ul className="job-list">
+      <ul data-testid="job-list" className="job-list">
         {shown.map(({ id, store, suburb, toStoreKm, toDoorKm, packs: count, payCents, ...time }) => (
-          <li key={id} className="job-card">
+          <li data-testid="job-card" data-id={id} key={id} className="job-card">
             <div className="min-w-0 flex-1">
               <h3 className="text-heading">{timeName(time, now)}</h3>
               <p className="mt-2 flex items-start gap-2.5">
@@ -58,6 +58,7 @@ export function JobList({ jobs, now }: { jobs: Job[]; now: Date }) {
               </p>
             </div>
             <Button
+              data-testid="take-job"
               busy={isBusy && asked === id}
               disabled={isBusy}
               aria-label={`Take the job from ${store.name} to ${suburb}`}
@@ -69,7 +70,7 @@ export function JobList({ jobs, now }: { jobs: Job[]; now: Date }) {
         ))}
       </ul>
       {rest > 0 && (
-        <Button look="line" className="mt-4" onClick={() => showAll(true)}>
+        <Button data-testid="more-jobs" look="line" className="mt-4" onClick={() => showAll(true)}>
           Show {rest} more
         </Button>
       )}

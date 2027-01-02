@@ -24,7 +24,7 @@ export function Problem({ error, reset }: ProblemProps) {
       as="h1"
       title={isTooFast ? 'That was a lot at once' : 'The shop does not answer'}
       action={
-        <Button busy={isTrying} onClick={tryAgain}>
+        <Button data-testid="try-again" busy={isTrying} onClick={tryAgain}>
           Try again
         </Button>
       }

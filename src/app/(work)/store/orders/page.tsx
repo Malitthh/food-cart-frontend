@@ -64,8 +64,10 @@ export default async function StaffOrdersPage({ searchParams }: { searchParams: 
       </PageHead>
       <ListFilters>
         <Tabs
+          testId="order-tabs"
           label="State"
           entries={ORDER_STATUSES.map((entry) => ({
+            key: entry,
             label: ORDER_NAMES[entry],
             count: counts?.[entry],
             href: hrefOf({ status: entry }),

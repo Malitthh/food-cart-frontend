@@ -8,7 +8,7 @@ export function BasketSheet() {
   const { isOpen, setOpen } = useBasketState();
   const close = () => setOpen(false);
   return (
-    <Dialog open={isOpen} onClose={close} title="Your basket" sheet>
+    <Dialog testId="basket" open={isOpen} onClose={close} title="Your basket" sheet>
       <BasketContents onLeave={close} />
     </Dialog>
   );

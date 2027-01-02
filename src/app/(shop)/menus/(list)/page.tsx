@@ -10,8 +10,8 @@ import { FilterLinks } from '@/ui/filter-links';
 export const metadata: Metadata = { title: 'Menus' };
 
 const filters = (isVegetarian: boolean) => [
-  { label: 'All', href: '/menus', isActive: !isVegetarian },
-  { label: 'Vegetarian', href: '/menus?vegetarian=true', isActive: isVegetarian },
+  { key: 'all', label: 'All', href: '/menus', isActive: !isVegetarian },
+  { key: 'vegetarian', label: 'Vegetarian', href: '/menus?vegetarian=true', isActive: isVegetarian },
 ];
 
 export default async function MenusPage({ searchParams }: { searchParams: Promise<RawParams> }) {
@@ -21,9 +21,11 @@ export default async function MenusPage({ searchParams }: { searchParams: Promis
   return (
     <div className="wrap pt-8">
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-        <h1 className="text-title sm:text-[3rem] sm:leading-tight">What do you want to cook?</h1>
+        <h1 id="page-title" data-testid="page-title" className="text-title sm:text-[3rem] sm:leading-tight">
+          What do you want to cook?
+        </h1>
         {isBuyer && (
-          <ButtonLink href={MY_MENUS.href} look="soft">
+          <ButtonLink data-testid="to-my-menus" href={MY_MENUS.href} look="soft">
             {MY_MENUS.label}
           </ButtonLink>
         )}
@@ -39,7 +41,7 @@ export default async function MenusPage({ searchParams }: { searchParams: Promis
         filter={
           <div>
             <p className="mb-1.5 font-semibold">Which dishes?</p>
-            <FilterLinks label="Dishes" entries={filters(isVegetarian)} isJoined />
+            <FilterLinks testId="dish-filter" label="Dishes" entries={filters(isVegetarian)} isJoined />
           </div>
         }
       />

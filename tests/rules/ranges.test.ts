@@ -15,9 +15,9 @@ describe('R11 the days of a report', () => {
     ['2028-03-31', '2028-03-25', '2028-03-01', '2028-02-01', '2028-02-29'],
   ])('on %s the usual choices start and end right', (today, week, month, first, last) =>
     expect(usualRanges(today)).toEqual([
-      { label: 'Last 7 days', from: week, to: today },
-      { label: 'This month', from: month, to: today },
-      { label: 'Last month', from: first, to: last },
+      { key: 'last-7-days', label: 'Last 7 days', from: week, to: today },
+      { key: 'this-month', label: 'This month', from: month, to: today },
+      { key: 'last-month', label: 'Last month', from: first, to: last },
     ]),
   );
 });

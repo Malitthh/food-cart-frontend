@@ -42,6 +42,7 @@ function SavedPhoto({ side, product }: { side: Side; product: OwnProduct }) {
       {newPhoto?.status === 'draft' && <p>Your new photo waits for Freshbee.</p>}
       {!newPhoto && <p>{side.photoIsHere}</p>}
       <Confirm
+        testId="delete-product-photo"
         small
         button="Delete this photo"
         title="Delete this photo?"
@@ -102,10 +103,10 @@ export function PictureField(props: Props) {
         <div className="grid justify-items-start gap-2 text-[0.9375rem]">
           <p>{side.photoGoesAlong}</p>
           <div className="flex flex-wrap gap-2">
-            <Button small look="line" onClick={() => setFile(photo.file)}>
+            <Button data-testid="picture-change" small look="line" onClick={() => setFile(photo.file)}>
               Change the part
             </Button>
-            <Button small look="text" onClick={() => onPhoto(null)}>
+            <Button data-testid="picture-remove" small look="text" onClick={() => onPhoto(null)}>
               Remove
             </Button>
           </div>
@@ -116,7 +117,9 @@ export function PictureField(props: Props) {
           <PhotoDrop button="Add a photo" hint={PRODUCT_PHOTO_HINT} onFiles={take} />
         </>
       )}
-      <ErrorText id="photo-problem">{problem ?? undefined}</ErrorText>
+      <ErrorText id="photo-problem" testId="photo-problem">
+        {problem ?? undefined}
+      </ErrorText>
       {file && (
         <CropDialog
           file={file}

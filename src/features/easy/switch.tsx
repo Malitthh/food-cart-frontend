@@ -11,6 +11,7 @@ export function EasySwitch({ isOn, className, children }: Props) {
   const [isBusy, start] = useTransition();
   return (
     <Button
+      data-testid="easy-view-switch"
       look="line"
       icon="larger"
       busy={isBusy}

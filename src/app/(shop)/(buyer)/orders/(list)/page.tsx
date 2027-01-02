@@ -23,23 +23,33 @@ function OrderRow({ order, now }: { order: Order; now: Date }) {
   const isOpen = order.status !== 'delivered' && order.status !== 'cancelled';
   const names = order.items.map((line) => line.name).join(', ');
   return (
-    <li className="relative grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-1 py-5">
+    <li
+      data-testid="order-card"
+      data-id={order.id}
+      data-status={order.status}
+      className="order-card relative grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-1 py-5"
+    >
       <div className="min-w-0">
         <StepLine done={stepOf(order.status)} />
         <h2 className="mt-2 text-heading">
-          <Link href={`/orders/${order.id}`} className="cover-link">
+          <Link data-testid="order-card-link" href={`/orders/${order.id}`} className="cover-link">
             {WORDS[order.status].title}
           </Link>
         </h2>
         <p className="text-ink-soft tabular-nums">
-          <span className="whitespace-nowrap">{order.number},</span> {formatMoney(order.totalCents)},{' '}
+          <span className="whitespace-nowrap">
+            <span data-testid="order-number">{order.number}</span>,
+          </span>{' '}
+          {formatMoney(order.totalCents)},{' '}
           <span className="whitespace-nowrap">
             {isOpen
               ? `comes ${timeInSentence(order.delivery, now)}`
               : `ordered on ${formatDay(order.createdAt)}`}
           </span>
         </p>
-        <p className="truncate text-[0.9375rem] text-ink-soft">{names}</p>
+        <p data-testid="order-card-products" className="truncate text-[0.9375rem] text-ink-soft">
+          {names}
+        </p>
       </div>
       <div className="hidden gap-2 sm:flex">
         {order.items.slice(0, PICTURES_SHOWN).map((line) => (
@@ -70,12 +80,16 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         <Empty
           icon="receipt"
           title="No orders yet"
-          action={<ButtonLink href="/products">Start with some fruit</ButtonLink>}
+          action={
+            <ButtonLink data-testid="to-products" href="/products">
+              Start with some fruit
+            </ButtonLink>
+          }
         >
           Your first order will show up here, with every step on its way.
         </Empty>
       ) : (
-        <ul className="divide-y divide-line">
+        <ul data-testid="order-list" className="divide-y divide-line">
           {data.map((order) => (
             <OrderRow key={order.id} order={order} now={now} />
           ))}

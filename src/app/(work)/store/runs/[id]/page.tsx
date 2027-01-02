@@ -24,7 +24,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         {timeName(run, new Date())}. {run.driver.name} comes {comesHow(run.vehicle)} to {run.warehouse.name},
         then about {run.km} km to {homes} {homes === 1 ? 'home' : 'homes'}.
       </p>
-      <section aria-labelledby="stops" className="max-w-3xl">
+      <section data-testid="stops-section" aria-labelledby="stops" className="max-w-3xl">
         <h2 id="stops" className="mb-3 text-heading">
           Order of stops
         </h2>

@@ -12,7 +12,7 @@ type Props = {
 export function NutritionTable({ nutrition, title, per }: Props) {
   return (
     <div>
-      <table className="nutrition">
+      <table data-testid="nutrition" className="nutrition">
         <caption>
           <span className="block text-heading font-bold">{title}</span>
         </caption>
@@ -25,12 +25,12 @@ export function NutritionTable({ nutrition, title, per }: Props) {
           </tr>
         </thead>
         <tbody>
-          <tr>
+          <tr data-testid="nutrition-row" data-id="energy">
             <th scope="row">Energy</th>
             <td>{energyText(nutrition)}</td>
           </tr>
           {NUTRIENTS.map((nutrient) => (
-            <tr key={nutrient.key}>
+            <tr data-testid="nutrition-row" data-id={nutrient.key} key={nutrient.key}>
               <th scope="row" className={'isPart' in nutrient ? 'pl-5 font-normal' : undefined}>
                 {'isPart' in nutrient && <span aria-hidden="true">– </span>}
                 {nutrient.name}

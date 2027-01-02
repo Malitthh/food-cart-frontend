@@ -13,7 +13,11 @@ export function MenuNews({ id }: { id: string }) {
       {isOnMenu && (
         <>
           {isInBasket ? 'The food for it is in your basket.' : 'Nothing for it is in your basket yet.'}{' '}
-          <Link href="/menus#your-menu" className="font-semibold text-primary underline">
+          <Link
+            data-testid="see-menu"
+            href="/menus#your-menu"
+            className="font-semibold text-primary underline"
+          >
             See your menu
           </Link>
         </>

@@ -11,7 +11,7 @@ const alarm = (count: number, tone: string) => (count > 0 ? `num font-bold ${ton
 /** One line for each store. Street and phone are in the window behind "Edit". */
 export function WarehouseTable({ warehouses, actions }: Props) {
   return (
-    <table className="stack-table [--facts:4]">
+    <table id="store-table" data-testid="store-table" className="stack-table [--facts:4]">
       <caption className="sr-only">Stores</caption>
       <thead>
         <tr>
@@ -40,9 +40,10 @@ export function WarehouseTable({ warehouses, actions }: Props) {
       </thead>
       <tbody>
         {warehouses.map((warehouse) => (
-          <tr key={warehouse.id}>
+          <tr data-testid="store-row" data-id={warehouse.id} className="store-row" key={warehouse.id}>
             <th scope="row">
               <Link
+                data-testid="store-link"
                 href={`/store/stock?warehouseId=${warehouse.id}`}
                 className="text-primary hover:underline"
               >
@@ -65,7 +66,9 @@ export function WarehouseTable({ warehouses, actions }: Props) {
               {warehouse.orders}
             </td>
             <td className="at-end">
-              <Tag tone={warehouse.active ? 'good' : 'quiet'}>{warehouse.active ? 'Open' : 'Closed'}</Tag>
+              <Tag tone={warehouse.active ? 'good' : 'quiet'} status={warehouse.active ? 'open' : 'closed'}>
+                {warehouse.active ? 'Open' : 'Closed'}
+              </Tag>
             </td>
             {actions && (
               <td>

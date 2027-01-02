@@ -19,7 +19,7 @@ export default async function DriveCalendarPage({ searchParams }: { searchParams
     <>
       <PageHead title="My calendar" />
       {next && (
-        <section aria-labelledby="next-run" className="mb-8 max-w-2xl">
+        <section data-testid="next-run-section" aria-labelledby="next-run" className="mb-8 max-w-2xl">
           <h2 id="next-run" className="mb-2 font-semibold text-ink-soft">
             {driving.data[0] ? 'You are on this run' : 'Your next run'}
           </h2>

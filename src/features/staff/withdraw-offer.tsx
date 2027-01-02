@@ -14,6 +14,7 @@ export function WithdrawOffer({ id, name }: { id: string; name: string }) {
   };
   return (
     <Confirm
+      testId="withdraw-offer"
       button="Withdraw"
       title={`Withdraw the offer of ${name}?`}
       yes="Withdraw it"

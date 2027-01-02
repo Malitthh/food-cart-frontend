@@ -46,13 +46,18 @@ export function AreaDialog({ area, open, onClose }: Props) {
     });
 
   return (
-    <Dialog open={open} onClose={onClose} title="Where do we deliver?">
+    <Dialog testId="area" open={open} onClose={onClose} title="Where do we deliver?">
       <div className="grid min-h-88 content-start gap-5 px-6 pb-6" aria-busy={isSaving || undefined}>
         {area && <Meaning area={area} />}
         {area?.isSaved ? (
           <p>
             This is your saved address.{' '}
-            <Link href="/account#address" onClick={onClose} className="font-semibold text-primary underline">
+            <Link
+              data-testid="change-address"
+              href="/account#address-form"
+              onClick={onClose}
+              className="font-semibold text-primary underline"
+            >
               Change the address
             </Link>
             . For a single order you can type another one at the checkout.

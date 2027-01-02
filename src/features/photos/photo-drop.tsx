@@ -48,6 +48,7 @@ export function PhotoDrop({ button, onFiles, full, multiple, hint = PHOTO_HINT }
             <Icon name="images" size={20} />
             {button}
             <input
+              data-testid="photo-input"
               type="file"
               multiple={multiple}
               accept={PHOTO.types.join()}
@@ -74,9 +75,9 @@ type ListProps = { uploads: Upload[]; onAgain: (key: string) => void; onRemove: 
 /** What happens to each file: waiting, how far it is, or what went wrong and what to do. */
 export function UploadList({ uploads, onAgain, onRemove }: ListProps) {
   return (
-    <ul aria-label="Photos on their way" className="grid gap-2 empty:hidden">
+    <ul data-testid="upload-list" aria-label="Photos on their way" className="grid gap-2 empty:hidden">
       {uploads.map(({ key, file, state, part, problem }) => (
-        <li key={key} className="upload-row">
+        <li data-testid="upload" key={key} className="upload upload-row">
           <div className="min-w-0">
             <p className="truncate font-semibold">{file.name}</p>
             {problem ? (
@@ -92,12 +93,19 @@ export function UploadList({ uploads, onAgain, onRemove }: ListProps) {
             )}
           </div>
           {state === 'failed' && (
-            <Button look="line" small aria-label={`Try again, ${file.name}`} onClick={() => onAgain(key)}>
+            <Button
+              data-testid="upload-again"
+              look="line"
+              small
+              aria-label={`Try again, ${file.name}`}
+              onClick={() => onAgain(key)}
+            >
               Try again
             </Button>
           )}
           {problem && (
             <IconButton
+              data-testid="upload-remove"
               icon="close"
               label={`Remove ${file.name} from this list`}
               onClick={() => onRemove(key)}

@@ -19,7 +19,7 @@ export async function Reviews({ product, visitor, page }: Props) {
   const canWrite = own?.allowed ?? false;
 
   return (
-    <section aria-labelledby="reviews" className="mt-16 scroll-mt-40">
+    <section data-testid="reviews-section" aria-labelledby="reviews" className="mt-16 scroll-mt-40">
       <div className="mb-5 flex flex-wrap items-baseline gap-x-5 gap-y-1">
         <h2 id="reviews" className="text-title">
           Reviews
@@ -33,9 +33,9 @@ export async function Reviews({ product, visitor, page }: Props) {
               Nobody has reviewed this yet. {!canWrite && 'You can, once it was delivered to you.'}
             </p>
           ) : (
-            <ul className="divide-y divide-line border-y border-line">
+            <ul data-testid="review-list" className="divide-y divide-line border-y border-line">
               {reviews.data.map(({ id, stars, text, author, at }) => (
-                <li key={id} className="py-4">
+                <li data-testid="review" data-id={id} key={id} className="review py-4">
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <Stars stars={stars} />
                     <span className="font-semibold">{author}</span>

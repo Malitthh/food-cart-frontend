@@ -20,6 +20,7 @@ import { wayId } from '@/lib/ways';
 import { Button, ButtonLink } from '@/ui/button';
 import { Empty } from '@/ui/empty';
 import { Field } from '@/ui/field';
+import { NamedForm } from '@/ui/named-form';
 import { Notice } from '@/ui/notice';
 import { SubmitButton } from '@/ui/submit-button';
 import { useSubmit } from '@/ui/use-submit';
@@ -90,7 +91,11 @@ export function Checkout({ customer, now }: Props) {
       <Empty
         icon="basket"
         title="Your basket is empty"
-        action={<ButtonLink href="/products">Find some food</ButtonLink>}
+        action={
+          <ButtonLink data-testid="to-products" href="/products">
+            Find some food
+          </ButtonLink>
+        }
       >
         There is nothing to check out yet.
       </Empty>
@@ -104,7 +109,11 @@ export function Checkout({ customer, now }: Props) {
   const isNewPrice = oldCents !== null && newCents !== undefined && newCents !== oldCents;
   const isStopped = checked?.lines.some((line) => stopsTheOrder(line.trouble)) ?? true;
   return (
-    <form {...form} className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_22rem] xl:grid-cols-[1fr_25rem]">
+    <NamedForm
+      name="checkout"
+      {...form}
+      className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_22rem] xl:grid-cols-[1fr_25rem]"
+    >
       <div className="grid content-start gap-10">
         {(problem ?? state.problem) && (
           <Notice>
@@ -115,14 +124,21 @@ export function Checkout({ customer, now }: Props) {
             {existing && (
               <>
                 {' Nothing new was ordered. '}
-                <Link href={`/orders/${existing.id}`} className="underline">
+                <Link data-testid="existing-order" href={`/orders/${existing.id}`} className="underline">
                   Look at order {existing.number}
                 </Link>
                 {' before you order this basket too.'}
               </>
             )}
             {!problem && (
-              <Button look="line" small busy={isChecking} onClick={checkAgain} className="mt-3 flex">
+              <Button
+                data-testid="check-again"
+                look="line"
+                small
+                busy={isChecking}
+                onClick={checkAgain}
+                className="mt-3 flex"
+              >
                 Try again
               </Button>
             )}
@@ -148,6 +164,7 @@ export function Checkout({ customer, now }: Props) {
         )}
       </div>
       <section
+        data-testid="checkout-summary"
         aria-labelledby="sum"
         className="below-head grid content-start gap-5 self-start rounded-lg bg-surface-low p-5 sm:p-6"
       >
@@ -167,7 +184,7 @@ export function Checkout({ customer, now }: Props) {
         {checked && isStopped && (
           <Notice>
             Something in your basket cannot be delivered.{' '}
-            <Link href="/basket" className="underline">
+            <Link data-testid="back-to-basket" href="/basket" className="underline">
               Look at the basket
             </Link>
           </Notice>
@@ -182,7 +199,7 @@ export function Checkout({ customer, now }: Props) {
           You pay in cash at the door. You can cancel until we start packing.
         </p>
       </section>
-    </form>
+    </NamedForm>
   );
 }
 
@@ -197,7 +214,12 @@ const SHOWN = 8;
 function OrderLines({ lines }: { lines: CheckedLine[] }) {
   const cut = lines.length > SHOWN + 1 ? SHOWN : lines.length;
   const rows = lines.map(({ productId, product, quantity }) => (
-    <li key={productId} className="flex justify-between gap-4 tabular-nums">
+    <li
+      data-testid="checkout-line"
+      data-id={productId}
+      key={productId}
+      className="flex justify-between gap-4 tabular-nums"
+    >
       <span className="wrap-anywhere">
         {quantity} × {product?.name ?? 'No longer sold'}
       </span>
@@ -206,11 +228,17 @@ function OrderLines({ lines }: { lines: CheckedLine[] }) {
   ));
   return (
     <div>
-      <ul className="grid gap-2">{rows.slice(0, cut)}</ul>
+      <ul data-testid="checkout-lines" className="grid gap-2">
+        {rows.slice(0, cut)}
+      </ul>
       {cut < lines.length && (
-        <details className="mt-2">
-          <summary className="font-semibold text-primary">and {lines.length - cut} more</summary>
-          <ul className="mt-2 grid gap-2">{rows.slice(cut)}</ul>
+        <details data-testid="checkout-more" className="mt-2">
+          <summary data-testid="checkout-more-toggle" className="font-semibold text-primary">
+            and {lines.length - cut} more
+          </summary>
+          <ul data-testid="checkout-more-lines" className="mt-2 grid gap-2">
+            {rows.slice(cut)}
+          </ul>
         </details>
       )}
     </div>

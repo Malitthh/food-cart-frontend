@@ -28,7 +28,7 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
         ) : (
           <ShopHeader visitor={visitor} area={area} />
         )}
-        <main id="content" className="flex-1">
+        <main data-testid="main" id="content" className="flex-1">
           {children}
         </main>
         <Footer />

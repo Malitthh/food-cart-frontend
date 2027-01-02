@@ -87,6 +87,8 @@ export function Bell({ role }: { role: Role }) {
   return (
     <div ref={ref} className="relative">
       <button
+        data-testid="news-button"
+        id="news-button"
         type="button"
         aria-expanded={isOpen}
         aria-controls="news"
@@ -96,7 +98,7 @@ export function Bell({ role }: { role: Role }) {
       >
         <Icon name="bell" size={24} />
         {unread > 0 && (
-          <span aria-hidden="true" className="bell-count">
+          <span aria-hidden="true" data-testid="news-count" className="bell-count">
             {unread > 9 ? '9+' : unread}
           </span>
         )}

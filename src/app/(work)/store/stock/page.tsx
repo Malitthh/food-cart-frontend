@@ -54,8 +54,10 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       </PageHead>
       <ListFilters>
         <Tabs
+          testId="stock-tabs"
           label="State"
           entries={VIEWS.map((entry) => ({
+            key: entry,
             label: VIEW_NAMES[entry],
             count: q || entry === 'all' ? undefined : sum(chosen, entry),
             href: hrefOf({ view: entry }),

@@ -1,9 +1,10 @@
 'use client';
 
-import { type PointerEvent, type Ref, useId, useRef } from 'react';
+import { type PointerEvent, type Ref, useRef } from 'react';
 import { type Crop, mostZoom, movedTo, type Size, zoomed, zoomOf } from '@/lib/crop';
 
 type SlideProps = {
+  name: string;
   label: string;
   min: number;
   max: number;
@@ -11,13 +12,14 @@ type SlideProps = {
   onValue: (value: number) => void;
 };
 
-function Slide({ label, min, max, value, onValue }: SlideProps) {
-  const id = useId();
+function Slide({ name, label, min, max, value, onValue }: SlideProps) {
+  const id = `crop-${name}`;
   return (
     <div className="crop-slide">
       <label htmlFor={id}>{label}</label>
       <input
         id={id}
+        data-testid={id}
         type="range"
         min={min}
         max={max}
@@ -62,6 +64,7 @@ export function CropBox({ src, size, crop, onCrop, photo }: Props) {
   return (
     <div className="grid gap-4">
       <div
+        data-testid="crop-box"
         className="crop-box"
         onPointerDown={start}
         onPointerMove={move}
@@ -84,6 +87,7 @@ export function CropBox({ src, size, crop, onCrop, photo }: Props) {
       </div>
       <div className="grid gap-2">
         <Slide
+          name="zoom"
           label="Closer"
           min={1}
           max={mostZoom(size)}
@@ -91,6 +95,7 @@ export function CropBox({ src, size, crop, onCrop, photo }: Props) {
           onValue={(zoom) => onCrop(zoomed(crop, size, zoom))}
         />
         <Slide
+          name="left"
           label="Left or right"
           min={0}
           max={size.width - crop.side}
@@ -98,6 +103,7 @@ export function CropBox({ src, size, crop, onCrop, photo }: Props) {
           onValue={(x) => onCrop(movedTo(crop, size, x, crop.y))}
         />
         <Slide
+          name="top"
           label="Up or down"
           min={0}
           max={size.height - crop.side}

@@ -24,6 +24,7 @@ function TypedQuantity({ name, quantity, max, onChange }: Props) {
   };
   return (
     <input
+      data-testid="quantity-input"
       type="text"
       inputMode="numeric"
       aria-label={`Quantity of ${name}`}
@@ -41,9 +42,13 @@ export function Stepper({ name, quantity, max, onChange }: Props) {
   const isFull = quantity >= max;
   const button = 'state grid size-11 shrink-0 place-items-center rounded-md aria-disabled:opacity-40';
   return (
-    <fieldset className="flex items-center justify-between rounded-md bg-primary-soft text-on-primary-soft">
+    <fieldset
+      data-testid="quantity"
+      className="flex items-center justify-between rounded-md bg-primary-soft text-on-primary-soft"
+    >
       <legend className="sr-only">Quantity of {name}</legend>
       <button
+        data-testid="quantity-less"
         type="button"
         className={button}
         aria-label={quantity === 1 ? `Remove ${name}` : 'One less'}
@@ -54,12 +59,16 @@ export function Stepper({ name, quantity, max, onChange }: Props) {
       {max > HOME_LIMIT ? (
         <TypedQuantity key={quantity} name={name} quantity={quantity} max={max} onChange={onChange} />
       ) : (
-        <output className="min-w-7 overflow-hidden text-center font-bold tabular-nums">
+        <output
+          data-testid="quantity-value"
+          className="min-w-7 overflow-hidden text-center font-bold tabular-nums"
+        >
           <RollingNumber value={quantity} />
         </output>
       )}
       {/* Not `disabled`: that would drop the keyboard focus right when the last item is added. */}
       <button
+        data-testid="quantity-more"
         type="button"
         className={button}
         data-next-focus

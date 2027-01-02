@@ -38,7 +38,7 @@ export function BuyAgain({ items }: Pick<Order, 'items'>) {
 
   return (
     <div className="grid justify-items-start gap-4">
-      <Button look="soft" icon="again" busy={isBusy} onClick={buy}>
+      <Button data-testid="buy-again" look="soft" icon="again" busy={isBusy} onClick={buy}>
         Buy again
       </Button>
       {result && (
@@ -52,7 +52,11 @@ export function BuyAgain({ items }: Pick<Order, 'items'>) {
                 </span>
               ))}
               {result.added > 0 && (
-                <Link href="/basket" className="mt-1 block w-fit font-semibold underline">
+                <Link
+                  data-testid="to-basket"
+                  href="/basket"
+                  className="mt-1 block w-fit font-semibold underline"
+                >
                   Look at the basket
                 </Link>
               )}

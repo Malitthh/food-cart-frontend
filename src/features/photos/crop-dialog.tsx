@@ -50,16 +50,16 @@ export function CropDialog({ file, onClose, onCut }: Props) {
     }
   };
   return (
-    <Dialog open onClose={onClose} title="Choose the part to show">
+    <Dialog testId="crop-photo" open onClose={onClose} title="Choose the part to show">
       <div className="grid gap-5 px-6 pb-6">
         {problem && <Notice>{problem}</Notice>}
         {!problem && opened && crop && <CropBox {...opened} crop={crop} onCrop={setCrop} photo={photo} />}
         <div className="flex flex-wrap justify-end gap-3">
-          <Button look="text" onClick={onClose}>
+          <Button data-testid="crop-photo-cancel" look="text" onClick={onClose}>
             Go back
           </Button>
           {!problem && (
-            <Button busy={isBusy || !opened} onClick={cut}>
+            <Button data-testid="crop-photo-confirm" busy={isBusy || !opened} onClick={cut}>
               Use this photo
             </Button>
           )}

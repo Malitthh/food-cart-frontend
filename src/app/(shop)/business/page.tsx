@@ -9,7 +9,9 @@ export default async function BusinessPage() {
   const business = await (await getApi()).business();
   return (
     <div className="wrap [--measure:42rem] pt-10">
-      <h1 className="text-title">Business details</h1>
+      <h1 id="page-title" data-testid="page-title" className="text-title">
+        Business details
+      </h1>
       <p className="mt-2 mb-6 text-ink-soft">
         They are on your orders. With them you also pay the restaurant price for larger numbers.
       </p>

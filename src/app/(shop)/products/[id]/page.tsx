@@ -38,7 +38,7 @@ const OTHERS = 6;
 function Facts({ product: { nutrition, contains } }: { product: Product }) {
   const warning = containsText(contains);
   return (
-    <section aria-label="What is in it" className="mt-7">
+    <section data-testid="product-facts" aria-label="What is in it" className="mt-7">
       {nutrition ? (
         <NutritionTable nutrition={nutrition} title="Nutrition" per={`per ${nutrition.per}`} />
       ) : (
@@ -75,13 +75,19 @@ export default async function ProductPage({ params, searchParams }: Props) {
     <div className="wrap pt-6">
       <p>
         <Link
+          data-testid="product-category"
           href={`/products?category=${product.category}`}
           className="font-semibold text-primary hover:underline"
         >
           {category}
         </Link>
       </p>
-      <div data-product className="mt-4 grid gap-x-14 gap-y-6 lg:grid-cols-[1.2fr_1fr]">
+      <div
+        data-testid="product"
+        data-id={product.id}
+        data-product
+        className="product mt-4 grid gap-x-14 gap-y-6 lg:grid-cols-[1.2fr_1fr]"
+      >
         <div className="relative">
           <SharedPhoto
             id={product.id}
@@ -95,16 +101,26 @@ export default async function ProductPage({ params, searchParams }: Props) {
           {buyer && <Heart product={product} className="absolute top-2 right-2" />}
         </div>
         <div className="self-start lg:pt-6">
-          <h1 className="text-title sm:text-[3rem] sm:leading-none">{product.name}</h1>
+          <h1 id="page-title" data-testid="page-title" className="text-title sm:text-[3rem] sm:leading-none">
+            {product.name}
+          </h1>
           <div className="mt-3">
             <Rating rating={product.rating} long />
           </div>
-          <p className="mt-3 max-w-prose text-lg text-ink-soft">{product.description}</p>
-          <p className="mt-7 flex flex-wrap items-baseline gap-x-3">
-            <BigMoney cents={product.priceCents} className="text-[2.5rem] leading-none" />
-            <span className="text-lg">for {product.unit}</span>
+          <p data-testid="product-description" className="mt-3 max-w-prose text-lg text-ink-soft">
+            {product.description}
           </p>
-          <p className="mt-1.5 text-ink-soft tabular-nums">{perUnit}</p>
+          <p className="mt-7 flex flex-wrap items-baseline gap-x-3">
+            <span data-testid="product-price">
+              <BigMoney cents={product.priceCents} className="text-[2.5rem] leading-none" />
+            </span>
+            <span data-testid="product-unit" className="text-lg">
+              for {product.unit}
+            </span>
+          </p>
+          <p data-testid="product-unit-price" className="mt-1.5 text-ink-soft tabular-nums">
+            {perUnit}
+          </p>
           {product.bulk && (
             <p className="mt-1.5 font-medium text-leaf tabular-nums">
               Restaurants: {formatMoney(product.bulk.priceCents)} from {product.bulk.from}
@@ -122,7 +138,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
           <p className="mt-7 border-t border-line pt-5 text-ink-soft">
             From{' '}
             {product.farm.open ? (
-              <Link href={`/farms/${product.farm.id}`} className="font-semibold text-primary hover:underline">
+              <Link
+                data-testid="product-farm"
+                href={`/farms/${product.farm.id}`}
+                className="font-semibold text-primary hover:underline"
+              >
                 {product.farm.name}
               </Link>
             ) : (
@@ -135,7 +155,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
       </div>
       <Reviews product={product} visitor={visitor} page={pageParam((await searchParams).reviews)} />
       {others.length > 0 && (
-        <section className="mt-16" aria-labelledby="others">
+        <section className="mt-16" data-testid="others-section" aria-labelledby="others">
           <h2 id="others" className="mb-5 text-title">
             More {category.toLowerCase()}
           </h2>

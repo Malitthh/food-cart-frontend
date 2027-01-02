@@ -8,6 +8,7 @@ import { DayGrid } from './day-grid';
 
 type Props = {
   id: string;
+  testId: string;
   label: string;
   /** Where the month opens and the keyboard starts. */
   chosen: string | undefined;
@@ -23,7 +24,7 @@ type Props = {
 
 /** One small month that opens at a field. */
 export function DayPanel(props: Props) {
-  const { id, label, chosen, today, onChoose, isOff, isInside, isEnd, before, after } = props;
+  const { id, testId, label, chosen, today, onChoose, isOff, isInside, isEnd, before, after } = props;
   const [month, setMonth] = useState(chosen ?? today);
   const panel = useRef<HTMLDivElement>(null);
   const title = formatMonth(month);
@@ -34,14 +35,19 @@ export function DayPanel(props: Props) {
   // The focus of the keyboard stays on the button, so somebody can go on through the year.
   const turn = (by: number) => setMonth(firstOfMonth(addMonths(month, by)));
   return (
-    <div ref={panel} id={id} role="dialog" aria-label={label} className="day-panel">
+    <div ref={panel} id={id} data-testid={testId} role="dialog" aria-label={label} className="day-panel">
       {before}
       <div className="day-panel-head">
-        <IconButton icon="back" label="Month before" onClick={() => turn(-1)} />
-        <p aria-live="polite" className="font-semibold">
+        <IconButton
+          icon="back"
+          label="Month before"
+          data-testid="calendar-previous"
+          onClick={() => turn(-1)}
+        />
+        <p aria-live="polite" data-testid="calendar-title" className="font-semibold">
           {title}
         </p>
-        <IconButton icon="next" label="Next month" onClick={() => turn(1)} />
+        <IconButton icon="next" label="Next month" data-testid="calendar-next" onClick={() => turn(1)} />
       </div>
       <DayGrid
         label={title}

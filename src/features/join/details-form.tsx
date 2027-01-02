@@ -9,6 +9,7 @@ import { PHONE_HINT } from '@/lib/forms';
 import { JOIN_FORMS, needsCold } from '@/lib/join-forms';
 import { LENGTHS, lengthHint } from '@/lib/limits';
 import { Field, Select, TextArea } from '@/ui/field';
+import { NamedForm } from '@/ui/named-form';
 import { Notice } from '@/ui/notice';
 import { SubmitButton } from '@/ui/submit-button';
 import { useSubmit } from '@/ui/use-submit';
@@ -39,7 +40,7 @@ export function DetailsForm({ role, details }: { role: Applicant; details: Appli
   });
   const place = details?.town ? { city: details.town, postalCode: details.postalCode ?? '' } : undefined;
   return (
-    <form {...form} className="grid gap-6">
+    <NamedForm name="join-details" {...form} className="grid gap-6">
       {problem && <Notice>{problem}</Notice>}
       {role === 'driver' ? (
         <RideFields ride={ride} onRide={setRide} details={details} errors={errors} />
@@ -121,6 +122,6 @@ export function DetailsForm({ role, details }: { role: Applicant; details: Appli
       <SubmitButton busy={isBusy} className="w-fit">
         Save and go on
       </SubmitButton>
-    </form>
+    </NamedForm>
   );
 }

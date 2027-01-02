@@ -59,7 +59,9 @@ function Line({ line, withOffers, limit }: { line: CheckedLine; withOffers: bool
 
   return (
     <li
-      className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-4"
+      data-testid="basket-line"
+      data-id={productId}
+      className="basket-line grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-4"
       style={{ viewTransitionName: `line-${productId}` }}
     >
       <Photo
@@ -70,21 +72,37 @@ function Line({ line, withOffers, limit }: { line: CheckedLine; withOffers: bool
       />
       <div>
         <p className="font-semibold">
-          {product ? <Link href={`/products/${productId}`}>{name}</Link> : name}
+          {product ? (
+            <Link data-testid="basket-line-name" href={`/products/${productId}`}>
+              {name}
+            </Link>
+          ) : (
+            name
+          )}
         </p>
-        <p className="text-[0.9375rem] text-ink-soft">
+        <p data-testid="basket-line-price" className="text-[0.9375rem] text-ink-soft">
           {product ? `${product.unit}, ${formatMoney(product.priceCents)}` : 'Not in the shop'}
         </p>
-        {bulk && <p className="text-[0.9375rem] font-medium text-leaf">{bulk}</p>}
+        {bulk && (
+          <p data-testid="basket-line-bulk" className="text-[0.9375rem] font-medium text-leaf">
+            {bulk}
+          </p>
+        )}
       </div>
-      <p className="self-start font-semibold tabular-nums">
+      <p data-testid="basket-line-total" className="self-start font-semibold tabular-nums">
         {product && !isGone && (
           <RollingNumber value={product.lineCents}>{formatMoney(product.lineCents)}</RollingNumber>
         )}
       </p>
       <div className="col-span-2 flex flex-wrap items-center gap-3">
         {isGone ? (
-          <Button look="line" small icon="trash" onClick={() => setQuantity(0)}>
+          <Button
+            data-testid="basket-line-remove"
+            look="line"
+            small
+            icon="trash"
+            onClick={() => setQuantity(0)}
+          >
             Remove {name}
           </Button>
         ) : (
@@ -96,13 +114,21 @@ function Line({ line, withOffers, limit }: { line: CheckedLine; withOffers: bool
           />
         )}
         {trouble && (
-          <p className="flex items-center gap-1.5 text-[0.9375rem] font-medium text-error">
+          <p
+            data-testid="basket-line-problem"
+            className="flex items-center gap-1.5 text-[0.9375rem] font-medium text-error"
+          >
             <Icon name={trouble.kind === 'price-changed' ? 'info' : 'warning'} size={18} />
             {explain(trouble)}
           </p>
         )}
         {trouble?.kind === 'too-many' && (
-          <Button look="soft" small onClick={() => setQuantity(trouble.available)}>
+          <Button
+            data-testid="basket-line-take"
+            look="soft"
+            small
+            onClick={() => setQuantity(trouble.available)}
+          >
             Take {trouble.available}
           </Button>
         )}
@@ -119,8 +145,16 @@ function AreaQuestion() {
   if (area && !problem) return null;
   return (
     <div className="grid gap-3">
-      <p>{problem ?? 'Tell us your suburb, and you see what delivery costs and when we can come.'}</p>
-      <Button look="soft" icon="pin" className="w-fit" onClick={() => setAsking(true)}>
+      <p data-testid="area-question">
+        {problem ?? 'Tell us your suburb, and you see what delivery costs and when we can come.'}
+      </p>
+      <Button
+        data-testid="area-question-button"
+        look="soft"
+        icon="pin"
+        className="w-fit"
+        onClick={() => setAsking(true)}
+      >
         {problem ? 'Try another suburb' : 'Choose your suburb'}
       </Button>
       <AreaDialog area={area} open={isAsking} onClose={() => setAsking(false)} />
@@ -144,7 +178,7 @@ export function BasketContents({ onLeave, isPage = false }: Props) {
         icon="basket"
         title="Your basket is empty"
         action={
-          <ButtonLink href="/products" onClick={onLeave}>
+          <ButtonLink data-testid="to-products" href="/products" onClick={onLeave}>
             Fill it
           </ButtonLink>
         }
@@ -158,7 +192,11 @@ export function BasketContents({ onLeave, isPage = false }: Props) {
       <Empty
         icon="warning"
         title="We could not check your basket"
-        action={<Button onClick={checkAgain}>Try again</Button>}
+        action={
+          <Button data-testid="try-again" onClick={checkAgain}>
+            Try again
+          </Button>
+        }
       >
         {problem} Your basket is safe in this browser.
       </Empty>
@@ -178,6 +216,7 @@ export function BasketContents({ onLeave, isPage = false }: Props) {
   const isStopped = lines.some((line) => stopsTheOrder(line.trouble));
   const list = (
     <ul
+      data-testid="basket-lines"
       className={cx('divide-y divide-line', isPage ? '*:first:pt-0' : 'pl-6')}
       aria-label="Products in your basket"
     >
@@ -202,11 +241,11 @@ export function BasketContents({ onLeave, isPage = false }: Props) {
         </p>
       )}
       {isStopped ? (
-        <p className="font-medium text-error" role="status">
+        <p data-testid="basket-stopped" className="font-medium text-error" role="status">
           Fix the marked lines before you check out.
         </p>
       ) : (
-        <ButtonLink href="/checkout" onClick={onLeave}>
+        <ButtonLink data-testid="to-checkout" href="/checkout" onClick={onLeave}>
           Go to checkout
         </ButtonLink>
       )}
@@ -221,6 +260,7 @@ export function BasketContents({ onLeave, isPage = false }: Props) {
           {list}
         </div>
         <section
+          data-testid="basket-summary"
           aria-label="What it costs"
           className="below-head grid content-start gap-5 self-start rounded-lg bg-surface-low p-5 sm:p-6"
         >

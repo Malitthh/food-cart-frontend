@@ -33,10 +33,12 @@ export default async function VehiclesPage({ searchParams }: { searchParams: Pro
       </PageHead>
       <ListFilters>
         <Tabs
+          testId="vehicle-tabs"
           label="State"
           entries={[
-            { label: 'All', href: hrefOf(undefined), isActive: !status },
+            { key: 'all', label: 'All', href: hrefOf(undefined), isActive: !status },
             ...VEHICLE_STATUSES.map((entry) => ({
+              key: entry,
               label: VEHICLE_NAMES[entry],
               href: hrefOf(entry),
               isActive: status === entry,
@@ -52,7 +54,7 @@ export default async function VehiclesPage({ searchParams }: { searchParams: Pro
             : 'Drivers bring their own. Add one only if the store has a vehicle too.'}
         </Empty>
       ) : (
-        <table className="stack-table">
+        <table id="vehicle-table" data-testid="vehicle-table" className="stack-table">
           <caption className="sr-only">Vehicles</caption>
           <thead>
             <tr>
@@ -71,7 +73,13 @@ export default async function VehiclesPage({ searchParams }: { searchParams: Pro
           </thead>
           <tbody>
             {data.map((vehicle) => (
-              <tr key={vehicle.id}>
+              <tr
+                data-testid="vehicle-row"
+                data-id={vehicle.id}
+                data-status={vehicle.status}
+                className="vehicle-row"
+                key={vehicle.id}
+              >
                 <th scope="row" className="tabular-nums">
                   {vehicle.plate}
                   <span className="under">

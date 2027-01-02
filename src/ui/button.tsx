@@ -4,7 +4,13 @@ import { cx } from '@/lib/cx';
 import { Icon, type IconName } from './icon';
 
 type Look = 'filled' | 'soft' | 'line' | 'danger' | 'accent' | 'photo' | 'text';
-type Shared = { look?: Look; small?: boolean; icon?: IconName };
+type Shared = {
+  look?: Look;
+  small?: boolean;
+  icon?: IconName;
+  /** What a test finds it by. See docs/LOCATORS.md. */
+  'data-testid': string;
+};
 
 const classes = (look: Look, small?: boolean, extra?: string) =>
   cx('btn state', look !== 'text' && `btn-${look}`, small && 'btn-small', extra);
@@ -81,7 +87,7 @@ export function ButtonLink({
   );
 }
 
-type IconButtonProps = ComponentProps<'button'> & { icon: IconName; label: string };
+type IconButtonProps = ComponentProps<'button'> & { icon: IconName; label: string; 'data-testid': string };
 
 export function IconButton({ icon, label, className, ...rest }: IconButtonProps) {
   return (

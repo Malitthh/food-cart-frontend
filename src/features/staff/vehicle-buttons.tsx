@@ -66,6 +66,7 @@ function VehicleFields({ vehicle, warehouses, errors }: FieldsProps) {
 export function AddVehicle({ warehouses }: { warehouses: Warehouses }) {
   return (
     <AskButton
+      testId="add-vehicle"
       look="filled"
       icon="add"
       button="Add a vehicle"
@@ -90,6 +91,7 @@ export function VehicleButtons({ vehicle, warehouses }: { vehicle: Vehicle; ware
   return (
     <>
       <Confirm
+        testId="delete-vehicle"
         look="text"
         button="Delete"
         label={`Delete ${plate}`}
@@ -102,6 +104,7 @@ export function VehicleButtons({ vehicle, warehouses }: { vehicle: Vehicle; ware
         It can no longer be chosen for a delivery. Old orders keep its number plate.
       </Confirm>
       <AskButton
+        testId="edit-vehicle"
         small
         look="text"
         button="Edit"
@@ -115,6 +118,7 @@ export function VehicleButtons({ vehicle, warehouses }: { vehicle: Vehicle; ware
         {(errors) => <VehicleFields vehicle={vehicle} warehouses={warehouses} errors={errors} />}
       </AskButton>
       <Button
+        data-testid="switch-vehicle"
         look="line"
         small
         busy={isBusy}

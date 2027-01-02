@@ -15,8 +15,10 @@ export function Notice({ kind = 'bad', children, className }: Props) {
   const { box, icon } = LOOK[kind];
   return (
     <div
+      data-testid="notice"
+      data-kind={kind}
       role={kind === 'bad' ? 'alert' : 'status'}
-      className={cx('flex items-start gap-2.5 rounded-md px-4 py-3 font-medium', box, className)}
+      className={cx('notice flex items-start gap-2.5 rounded-md px-4 py-3 font-medium', box, className)}
     >
       <Icon name={icon} />
       <div>{children}</div>

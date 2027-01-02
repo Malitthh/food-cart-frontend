@@ -33,9 +33,14 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 function Amounts({ rows }: { rows: Recipe['ingredients'] }) {
   return (
-    <ul className="divide-y divide-line border-y border-line">
+    <ul data-testid="ingredient-list" className="divide-y divide-line border-y border-line">
       {rows.map(({ food, name, amount, unit, about }) => (
-        <li key={food} className="flex justify-between gap-4 py-2">
+        <li
+          data-testid="ingredient"
+          data-id={food}
+          key={food}
+          className="ingredient flex justify-between gap-4 py-2"
+        >
           <span className="font-semibold">{name}</span>
           <span className="text-right tabular-nums">
             {amountText(amount, unit)}
@@ -56,7 +61,7 @@ export default async function RecipePage(props: Props) {
   return (
     <div className="wrap pt-6">
       <p className="print:hidden">
-        <Link href="/menus" className="font-semibold text-primary hover:underline">
+        <Link data-testid="back-link" href="/menus" className="font-semibold text-primary hover:underline">
           Menus
         </Link>
       </p>
@@ -69,7 +74,9 @@ export default async function RecipePage(props: Props) {
           className="w-[min(100%,58svh)] rounded-lg md:w-full print:hidden"
         />
         <div className="self-center">
-          <h1 className="text-title sm:text-[3rem] sm:leading-tight">{name}</h1>
+          <h1 id="page-title" data-testid="page-title" className="text-title sm:text-[3rem] sm:leading-tight">
+            {name}
+          </h1>
           <p className="mt-2 text-lg text-ink-soft">{summary}</p>
           <p className="mt-3">
             {MEAL_NAMES[meal]}, {minutes} minutes, for {peopleText(people)}
@@ -87,14 +94,14 @@ export default async function RecipePage(props: Props) {
       </div>
       <div className="mt-12 grid items-start gap-x-14 gap-y-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <div className="grid gap-8">
-          <section aria-labelledby="food">
+          <section data-testid="food-section" aria-labelledby="food">
             <h2 id="food" className="mb-3 text-heading">
               From the shop
             </h2>
             <Amounts rows={recipe.ingredients} />
           </section>
           {recipe.atHome.length > 0 && (
-            <section aria-labelledby="home">
+            <section data-testid="home-section" aria-labelledby="home">
               <h2 id="home" className="mb-3 text-heading">
                 From your kitchen
               </h2>
@@ -104,15 +111,15 @@ export default async function RecipePage(props: Props) {
           <EatingOut needs={needs} dishes={[recipe]} />
         </div>
         <div className="grid gap-10">
-          <section aria-labelledby="steps">
+          <section data-testid="steps-section" aria-labelledby="steps">
             <h2 id="steps" className="mb-3 text-heading">
               How to cook it
             </h2>
-            <ol className="steps">
+            <ol data-testid="recipe-steps" className="steps">
               {recipe.steps.map((step) => (
-                <li key={step}>
+                <li data-testid="recipe-step" className="recipe-step" key={step}>
                   <label className="step">
-                    <input type="checkbox" />
+                    <input data-testid="recipe-step-done" type="checkbox" />
                     <span>{step}</span>
                   </label>
                 </li>

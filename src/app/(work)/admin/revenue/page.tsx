@@ -39,8 +39,10 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
       </PageHead>
       <div className="control-row mb-8">
         <FilterLinks
+          testId="period-filter"
           label="Period"
-          entries={usualRanges(today).map(({ label, ...range }) => ({
+          entries={usualRanges(today).map(({ key, label, ...range }) => ({
+            key,
             label,
             href: PATH + toQuery(range),
             isActive: from === range.from && to === range.to,
@@ -54,17 +56,32 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
         <>
           <Figures
             figures={[
-              { name: 'Buyers paid', cents: answer.paidCents, note: `for ${answer.orders} orders` },
-              { name: 'Farms get', cents: answer.farmersCents, note: 'their full price' },
-              { name: 'Stores get', cents: answer.storesCents, note: 'for keeping and packing' },
-              { name: 'Drivers get', cents: answer.driversCents, note: 'the whole delivery fee' },
+              {
+                key: 'paid',
+                name: 'Buyers paid',
+                cents: answer.paidCents,
+                note: `for ${answer.orders} orders`,
+              },
+              { key: 'farms', name: 'Farms get', cents: answer.farmersCents, note: 'their full price' },
+              {
+                key: 'stores',
+                name: 'Stores get',
+                cents: answer.storesCents,
+                note: 'for keeping and packing',
+              },
+              {
+                key: 'drivers',
+                name: 'Drivers get',
+                cents: answer.driversCents,
+                note: 'the whole delivery fee',
+              },
             ]}
           />
           <div className="mt-9">
             <ReportRings report={answer} />
           </div>
           <Kept report={answer} />
-          <section aria-labelledby="days" className="mt-10">
+          <section data-testid="days-section" aria-labelledby="days" className="mt-10">
             <h2 id="days" className="text-heading">
               Left for {BRAND} per day
             </h2>

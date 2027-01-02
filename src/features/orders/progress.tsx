@@ -17,8 +17,13 @@ export function OrderProgress({ order, now }: { order: Order; now: Date }) {
   const isOpen = status !== 'cancelled' && status !== 'delivered';
 
   return (
-    <section aria-labelledby="progress" className="rounded-lg bg-surface-low px-4 py-6 sm:p-8">
-      <h2 id="progress" className="text-title">
+    <section
+      data-testid="order-progress"
+      data-status={order.status}
+      aria-labelledby="progress"
+      className="rounded-lg bg-surface-low px-4 py-6 sm:p-8"
+    >
+      <h2 data-testid="order-progress-title" id="progress" className="text-title">
         {WORDS[status].title}
       </h2>
       {isOpen && <p className="mt-2 text-heading font-bold">{timeName(order.delivery, now)}</p>}

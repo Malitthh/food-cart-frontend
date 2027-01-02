@@ -20,15 +20,17 @@ export default async function AccountPage() {
   const prices = role === 'customer' ? await (await getApi()).prices() : null;
   return (
     <div data-role={role} className="wrap pt-10">
-      <h1 className="mb-8 text-title">Profile and password</h1>
+      <h1 id="page-title" data-testid="page-title" className="mb-8 text-title">
+        Profile and password
+      </h1>
       <div className="grid gap-x-16 gap-y-12 md:grid-cols-2">
-        <section aria-labelledby="profile" className="flex flex-col">
+        <section data-testid="profile-section" aria-labelledby="profile" className="flex flex-col">
           <h2 id="profile" className="mb-5 text-heading">
             Profile
           </h2>
           <ProfileForm user={{ name, phone, email }} />
         </section>
-        <section aria-labelledby="password" className="flex flex-col">
+        <section data-testid="password-section" aria-labelledby="password" className="flex flex-col">
           <h2 id="password" className="mb-5 text-heading">
             Password
           </h2>

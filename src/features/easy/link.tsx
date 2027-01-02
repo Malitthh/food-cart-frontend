@@ -12,6 +12,7 @@ export function EasyLink({ withWords = false, className }: Props) {
   const [isBusy, start] = useTransition();
   return (
     <button
+      data-testid="easy-view-button"
       type="button"
       disabled={isBusy}
       onClick={() => start(() => setEasy(true))}

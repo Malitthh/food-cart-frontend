@@ -6,6 +6,7 @@ import type { Business } from '@/api/schemas';
 import { businessForm } from '@/lib/forms';
 import { LENGTHS } from '@/lib/limits';
 import { Field } from '@/ui/field';
+import { NamedForm } from '@/ui/named-form';
 import { Notice } from '@/ui/notice';
 import { SubmitButton } from '@/ui/submit-button';
 import { useToast } from '@/ui/toast';
@@ -21,7 +22,7 @@ export function BusinessForm({ business }: { business: Business | null }) {
     router.refresh();
   });
   return (
-    <form {...form} className="grid max-w-md gap-5">
+    <NamedForm name="business" {...form} className="grid max-w-md gap-5">
       {problem && <Notice>{problem}</Notice>}
       <Field
         name="name"
@@ -43,6 +44,6 @@ export function BusinessForm({ business }: { business: Business | null }) {
       <SubmitButton busy={isBusy} className="w-fit">
         Save
       </SubmitButton>
-    </form>
+    </NamedForm>
   );
 }

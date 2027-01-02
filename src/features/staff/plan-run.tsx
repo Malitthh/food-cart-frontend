@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { api } from '@/api/browser';
 import type { Driver } from '@/api/platform-schemas';
 import type { Order, Vehicle } from '@/api/schemas';
@@ -12,6 +12,7 @@ import { runForm } from '@/lib/forms';
 import { needsPlate } from '@/lib/join-forms';
 import { placesOf } from '@/lib/runs';
 import { Select } from '@/ui/field';
+import { NamedForm } from '@/ui/named-form';
 import { Notice } from '@/ui/notice';
 import { SubmitButton } from '@/ui/submit-button';
 import { useToast } from '@/ui/toast';
@@ -22,7 +23,6 @@ type Props = { orders: Order[]; drivers: Driver[]; vehicles: Vehicle[]; now: Dat
 /** The orders of one store and one delivery time. The line about places warns before the back end refuses. */
 export function PlanRun({ orders, drivers, vehicles, now }: Props) {
   const [first] = orders;
-  const id = useId();
   const router = useRouter();
   const toast = useToast();
   const [left, setLeft] = useState<string[]>([]);
@@ -47,19 +47,28 @@ export function PlanRun({ orders, drivers, vehicles, now }: Props) {
     router.refresh();
   });
   if (!first) return null;
+  const of = `${first.warehouse.id}-${first.delivery.day}-${first.delivery.window}`;
+  const id = `plan-run-${of}-title`;
 
   return (
-    <section aria-labelledby={id} className="border-t border-line pt-5">
-      <h2 id={id} className="text-heading">
+    <section data-testid="plan-run-section" aria-labelledby={id} className="border-t border-line pt-5">
+      <h2 id={id} data-testid="plan-run-title" className="text-heading">
         <span className="whitespace-nowrap">{timeName(first.delivery, now)},</span>{' '}
         <span className="whitespace-nowrap">from {first.warehouse.name}</span>
       </h2>
-      <form {...form} className="mt-3 grid gap-x-12 gap-y-5 lg:grid-cols-[1.5fr_1fr]">
-        <ul className="grid content-start gap-2">
+      <NamedForm
+        name="plan-run"
+        of={of}
+        {...form}
+        className="mt-3 grid gap-x-12 gap-y-5 lg:grid-cols-[1.5fr_1fr]"
+      >
+        <ul data-testid="plan-run-orders" className="grid content-start gap-2">
           {orders.map((order) => (
-            <li key={order.id}>
+            <li data-testid="plan-run-order" data-id={order.id} key={order.id}>
               <label className="choice">
                 <input
+                  data-testid="plan-run-order-input"
+                  value={order.id}
                   type="checkbox"
                   checked={!left.includes(order.id)}
                   onChange={(event) =>
@@ -116,7 +125,11 @@ export function PlanRun({ orders, drivers, vehicles, now }: Props) {
               </option>
             ))}
           </Select>
-          <p role="status" className={cx('tabular-nums', isTooFull && 'font-semibold text-error')}>
+          <p
+            role="status"
+            data-testid="plan-run-places"
+            className={cx('tabular-nums', isTooFull && 'font-semibold text-error')}
+          >
             {chosen.length} {chosen.length === 1 ? 'order needs' : 'orders need'} {needed}
             {room === undefined ? ' places.' : ` of ${room} places.`}
             {isTooFull && ' Take a larger vehicle, or leave an order out.'}
@@ -125,7 +138,7 @@ export function PlanRun({ orders, drivers, vehicles, now }: Props) {
             Plan this run
           </SubmitButton>
         </div>
-      </form>
+      </NamedForm>
     </section>
   );
 }

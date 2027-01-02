@@ -30,12 +30,22 @@ export function OrderSteps({ order: { status, history, trip } }: { order: Order 
   const done = isCancelled ? steps.length : stepOf(status);
 
   return (
-    <ol className="order-steps" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+    <ol
+      data-testid="order-steps"
+      className="order-steps"
+      style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}
+    >
       {steps.map((step, index) => {
         const entry = history.find((change) => change.status === step);
         const state = stateOf(index, done);
         return (
-          <li key={step} data-state={state} aria-current={state === 'now' ? 'step' : undefined}>
+          <li
+            data-testid="order-step"
+            data-id={step}
+            key={step}
+            data-state={state}
+            aria-current={state === 'now' ? 'step' : undefined}
+          >
             <span className="step-sign">
               <Icon name={signOf(step, trip)} size={24} />
             </span>

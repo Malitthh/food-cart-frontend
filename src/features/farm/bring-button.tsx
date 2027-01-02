@@ -11,7 +11,7 @@ export function BringButton({ today }: { today: string }) {
   const chosen = dayParam(useSearchParams().get('day') ?? undefined);
   const day = chosen && chosen > today && chosen <= lastDay(today) ? chosen : undefined;
   return (
-    <ButtonLink href={`/farm/deliveries/new${toQuery({ day })}`} icon="add">
+    <ButtonLink data-testid="announce-goods" href={`/farm/deliveries/new${toQuery({ day })}`} icon="add">
       Announce goods
     </ButtonLink>
   );

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { api } from '@/api/browser';
 import type { Food, OwnProduct, Warehouse } from '@/api/schemas';
 import { cx } from '@/lib/cx';
@@ -10,6 +10,7 @@ import { DAYS_AHEAD, digitsFor, NUMBERS, numberHint, shown } from '@/lib/limits'
 import { loadText, packAmount, packTimes, packWords } from '@/lib/packs';
 import { DateField } from '@/ui/date-field';
 import { ErrorText, Select } from '@/ui/field';
+import { NamedForm, useNames } from '@/ui/named-form';
 import { Notice } from '@/ui/notice';
 import { Photo } from '@/ui/photo';
 import { SubmitButton } from '@/ui/submit-button';
@@ -52,7 +53,7 @@ export function BringForm({ products, warehouses, foods, today, day = today }: P
   const load = [count(filled.length, 'product'), count(packs, 'pack'), loadText(filled)];
 
   return (
-    <form {...form} className="grid max-w-3xl gap-6">
+    <NamedForm name="bring" {...form} className="grid max-w-3xl gap-6">
       {problem && <Notice>{problem}</Notice>}
       <div className="field-row">
         <Select name="warehouseId" label="To which store?" defaultValue="" error={errors.warehouseId}>
@@ -74,12 +75,12 @@ export function BringForm({ products, warehouses, foods, today, day = today }: P
           error={errors.day}
         />
       </div>
-      <fieldset>
+      <fieldset data-testid="bring-goods">
         <legend className="font-head text-heading font-bold">How many packs do you bring?</legend>
         <p className="mt-1 mb-3 text-ink-soft">
           {numberHint(NUMBERS.delivery)} Leave a product empty if you do not bring it.
         </p>
-        <ul className="bring-rows">
+        <ul data-testid="bring-product-list" className="bring-rows">
           {rows.map(({ product, text, packs, pack }) => (
             <PackRow
               key={product.id}
@@ -93,14 +94,14 @@ export function BringForm({ products, warehouses, foods, today, day = today }: P
         </ul>
       </fieldset>
       <div className="grid gap-3">
-        <p aria-live="polite" className="min-h-[1.5em] font-semibold tabular-nums">
+        <p aria-live="polite" data-testid="bring-load" className="min-h-[1.5em] font-semibold tabular-nums">
           {filled.length > 0 && load.filter(Boolean).join(', ')}
         </p>
         <SubmitButton busy={isBusy} className="w-fit">
           Tell the store
         </SubmitButton>
       </div>
-    </form>
+    </NamedForm>
   );
 }
 
@@ -114,10 +115,10 @@ type RowProps = {
 
 /** Says what one pack is before anybody types, and what the number comes to while they do. */
 function PackRow({ product, text, load, onType, error }: RowProps) {
-  const id = useId();
+  const { id } = useNames(`packs-${product.id}`);
   const { name, unit, image, photoId, category } = product;
   return (
-    <li>
+    <li data-testid="bring-product" data-id={product.id}>
       <Photo
         image={image}
         photoId={photoId}
@@ -135,6 +136,7 @@ function PackRow({ product, text, load, onType, error }: RowProps) {
       </div>
       <div className="bring-number">
         <input
+          data-testid="bring-packs-input"
           id={id}
           name={countName(product.id)}
           inputMode="numeric"
@@ -149,7 +151,9 @@ function PackRow({ product, text, load, onType, error }: RowProps) {
         <span aria-hidden="true">× {packTimes(unit)}</span>
         <span className="font-semibold">{load && `= ${load}`}</span>
       </div>
-      <ErrorText id={`${id}-error`}>{error}</ErrorText>
+      <ErrorText id={`${id}-error`} testId="bring-packs-error">
+        {error}
+      </ErrorText>
     </li>
   );
 }

@@ -16,11 +16,16 @@ function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
   const list = useActiveInView(tabs.find((tab) => tab.isActive)?.href);
 
   return (
-    <nav aria-label={label} className="min-w-0">
+    <nav data-testid="shop-nav" aria-label={label} className="min-w-0">
       <ul ref={list} className="head-tabs relative">
         {tabs.map(({ href, label: name, icon, isActive }) => (
-          <li key={name}>
-            <Link href={href} aria-current={isActive ? 'page' : undefined}>
+          <li data-testid="shop-nav-item" key={name}>
+            <Link
+              data-testid="shop-nav-link"
+              data-id={href}
+              href={href}
+              aria-current={isActive ? 'page' : undefined}
+            >
               <Icon name={icon} />
               {name}
             </Link>

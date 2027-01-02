@@ -40,7 +40,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed text of our own, no input in it */}
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: FIRST_PAINT_SCRIPT }} />
-        <a href="#content" className="sr-only z-50 bg-surface p-3 focus:not-sr-only focus:fixed">
+        <a
+          data-testid="skip-link"
+          href="#content"
+          className="sr-only z-50 bg-surface p-3 focus:not-sr-only focus:fixed"
+        >
           Skip to the content
         </a>
         <ToastProvider>{children}</ToastProvider>

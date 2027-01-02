@@ -9,11 +9,11 @@ export function EatingOut({ needs, dishes, isWhole }: Props) {
   if (!comparison) return null;
   const sources = [...new Map(dishes.map(({ eatingOut }) => [eatingOut.dish, eatingOut])).values()];
   return (
-    <section aria-labelledby="eating-out">
+    <section data-testid="eating-out-section" aria-labelledby="eating-out">
       <h3 id="eating-out" className="font-bold">
         Cooking or eating out
       </h3>
-      <dl className="mt-1 divide-y divide-line tabular-nums">
+      <dl data-testid="eating-out-prices" className="mt-1 divide-y divide-line tabular-nums">
         {comparison.rows.map(({ name, value }) => (
           <div key={name} className="flex justify-between gap-4 py-1.5 last:font-bold">
             <dt>{name}</dt>
@@ -28,7 +28,13 @@ export function EatingOut({ needs, dishes, isWhole }: Props) {
           <span key={dish}>
             {index > 0 && '; '}
             {dish},{' '}
-            <a href={url} target="_blank" rel="noopener" className="underline">
+            <a
+              data-testid="eating-out-source"
+              href={url}
+              target="_blank"
+              rel="noopener"
+              className="underline"
+            >
               {source}
             </a>
           </span>

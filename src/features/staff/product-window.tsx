@@ -45,7 +45,7 @@ function Details({ product }: { product: OwnProduct }) {
         />
       )}
       <p>{product.description}</p>
-      <dl className="facts">
+      <dl data-testid="product-facts" className="facts">
         {facts.map(([name, value]) => (
           <div key={name}>
             <dt>{name}</dt>
@@ -73,10 +73,15 @@ export function ProductWindow({ product }: { product: OwnProduct }) {
   const [isOpen, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className="cover-link text-left font-semibold" onClick={() => setOpen(true)}>
+      <button
+        data-testid="product-details-button"
+        type="button"
+        className="cover-link text-left font-semibold"
+        onClick={() => setOpen(true)}
+      >
         {product.name}
       </button>
-      <Dialog open={isOpen} onClose={() => setOpen(false)} title={product.name}>
+      <Dialog testId="product-details" open={isOpen} onClose={() => setOpen(false)} title={product.name}>
         <div className="grid gap-5 px-6 pb-5 font-normal">
           <Details product={product} />
         </div>

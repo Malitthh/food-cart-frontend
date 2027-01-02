@@ -6,7 +6,7 @@ export function OrderRatings({ orderId, ratings }: { orderId: string; ratings: R
   if (!ratings.allowed) return null;
   const { store, driver } = ratings;
   return (
-    <section aria-labelledby="rate">
+    <section data-testid="rate-section" aria-labelledby="rate">
       <h2 id="rate" className="mb-4 text-title">
         Your review
       </h2>

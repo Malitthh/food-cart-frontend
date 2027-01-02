@@ -19,7 +19,9 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const accounts = demoAccounts();
   return (
     <>
-      <h1 className="text-title">Welcome back</h1>
+      <h1 id="page-title" data-testid="page-title" className="text-title">
+        Welcome back
+      </h1>
       {why && <p className="mt-2 text-ink-soft">{REASONS[why]}</p>}
       <div className="mt-8">
         <SignInForm next={next} />

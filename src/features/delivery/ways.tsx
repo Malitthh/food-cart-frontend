@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useId } from 'react';
+import type { ReactNode } from 'react';
 import type { Quote, Way } from '@/api/schemas';
 import { nextTime, timeName } from '@/lib/delivery';
 import { formatMoney } from '@/lib/money';
@@ -23,10 +23,17 @@ function WayCard({ way, isChosen, onChoose }: { way: Way; isChosen: boolean; onC
   // Without a radio button there is nothing to label.
   const Head = onChoose ? 'label' : 'div';
   return (
-    <div className="way-card">
+    <div data-testid="way-card" className="way-card">
       <Head className="flex items-start gap-3">
         {onChoose && (
-          <input type="radio" name="way" value={wayId(way)} checked={isChosen} onChange={onChoose} />
+          <input
+            data-testid="delivery-way"
+            type="radio"
+            name="way"
+            value={wayId(way)}
+            checked={isChosen}
+            onChange={onChoose}
+          />
         )}
         <span>
           <span className="block font-bold">{wayTitle(way)}</span>
@@ -55,24 +62,26 @@ type Props = {
 
 /** Says what the nearest store lacks, and puts the ways side by side. Nothing is chosen for the customer. */
 export function Ways({ quote: { missing, ways, warehouse }, chosen, onChoose, error, children }: Props) {
-  const id = useId();
   if (!warehouse || missing.length === 0) return null;
   return (
     <section
+      data-testid="delivery-ways"
       role={onChoose && 'radiogroup'}
-      aria-labelledby={`${id}-title`}
+      aria-labelledby="delivery-ways-title"
       aria-invalid={error ? true : undefined}
-      aria-describedby={error && `${id}-error`}
+      aria-describedby={error && 'delivery-ways-error'}
       tabIndex={-1}
       className="@container"
     >
-      <h2 id={`${id}-title`} className="text-heading">
+      <h2 id="delivery-ways-title" className="text-heading">
         Not everything is in {warehouse.name} today
       </h2>
       {children ?? (
-        <ul className="mt-2">
+        <ul data-testid="missing-food" className="mt-2">
           {missing.map((entry) => (
-            <li key={entry.productId}>{missingText(entry, warehouse.name)}</li>
+            <li data-testid="missing-food-item" data-id={entry.productId} key={entry.productId}>
+              {missingText(entry, warehouse.name)}
+            </li>
           ))}
         </ul>
       )}
@@ -82,7 +91,11 @@ export function Ways({ quote: { missing, ways, warehouse }, chosen, onChoose, er
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="mt-2 flex items-center gap-1.5 font-medium text-error">
+        <p
+          id="delivery-ways-error"
+          data-testid="delivery-ways-error"
+          className="mt-2 flex items-center gap-1.5 font-medium text-error"
+        >
           <Icon name="warning" size={18} />
           {error}
         </p>

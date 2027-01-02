@@ -17,7 +17,7 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
   return (
     <>
       <PageHead title="Bring goods">
-        <ButtonLink href="/farm/deliveries/new" icon="add">
+        <ButtonLink data-testid="announce-goods" href="/farm/deliveries/new" icon="add">
           Announce goods
         </ButtonLink>
       </PageHead>

@@ -59,7 +59,14 @@ export function SearchBox({ shelf, className }: { shelf: string | undefined; cla
   });
 
   return (
-    <Form action="/products" role="search" className={cx('relative', className)} onSubmit={list.close}>
+    <Form
+      data-testid="search-form"
+      id="search-form"
+      action="/products"
+      role="search"
+      className={cx('relative', className)}
+      onSubmit={list.close}
+    >
       <label htmlFor={SEARCH_FIELD} className="sr-only">
         Search the shop
       </label>
@@ -67,6 +74,7 @@ export function SearchBox({ shelf, className }: { shelf: string | undefined; cla
         <Icon name="search" />
       </span>
       <input
+        data-testid="search-input"
         {...list.field}
         id={SEARCH_FIELD}
         name="q"
@@ -85,16 +93,17 @@ export function SearchBox({ shelf, className }: { shelf: string | undefined; cla
       </span>
       <div
         {...list.list}
+        data-testid="search-list"
         role="listbox"
         aria-label="Suggestions"
         className="suggestions top-full z-50 mt-1.5 max-h-[60dvh]"
       >
         {products.map((product, index) => (
-          <div key={product.id} {...list.option(index)}>
+          <div key={product.id} data-testid="search-suggestion" data-id={product.id} {...list.option(index)}>
             <Suggestion product={product} />
           </div>
         ))}
-        <div {...list.option(products.length)}>
+        <div data-testid="search-all" {...list.option(products.length)}>
           <Icon name="search" size={20} />
           <span className="font-semibold">All results for “{text.trim()}”</span>
         </div>

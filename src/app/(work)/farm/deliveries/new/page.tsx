@@ -27,7 +27,11 @@ export default async function NewDeliveryPage({ searchParams }: Props) {
         <Empty
           icon="box"
           title="None of your products is in the shop yet"
-          action={<ButtonLink href="/farm/products">My products</ButtonLink>}
+          action={
+            <ButtonLink data-testid="to-farm-products" href="/farm/products">
+              My products
+            </ButtonLink>
+          }
         >
           Freshbee checks every new product first. Then you can bring it.
         </Empty>

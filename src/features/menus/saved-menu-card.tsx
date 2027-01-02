@@ -44,18 +44,29 @@ export function SavedMenuCard({ menu, shelf }: { menu: SavedMenu; shelf: string 
   };
 
   return (
-    <article aria-labelledby={id} className="saved-menu">
-      <h2 id={id} className="text-heading wrap-anywhere">
+    <article
+      data-testid="saved-menu"
+      data-id={menu.id}
+      aria-labelledby={`saved-menu-${id}`}
+      className="saved-menu"
+    >
+      <h2 id={`saved-menu-${id}`} data-testid="saved-menu-name" className="text-heading wrap-anywhere">
         {name}
       </h2>
       <p className="mt-1 text-ink-soft">
         {peopleText(people)}, {PORTION_NAMES[portion].toLowerCase()} portion
       </p>
-      <ul className="my-4 grid gap-2.5">
+      <ul data-testid="saved-menu-dishes" className="my-4 grid gap-2.5">
         {dishes.map((dish) => (
-          <li key={dish.id} className="flex items-center gap-3">
+          <li
+            data-testid="saved-menu-dish"
+            data-id={dish.id}
+            key={dish.id}
+            className="flex items-center gap-3"
+          >
             <Photo image={dish.image} shape="dish" sizes="64px" className="w-16 rounded-sm" />
             <Link
+              data-testid="saved-menu-dish-link"
               href={`/menus/${dish.id}?people=${people}&portion=${portion}`}
               className="flex-1 leading-snug font-semibold hover:underline"
             >
@@ -70,8 +81,8 @@ export function SavedMenuCard({ menu, shelf }: { menu: SavedMenu; shelf: string 
       {isEmpty ? (
         <p className="mb-4">We do not cook these dishes any more.</p>
       ) : (
-        <details className="mb-5 border-t border-line pt-3">
-          <summary className="font-semibold">
+        <details data-testid="saved-menu-nutrition" className="mb-5 border-t border-line pt-3">
+          <summary data-testid="saved-menu-nutrition-toggle" className="font-semibold">
             Per person: {kcalText(perPerson.kcal) ?? energyText(perPerson)}
           </summary>
           <div className="mt-3">
@@ -82,15 +93,28 @@ export function SavedMenuCard({ menu, shelf }: { menu: SavedMenu; shelf: string 
       <div className="mt-auto flex flex-wrap items-center gap-2">
         {!isEmpty && (
           <>
-            <Button small busy={isPutting} onClick={put} aria-label={`Put ${name} in the basket`}>
+            <Button
+              data-testid="saved-menu-to-basket"
+              small
+              busy={isPutting}
+              onClick={put}
+              aria-label={`Put ${name} in the basket`}
+            >
               Put in the basket
             </Button>
-            <Button small look="line" onClick={open} aria-label={`Open ${name}`}>
+            <Button
+              data-testid="saved-menu-open"
+              small
+              look="line"
+              onClick={open}
+              aria-label={`Open ${name}`}
+            >
               Open
             </Button>
           </>
         )}
         <Confirm
+          testId="delete-menu"
           button="Delete"
           label={`Delete ${name}`}
           title={`Delete “${name}”?`}

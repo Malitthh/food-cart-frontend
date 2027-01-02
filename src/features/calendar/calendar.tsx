@@ -47,23 +47,40 @@ export function Calendar({ place, shown, entries, viewer }: Props) {
         <h2 aria-live="polite" className="text-heading">
           {title}
         </h2>
-        <nav aria-label={isWeek ? 'Weeks' : 'Months'} className="calendar-steps">
-          <Link href={hrefOf(place, move({ view, day }, -1))} scroll={false} className="icon-btn state">
+        <nav data-testid="calendar-nav" aria-label={isWeek ? 'Weeks' : 'Months'} className="calendar-steps">
+          <Link
+            data-testid="calendar-previous"
+            href={hrefOf(place, move({ view, day }, -1))}
+            scroll={false}
+            className="icon-btn state"
+          >
             <Icon name="back" />
             <span className="sr-only">{isWeek ? 'Week before' : 'Month before'}</span>
           </Link>
-          <Link href={link({ day: place.today })} scroll={false} className="btn btn-line state">
+          <Link
+            data-testid="calendar-today"
+            href={link({ day: place.today })}
+            scroll={false}
+            className="btn btn-line state"
+          >
             Today
           </Link>
-          <Link href={hrefOf(place, move({ view, day }, 1))} scroll={false} className="icon-btn state">
+          <Link
+            data-testid="calendar-next"
+            href={hrefOf(place, move({ view, day }, 1))}
+            scroll={false}
+            className="icon-btn state"
+          >
             <Icon name="next" />
             <span className="sr-only">{isWeek ? 'Next week' : 'Next month'}</span>
           </Link>
         </nav>
         <FilterLinks
+          testId="calendar-view"
           label="View"
           isJoined
           entries={(['month', 'week'] as const).map((entry) => ({
+            key: entry,
             label: entry === 'month' ? 'Month' : 'Week',
             href: link({ view: entry }),
             isActive: view === entry,

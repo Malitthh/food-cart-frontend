@@ -22,12 +22,14 @@ const TONES = {
 type Tone = keyof typeof TONES;
 
 /** A state in one word. Colour and sign repeat what the word already says. */
-export function Tag({ tone, children }: { tone: Tone; children: string }) {
+export function Tag({ tone, status, children }: { tone: Tone; status: string; children: string }) {
   const { icon, colour } = TONES[tone];
   return (
     <span
+      data-testid="status"
+      data-status={status}
       className={cx(
-        'inline-flex items-center gap-1 rounded-sm whitespace-nowrap px-2 py-0.5 text-[0.875rem] font-semibold',
+        'status inline-flex items-center gap-1 rounded-sm whitespace-nowrap px-2 py-0.5 text-[0.875rem] font-semibold',
         colour,
       )}
     >
@@ -74,24 +76,38 @@ const APPLICATION: Record<ApplicationStatus, { tone: Tone; name: string }> = {
 };
 
 export const ApplicationTag = ({ status }: { status: ApplicationStatus }) => (
-  <Tag tone={APPLICATION[status].tone}>{APPLICATION[status].name}</Tag>
+  <Tag tone={APPLICATION[status].tone} status={status}>
+    {APPLICATION[status].name}
+  </Tag>
 );
 export const PhotoTag = ({ status }: { status: PhotoStatus }) => (
-  <Tag tone={PHOTO_TONES[status]}>{PHOTO_NAMES[status]}</Tag>
+  <Tag tone={PHOTO_TONES[status]} status={status}>
+    {PHOTO_NAMES[status]}
+  </Tag>
 );
 export const RunTag = ({ status }: { status: RunStatus }) => (
-  <Tag tone={RUN_TONES[status]}>{RUN_NAMES[status]}</Tag>
+  <Tag tone={RUN_TONES[status]} status={status}>
+    {RUN_NAMES[status]}
+  </Tag>
 );
 export const TransferTag = ({ status }: { status: TransferStatus }) => (
-  <Tag tone={TRANSFER_TONES[status]}>{TRANSFER_NAMES[status]}</Tag>
+  <Tag tone={TRANSFER_TONES[status]} status={status}>
+    {TRANSFER_NAMES[status]}
+  </Tag>
 );
 export const OrderTag = ({ status }: { status: OrderStatus }) => (
-  <Tag tone={ORDER_TONES[status]}>{ORDER_NAMES[status]}</Tag>
+  <Tag tone={ORDER_TONES[status]} status={status}>
+    {ORDER_NAMES[status]}
+  </Tag>
 );
 type ProductProps = { status: ProductStatus; names?: Record<ProductStatus, string> };
 export const ProductTag = ({ status, names = PRODUCT_NAMES }: ProductProps) => (
-  <Tag tone={PRODUCT_TONES[status]}>{names[status]}</Tag>
+  <Tag tone={PRODUCT_TONES[status]} status={status}>
+    {names[status]}
+  </Tag>
 );
 export const VehicleTag = ({ status }: { status: VehicleStatus }) => (
-  <Tag tone={VEHICLE_TONES[status]}>{VEHICLE_NAMES[status]}</Tag>
+  <Tag tone={VEHICLE_TONES[status]} status={status}>
+    {VEHICLE_NAMES[status]}
+  </Tag>
 );

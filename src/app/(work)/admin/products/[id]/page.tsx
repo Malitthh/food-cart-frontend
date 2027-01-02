@@ -26,7 +26,9 @@ export default async function OfferPage({ params }: { params: Promise<{ id: stri
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 className="text-title">{name}</h1>
+        <h1 id="page-title" data-testid="page-title" className="text-title">
+          {name}
+        </h1>
         <ProductTag status={status} names={ADMIN_PRODUCT_NAMES} />
         <WithdrawOffer id={id} name={name} />
         <p className="w-full text-ink-soft">

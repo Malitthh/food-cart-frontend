@@ -12,13 +12,18 @@ export function Bill({ order, now }: { order: Order; now: Date }) {
   const { address } = order;
   return (
     <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[1fr_22rem] xl:grid-cols-[1fr_25rem]">
-      <section aria-labelledby="bill-items">
+      <section data-testid="bill-items-section" aria-labelledby="bill-items">
         <h2 id="bill-items" className="text-heading">
           What is in it
         </h2>
-        <ul className="divide-y divide-line">
+        <ul data-testid="bill-lines" className="divide-y divide-line">
           {order.items.map((line) => (
-            <li key={line.productId} className="flex items-center gap-4 py-3">
+            <li
+              data-testid="bill-line"
+              data-id={line.productId}
+              key={line.productId}
+              className="bill-line flex items-center gap-4 py-3"
+            >
               <Photo image={line.image} photoId={line.photoId} sizes="56px" className="size-14 rounded-md" />
               <p className="flex-1 wrap-anywhere">
                 <span className="font-semibold">{line.name}</span>
@@ -26,7 +31,9 @@ export function Bill({ order, now }: { order: Order; now: Date }) {
                   {line.quantity} × {line.unit}, {formatMoney(line.priceCents)} each
                 </span>
               </p>
-              <p className="font-semibold tabular-nums">{formatMoney(line.lineCents)}</p>
+              <p data-testid="bill-line-total" className="font-semibold tabular-nums">
+                {formatMoney(line.lineCents)}
+              </p>
             </li>
           ))}
         </ul>
@@ -37,6 +44,7 @@ export function Bill({ order, now }: { order: Order; now: Date }) {
               <Fragment key={recipeId}>
                 {index > 0 && ', '}
                 <Link
+                  data-testid="bill-recipe"
                   href={`/menus/${recipeId}?people=${people}&portion=${portion}`}
                   className="font-semibold text-primary underline"
                 >
@@ -50,12 +58,14 @@ export function Bill({ order, now }: { order: Order; now: Date }) {
           <Totals amounts={order} />
         </div>
       </section>
-      <section aria-labelledby="bill-address">
+      <section data-testid="bill-address-section" aria-labelledby="bill-address">
         <h2 id="bill-address" className="text-heading">
           Delivery
         </h2>
-        <p className="mt-2 font-semibold">{timeName(order.delivery, now)}</p>
-        <address className="mt-2 leading-relaxed not-italic wrap-anywhere">
+        <p data-testid="bill-time" className="mt-2 font-semibold">
+          {timeName(order.delivery, now)}
+        </p>
+        <address data-testid="bill-address" className="mt-2 leading-relaxed not-italic wrap-anywhere">
           {[
             order.business?.name,
             address.name,

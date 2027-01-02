@@ -15,6 +15,7 @@ function Receive({ transfer }: { transfer: Transfer }) {
   const { id, number, items, from, order } = transfer;
   return (
     <AskButton
+      testId="receive-transfer"
       small
       look="filled"
       button="Receive"
@@ -35,6 +36,7 @@ function Receive({ transfer }: { transfer: Transfer }) {
             <Field
               key={productId}
               name={countName(productId)}
+              testId="receive-transfer-count"
               label={`${name}, ${unit}`}
               hint={`${quantity} were sent.`}
               inputMode="numeric"
@@ -58,6 +60,7 @@ export function TransferButtons({ transfer }: { transfer: Transfer }) {
     <>
       {!order && (
         <Confirm
+          testId="cancel-transfer"
           look="text"
           button="Cancel"
           label={`Cancel ${number}`}
@@ -71,6 +74,7 @@ export function TransferButtons({ transfer }: { transfer: Transfer }) {
         </Confirm>
       )}
       <Button
+        data-testid="send-transfer"
         small
         busy={isBusy}
         aria-label={`Send ${number}`}

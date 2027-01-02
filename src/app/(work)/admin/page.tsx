@@ -32,62 +32,69 @@ export default async function AdminOverviewPage() {
   return (
     <>
       <PageHead title="Overview">
-        <ButtonLink href="/admin/revenue" look="line" icon="chart">
+        <ButtonLink data-testid="to-revenue" href="/admin/revenue" look="line" icon="chart">
           Revenue report
         </ButtonLink>
       </PageHead>
       <p className="mb-5 text-ink-soft">
         Today: {today.orders} {today.orders === 1 ? 'order' : 'orders'}, and {runs(today.onTheRoad)}.
       </p>
-      <section aria-labelledby="tasks">
+      <section data-testid="tasks-section" aria-labelledby="tasks">
         <h2 id="tasks" className="mb-3 text-heading">
           Waiting for you
         </h2>
         <Tasks tasks={tasks} ratings={overview.ratings} />
       </section>
-      <section aria-labelledby="troubles" className="mt-10 scroll-mt-20">
+      <section data-testid="troubles-section" aria-labelledby="troubles" className="mt-10 scroll-mt-20">
         <h2 id="troubles" className="mb-3 text-heading">
           Orders that stand still
         </h2>
         <Troubles troubles={overview.troubles} now={now} />
       </section>
-      <section aria-labelledby="people" className="mt-10">
+      <section data-testid="people-section" aria-labelledby="people" className="mt-10">
         <h2 id="people" className="mb-3 text-heading">
           Who is with us
         </h2>
         <People people={overview.people} />
       </section>
-      <section aria-labelledby="money" className="mt-10">
+      <section data-testid="money-section" aria-labelledby="money" className="mt-10">
         <h2 id="money" className="mb-3 text-heading">
           Money, the last {DAYS} days
         </h2>
         <Figures
           figures={[
-            { name: 'Buyers paid', cents: report.paidCents, note: `${report.orders} orders` },
+            { key: 'paid', name: 'Buyers paid', cents: report.paidCents, note: `${report.orders} orders` },
             {
+              key: 'partners',
               name: 'For our partners',
               cents: report.farmersCents + report.storesCents + report.driversCents + report.bonusCents,
               note: 'Farms, stores and drivers',
             },
             {
+              key: 'left',
               name: `${BRAND} keeps`,
               cents: report.keptCents,
               note: shareText(report.keptCents, report.paidCents),
             },
-            { name: 'Still to pay', cents: tasks.payoutCents, note: `${tasks.payouts} payouts to make` },
+            {
+              key: 'to-pay',
+              name: 'Still to pay',
+              cents: tasks.payoutCents,
+              note: `${tasks.payouts} payouts to make`,
+            },
           ]}
         />
         <div className="mt-10">
           <ReportRings report={report} />
         </div>
       </section>
-      <section aria-labelledby="days" className="mt-10">
+      <section data-testid="days-section" aria-labelledby="days" className="mt-10">
         <h2 id="days" className="text-heading">
           Left for {BRAND} per day
         </h2>
         <DayChart days={report.byDay} />
       </section>
-      <section aria-labelledby="quality" className="mt-10">
+      <section data-testid="quality-section" aria-labelledby="quality" className="mt-10">
         <h2 id="quality" className="mb-3 text-heading">
           What customers say
         </h2>
@@ -96,7 +103,7 @@ export default async function AdminOverviewPage() {
           <Summary title="All drivers" summary={overview.ratings.drivers} />
         </div>
       </section>
-      <section aria-labelledby="warehouses" className="mt-10">
+      <section data-testid="warehouses-section" aria-labelledby="warehouses" className="mt-10">
         <h2 id="warehouses" className="mb-3 text-heading">
           Stores
         </h2>

@@ -15,13 +15,19 @@ export function PageHead({ title, back, children }: Props) {
     <div className="mb-5">
       {back && (
         <p className="mb-1">
-          <Link href={back.href} className="font-semibold text-primary hover:underline">
+          <Link
+            href={back.href}
+            data-testid="back-link"
+            className="font-semibold text-primary hover:underline"
+          >
             {back.label}
           </Link>
         </p>
       )}
       <div className="page-head">
-        <h1 className="text-title">{title}</h1>
+        <h1 id="page-title" data-testid="page-title" className="text-title">
+          {title}
+        </h1>
         {children && <div className="page-tools">{children}</div>}
       </div>
     </div>

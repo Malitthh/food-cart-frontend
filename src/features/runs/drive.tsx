@@ -13,6 +13,7 @@ export function StartRun({ id, warehouse }: { id: string; warehouse: string }) {
   const { run, isBusy } = useAction();
   return (
     <Button
+      data-testid="start-run"
       icon="wheel"
       busy={isBusy}
       onClick={() => run(() => api.startRun(id), `Go to ${warehouse} first`)}
@@ -40,7 +41,11 @@ export function NextStop({ runId, stop, index, count }: Props) {
   const finish = () =>
     run(() => api.finishStop(runId, index), isWarehouse ? 'Loaded. Have a good trip.' : `${name} is done`);
   return (
-    <section aria-labelledby="next" className="rounded-lg border-2 border-primary p-5">
+    <section
+      data-testid="next-section"
+      aria-labelledby="next"
+      className="rounded-lg border-2 border-primary p-5"
+    >
       <p className="font-semibold text-primary">
         Stop {index + 1} of {count}
       </p>
@@ -56,12 +61,22 @@ export function NextStop({ runId, stop, index, count }: Props) {
       </address>
       <div className="mt-4 flex flex-wrap gap-3">
         {phone && (
-          <a href={`tel:${phone.replaceAll(' ', '')}`} className="btn btn-line state">
+          <a
+            data-testid="call-customer"
+            href={`tel:${phone.replaceAll(' ', '')}`}
+            className="btn btn-line state"
+          >
             <Icon name="phone" size={20} />
             {phone}
           </a>
         )}
-        <a href={suburbMap(stop)} target="_blank" rel="noreferrer" className="btn btn-line state">
+        <a
+          data-testid="open-map"
+          href={suburbMap(stop)}
+          target="_blank"
+          rel="noreferrer"
+          className="btn btn-line state"
+        >
           <Icon name="pin" size={20} />
           Map of the suburb
         </a>
@@ -69,9 +84,9 @@ export function NextStop({ runId, stop, index, count }: Props) {
       {orders.map((order) => (
         <div key={order.id} className="mt-5 border-t border-line pt-4">
           <h3 className="font-bold tabular-nums">{order.number}</h3>
-          <ul className="mt-1">
+          <ul data-testid="stop-products" className="mt-1">
             {order.items.map((item) => (
-              <li key={item.name} className="tabular-nums">
+              <li data-testid="stop-product" key={item.name} className="tabular-nums">
                 {item.quantity} × {item.name}, {item.unit}
               </li>
             ))}
@@ -84,6 +99,7 @@ export function NextStop({ runId, stop, index, count }: Props) {
         </p>
       )}
       <Confirm
+        testId="stop-done"
         className="mt-5 w-full"
         look="filled"
         button={isWarehouse ? 'Everything is loaded' : 'Delivered'}

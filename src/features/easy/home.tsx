@@ -25,18 +25,18 @@ function LastOrder({ orders, now }: { orders: Order[]; now: Date }) {
   return (
     <>
       {open && (
-        <section aria-labelledby="open" className="easy-box">
+        <section data-testid="open-section" aria-labelledby="open" className="easy-box">
           <h2 id="open" className="text-heading">
             {WORDS[open.status].title}
           </h2>
           <p className="mt-1 mb-4">It comes {timeInSentence(open.delivery, now)}.</p>
-          <ButtonLink href={`/orders/${open.id}`} icon="van">
+          <ButtonLink data-testid="open-order" href={`/orders/${open.id}`} icon="van">
             See where it is
           </ButtonLink>
         </section>
       )}
       {last && (
-        <section aria-labelledby="again" className="easy-box">
+        <section data-testid="again-section" aria-labelledby="again" className="easy-box">
           <h2 id="again" className="text-heading">
             The same as last time?
           </h2>
@@ -54,15 +54,17 @@ export async function EasyHome({ visitor }: { visitor: User | null }) {
   const none = readFilters({});
   return (
     <div className="wrap grid max-w-4xl gap-8 pt-8">
-      <h1 className="text-title">{visitor ? `Hello ${visitor.name.split(' ')[0]}` : 'Hello'}</h1>
+      <h1 id="page-title" data-testid="page-title" className="text-title">
+        {visitor ? `Hello ${visitor.name.split(' ')[0]}` : 'Hello'}
+      </h1>
       <LastOrder orders={orders} now={new Date()} />
-      <section aria-labelledby="how">
+      <section data-testid="how-section" aria-labelledby="how">
         <h2 id="how" className="mb-3 text-heading">
           How to order
         </h2>
         <ol className="grid gap-3">
           {STEPS.map((step, index) => (
-            <li key={step} className="flex items-start gap-3">
+            <li data-testid="how-step" key={step} className="flex items-start gap-3">
               <span aria-hidden="true" className="easy-number">
                 {index + 1}
               </span>
@@ -71,14 +73,19 @@ export async function EasyHome({ visitor }: { visitor: User | null }) {
           ))}
         </ol>
       </section>
-      <section aria-labelledby="food">
+      <section data-testid="food-section" aria-labelledby="food">
         <h2 id="food" className="mb-3 text-heading">
           What would you like?
         </h2>
-        <ul className="easy-groups">
+        <ul data-testid="category-list" className="easy-groups">
           {CATEGORIES.map((category) => (
-            <li key={category}>
-              <Link href={hrefFor(none, { category })} className="easy-group state">
+            <li data-testid="category" key={category}>
+              <Link
+                data-testid="category-link"
+                data-id={category}
+                href={hrefFor(none, { category })}
+                className="easy-group state"
+              >
                 <Icon name={category} size={34} />
                 {CATEGORY_NAMES[category]}
               </Link>

@@ -31,7 +31,7 @@ export function Papers({ first, today, isOpen }: Props) {
         Only you and the team of Freshbee can see these. They are locked in our safe, and they go when you
         close your account.
       </p>
-      <ul className="grid gap-5">
+      <ul data-testid="paper-list" className="grid gap-5">
         {wanted.map((one) => (
           <PaperCard
             key={one.kind}
@@ -46,7 +46,9 @@ export function Papers({ first, today, isOpen }: Props) {
       </ul>
       {!isOpen && (
         <div className="flex flex-wrap items-center gap-4">
-          <ButtonLink href="/join?step=3">Go on</ButtonLink>
+          <ButtonLink data-testid="join-continue" href="/join?step=3">
+            Go on
+          </ButtonLink>
           <p role="status" className="text-ink-soft">
             {ready} of {needed.length} ready
           </p>

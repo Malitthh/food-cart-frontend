@@ -47,6 +47,8 @@ export function AccountMenu({ user, isAtWork = false }: Props) {
   return (
     <div ref={ref} className="relative">
       <button
+        data-testid="account-button"
+        id="account-button"
         type="button"
         aria-expanded={isOpen}
         aria-controls="account-menu"
@@ -65,6 +67,7 @@ export function AccountMenu({ user, isAtWork = false }: Props) {
       </button>
       <div
         id="account-menu"
+        data-testid="account-menu"
         hidden={!isOpen}
         className="absolute right-0 z-50 mt-2 w-60 rounded-lg border border-line bg-surface p-2 shadow-floating"
       >
@@ -73,15 +76,15 @@ export function AccountMenu({ user, isAtWork = false }: Props) {
         </p>
         <ul>
           {linksOf(user, isAtWork).map(({ href, label, icon }) => (
-            <li key={href}>
-              <Link href={href} className={row}>
+            <li data-testid="account-item" key={href}>
+              <Link data-testid="account-link" data-id={href} href={href} className={row}>
                 <Icon name={icon} />
                 {label}
               </Link>
             </li>
           ))}
           <li>
-            <Link href="/account" className={row}>
+            <Link data-testid="account-link" data-id="/account" href="/account" className={row}>
               <Icon name="person" />
               Profile and password
             </Link>

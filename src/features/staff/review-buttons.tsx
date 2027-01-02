@@ -19,7 +19,13 @@ export function ReviewButtons({ product }: { product: Reviewed }) {
   const photo = photoToApprove(product);
   if (isOffer(product))
     return (
-      <ButtonLink href={`/admin/products/${id}`} look="line" small aria-label={`Change the offer of ${name}`}>
+      <ButtonLink
+        data-testid="change-offer"
+        href={`/admin/products/${id}`}
+        look="line"
+        small
+        aria-label={`Change the offer of ${name}`}
+      >
         Change
       </ButtonLink>
     );
@@ -27,6 +33,7 @@ export function ReviewButtons({ product }: { product: Reviewed }) {
     <>
       {status === 'draft' && (
         <AskButton
+          testId="decline-product"
           small
           look="text"
           button="Decline"
@@ -43,6 +50,7 @@ export function ReviewButtons({ product }: { product: Reviewed }) {
       )}
       {status === 'approved' && (
         <AskButton
+          testId="take-out-product"
           small
           look="text"
           button="Take out"
@@ -67,6 +75,7 @@ export function ReviewButtons({ product }: { product: Reviewed }) {
       )}
       {(status === 'draft' || status === 'rejected') && (
         <Button
+          data-testid="approve-product"
           small
           busy={isBusy}
           aria-label={photo ? `Approve ${name} and its photo` : `Approve ${name}`}

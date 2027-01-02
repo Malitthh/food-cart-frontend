@@ -15,6 +15,7 @@ export function GiveBack({ runId }: { runId: string }) {
   };
   return (
     <Confirm
+      testId="give-job-back"
       look="line"
       button="I cannot do this one"
       title="Give this job back?"

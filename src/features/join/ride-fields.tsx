@@ -1,12 +1,12 @@
 'use client';
 
-import { useId } from 'react';
 import { type ApplicationDetails, RIDES, type Ride } from '@/api/platform-schemas';
 import type { FieldErrors } from '@/lib/forms';
 import { needsPlate } from '@/lib/join-forms';
 import { LENGTHS } from '@/lib/limits';
 import { ErrorText, Field } from '@/ui/field';
 import { Icon } from '@/ui/icon';
+import { useNames } from '@/ui/named-form';
 import { RIDE_HELP, RIDE_ICONS, RIDE_NAMES } from './words';
 
 type Props = {
@@ -18,14 +18,15 @@ type Props = {
 
 /** How a driver comes. Only somebody with an engine is asked about a vehicle. */
 export function RideFields({ ride, onRide, details, errors }: Props) {
-  const id = useId();
+  const { id, testId } = useNames('ride');
   return (
     <>
-      <fieldset aria-describedby={`${id}-error`} className="grid gap-2">
+      <fieldset data-testid={testId} aria-describedby={`${id}-error`} className="grid gap-2">
         <legend className="mb-2 font-semibold">How do you get around?</legend>
         {RIDES.map((value) => (
           <label key={value} className="choice">
             <input
+              data-testid={`${testId}-input`}
               type="radio"
               name="ride"
               value={value}
@@ -40,7 +41,9 @@ export function RideFields({ ride, onRide, details, errors }: Props) {
             </span>
           </label>
         ))}
-        <ErrorText id={`${id}-error`}>{errors.ride}</ErrorText>
+        <ErrorText id={`${id}-error`} testId={`${testId}-error`}>
+          {errors.ride}
+        </ErrorText>
       </fieldset>
       {ride && needsPlate(ride) && (
         <>

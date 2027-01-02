@@ -25,9 +25,27 @@ type Props = {
 };
 
 function stateOf({ wanted, paper, problem }: Pick<Props, 'wanted' | 'paper' | 'problem'>) {
-  if (paper && !problem) return <Tag tone="good">Ready</Tag>;
-  if (paper) return <Tag tone="bad">Needs a date</Tag>;
-  return wanted.needed ? <Tag tone="waiting">Missing</Tag> : <Tag tone="quiet">If you have it</Tag>;
+  if (paper && !problem)
+    return (
+      <Tag tone="good" status="ready">
+        Ready
+      </Tag>
+    );
+  if (paper)
+    return (
+      <Tag tone="bad" status="needs-date">
+        Needs a date
+      </Tag>
+    );
+  return wanted.needed ? (
+    <Tag tone="waiting" status="missing">
+      Missing
+    </Tag>
+  ) : (
+    <Tag tone="quiet" status="optional">
+      If you have it
+    </Tag>
+  );
 }
 
 /** One document: what it is, its picture, and until when it is valid. Everything is saved at once. */
@@ -53,7 +71,7 @@ export function PaperCard({ wanted, paper, problem, today, isOpen, onChange }: P
   };
 
   return (
-    <li className="paper-card">
+    <li data-testid="paper-card" data-id={kind} className="paper-card">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <h3 className="text-heading">{name}</h3>
         {stateOf({ wanted, paper, problem })}
@@ -70,6 +88,7 @@ export function PaperCard({ wanted, paper, problem, today, isOpen, onChange }: P
             {expires && (
               <DateField
                 name={`expires-${kind}`}
+                testId="paper-expires"
                 label="Valid until"
                 hint="Type it, such as 30 Jun 2028."
                 value={paper.expires ?? ''}
@@ -82,6 +101,7 @@ export function PaperCard({ wanted, paper, problem, today, isOpen, onChange }: P
             )}
             {!isOpen && (
               <button
+                data-testid="paper-remove"
                 type="button"
                 onClick={() => save(() => api.removeDocument(paper.id))}
                 className="w-fit font-semibold text-primary underline"
