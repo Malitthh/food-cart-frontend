@@ -72,13 +72,7 @@ Take the label or the text when the words are what you test. Take the test id fo
 To see all names of the page you are on, open the console of the browser (F12) and run:
 
 ```js
-[
-  ...new Set(
-    [...document.querySelectorAll("[data-testid]")].map(
-      (part) => part.dataset.testid,
-    ),
-  ),
-].sort();
+[...new Set([...document.querySelectorAll('[data-testid]')].map((part) => part.dataset.testid))].sort();
 ```
 
 ## Practise

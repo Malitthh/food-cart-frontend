@@ -24,15 +24,13 @@ describe('R14 a form gives its parts their names', () => {
 
   it('so that two of the same form share the test ids, and still no id stands on the page twice', () => {
     render(
-      <>
-        {['store', 'driver'].map((about) => (
-          <NamedForm key={about} name="rate" of={about}>
-            <Select name="stars" label={`Stars for the ${about}`}>
-              <option>5</option>
-            </Select>
-          </NamedForm>
-        ))}
-      </>,
+      ['store', 'driver'].map((about) => (
+        <NamedForm key={about} name="rate" of={about}>
+          <Select name="stars" label={`Stars for the ${about}`}>
+            <option>5</option>
+          </Select>
+        </NamedForm>
+      )),
     );
     expect(screen.getAllByTestId('rate-stars-input').map(({ id }) => id)).toEqual([
       'rate-store-stars',

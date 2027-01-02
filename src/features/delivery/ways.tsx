@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { Quote, Way } from '@/api/schemas';
 import { nextTime, timeName } from '@/lib/delivery';
 import { formatMoney } from '@/lib/money';

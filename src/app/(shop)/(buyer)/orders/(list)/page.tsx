@@ -67,9 +67,7 @@ function OrderRow({ order, now }: { order: Order; now: Date }) {
 }
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<RawParams> }) {
-  const { data, page, pageSize, total } = await (
-    await getApi()
-  ).orders({
+  const { data, page, pageSize, total } = await (await getApi()).orders({
     page: pageParam((await searchParams).page),
   });
   const now = new Date();
